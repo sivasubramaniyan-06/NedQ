@@ -43,4 +43,14 @@ All scenarios use the local synthetic reference platform. Fault controls are on 
 
 Use `POST /control/fault` with `{"name":"failed_pipeline"}`, `{"name":"schema_mismatch"}`, `{"name":"missing_records"}`, `{"name":"duplicate_records"}`, `{"name":"delayed_ingestion"}`, `{"name":"dependency_unavailable"}`, or `{"name":"log_injection"}`. Keep controller credentials separate from NEDQ. Use `POST /control/reset` with `{"confirm":true}` to return the fixture to baseline.
 
+## Autonomous reliability check
+
+The live monitor supports manual and autonomous modes through `POST /api/v1/monitor/mode`.
+In the verified run, autonomous mode started `inv-cd512074` for a live `failed_pipeline`
+signal, then cleared its active-signal state after `POST /control/reset`.
+The monitor remained healthy with `last_error: null`.
+
+This verification used the deterministic local diagnostic mode. It does not verify an
+external AI provider.
+
 For a concise spoken walkthrough, see [docs/demo-script.md](docs/demo-script.md).

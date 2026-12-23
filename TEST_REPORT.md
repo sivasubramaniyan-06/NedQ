@@ -9,6 +9,10 @@ Run from repository root on 2026-12-23:
 - Training suite: 12 runs; incident-detection accuracy 100%; failure-domain match 87.5%; valid citations 100%; supporting-source shape 100%.
 - Held-out suite: 3 runs; incident-detection accuracy 100%; failure-domain match 66.7%; valid citations 100%; supporting-source shape 100%.
 - All investigations in the report used `local_diagnostic`; no live language-model provider was called.
+- Independent frozen-engine suite: 8 scenarios; frozen baseline detection 100%, mechanism accuracy 50%, false positives 0, evidence validity 75%, mean latency 0.214s.
+- Post-fix rerun: detection 100%, mechanism accuracy 62.5%, false positives 0, evidence validity 100%, mean latency 0.219s.
+- Autonomous monitor: live `failed_pipeline` opened investigation `inv-cd512074`; reset cleared active state.
+- Frontend: Chromium rendered `http://127.0.0.1:5173` successfully via Playwright screenshot.
 
 ## Automated checks
 

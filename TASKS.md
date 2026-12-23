@@ -14,6 +14,10 @@
 - [x] Added a 12-case training suite and 3-case held-out suite with real controller-driven HTTP execution.
 - [x] Fixed live local-diagnostic signal priority and evidence-backed diagnosis promotion discovered by the blind run.
 - [x] Verified 54 automated tests, Ruff, ESLint, TypeScript, frontend build, and the live 15-scenario blind evaluation.
+- [x] Froze the investigation engine at commit `484e226` with tag `nedq-engine-frozen-484e226`.
+- [x] Added and executed an independent 8-scenario local blind suite with truth kept outside agent requests.
+- [x] Verified autonomous mode opened and recovered an investigation around a live failed-pipeline fault.
+- [x] Verified the frontend in Chromium through Playwright and recorded the live-provider credential limitation.
 
 ## Remaining
 - [ ] Implement full connected-system configuration and validation workflows.

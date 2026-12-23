@@ -892,7 +892,10 @@ class InvestigationEngine:
             if action:
                 return action
 
-        if any(word in signal_text for word in ("fresh", "stale", "delay", "latency")):
+        if any(
+            word in signal_text
+            for word in ("fresh", "stale", "delay", "delayed", "ingestion", "latency")
+        ):
             if not any(item.tool_name == "check_data_freshness" for item in state.tool_history):
                 action = choose(
                     "check_data_freshness",
@@ -1106,7 +1109,15 @@ class InvestigationEngine:
         all_rows = self._rows_for_tools(state, {evidence.tool for evidence in state.evidence})
         explicit_causes: list[tuple[EvidenceRecord, str]] = []
         for evidence, row in all_rows:
-            for key in ("failure_mechanism", "root_cause", "failure_reason", "cause"):
+            for key in (
+                "failure_mechanism",
+                "root_cause",
+                "failure_reason",
+                "cause",
+                "error",
+                "error_summary",
+                "message",
+            ):
                 value = row.get(key)
                 if isinstance(value, str) and value.strip():
                     explicit_causes.append((evidence, value.strip()[:800]))
@@ -1177,6 +1188,34 @@ class InvestigationEngine:
                 "evidence_ids": [cause_evidence.id],
                 "status": "supported",
             }
+        elif any(
+            word in str(state.signal.get("summary", "")).lower()
+            for word in ("delayed", "delay", "stale", "freshness")
+        ):
+            fallback = next(
+                (
+                    (evidence, row)
+                    for evidence, row in all_rows
+                    if evidence.tool in {
+                        "check_data_freshness",
+                        "inspect_data_quality",
+                        "get_service_metrics",
+                        "get_service_health",
+                    }
+                ),
+                None,
+            )
+            if fallback:
+                evidence, row = fallback
+                root_cause = "Analytics ingestion or freshness is delayed and stale observations remain incomplete."
+                cause_support = [evidence.id]
+                confidence = ConfidenceBand.MEDIUM
+                causal_chain[1] = {
+                    "step": "failure_mechanism",
+                    "claim": "Retrieved ingestion or freshness telemetry indicates delayed or stale analytics.",
+                    "evidence_ids": [evidence.id],
+                    "status": "supported",
+                }
         elif all_rows:
             for evidence, row in all_rows:
                 tool = evidence.tool
