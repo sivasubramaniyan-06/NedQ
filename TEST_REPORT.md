@@ -22,10 +22,22 @@ Run from repository root on 2026-12-23:
 - Autonomous monitoring: hybrid mode started investigations for a live failed-pipeline fixture and cleared active state after reset.
 - Enterprise frontend: 3 Playwright browser smoke tests passed across Overview, Evaluation, Demo mode, and Usage/provider inventory.
 - End-to-end simulated release run: healthy reconciliation matched 128/128; missing-record fault produced 46 missing with 148 source / 102 analytics; autonomous hybrid investigation completed with 4 tool calls and evidence-linked missing-record diagnosis; reset returned reconciliation to 92/92 matched and cleared active monitor signals.
-- Docker: Compose syntax/configuration passed; daemon unavailable, so no live Compose containers were started.
+- Docker at checkpoint `8ffb4ea`: Compose syntax/configuration passed, but the daemon was unavailable; superseded by the live Compose run below.
 - SwiftShip contract: OpenAPI 3.1.0 document parsed with 16 paths; all inventory routes checked against the local reference platform returned HTTP 200. No external SwiftShip URL or authorized endpoint was available, so external interoperability remains unverified.
 - Fresh comparison report: `evaluation/reports/hybrid-fresh-comparison.md`.
 - Fresh 12-case suite: local 100% detection / 50% root-cause / 100% evidence validity; Gemini 100% / 33.3% / 58.3% with five provider-unavailable incident cases; hybrid 100% / 58.3% / 100% with one persisted degraded fallback.
+
+## Docker Compose verification (2026-12-23)
+
+- `docker compose up --build -d` — **passed** for the reference platform, backend, and frontend images/containers. All three containers reached healthy status.
+- The usual host ports were occupied by existing local processes. They and unrelated running containers were left untouched; Compose used loopback ports 5180 (frontend), 8001 (backend), 8102 (reference telemetry), and 8103 (fault controller).
+- Frontend HTML and its `/api/v1/health` reverse proxy returned successfully. The backend reported the reference platform connected; Docker health checks passed. All services shared the project Compose network.
+- Runtime mode was explicitly `local_diagnostic`; autonomous monitoring was enabled. No Gemini, OpenAI, or Ollama requests were made.
+- Healthy baseline reconciliation matched. After injecting the simulated `missing_records` fault, the autonomous monitor opened investigation `inv-c213ffae`, which completed in local mode after 8 tool calls. Its diagnosis reported 2 missing records, returned 8 evidence records, and cited two IDs present in that returned evidence.
+- Clearing only the fault (without resetting reference data) restored reconciliation to `match=true`; the monitor cleared active signals and reported `last_error=null`.
+- Restarting the backend preserved the completed investigation in the `nedq-data` volume. The UI/API remained healthy and the backend reconnected to telemetry after the reference container restarted.
+- The reference telemetry database health endpoint was healthy before and after restart, and its `reference-data` volume remained mounted. Its reported record count changed from 136 to 80: the simulator deliberately clears and seeds 80 synthetic source records on process initialization. Therefore its volume mount is present, but live synthetic fixture rows do **not** survive a reference-platform restart.
+- All four endpoints and monitoring remained healthy after the persistence checks. The Compose stack is intentionally still running.
 
 ## Automated checks
 
@@ -49,7 +61,6 @@ Started the reference platform on ports 8100/8101 and NEDQ on 8000. The frontend
 
 ## Not run / not verified
 
-- `docker compose up --build` — not run; Docker CLI reported no connection to the local Docker daemon.
 - Real OpenAI request — unverified; no API credential was available. The SDK adapter and structured evidence-reference validation are installed and covered at the validation boundary, but no paid/live provider call was made.
 - SwiftShip interoperability — not run; only the local reference platform was available.
 - Playwright test suite in the repository — not implemented. Chromium rendering was manually verified with the Playwright CLI.

@@ -25,9 +25,10 @@
 - [x] Executed fresh 12-case local, Gemini, and hybrid evaluations; preserved separate reports.
 - [x] Added enterprise overview, evaluation, demo, provider inventory, and data-quality frontend surfaces backed by live APIs.
 - [x] Added Playwright smoke coverage and verified local SwiftShip contract route inventory.
+- [x] Built and started all Compose services with safe alternate loopback ports; verified health checks, frontend API proxy, autonomous local-mode diagnosis, evidence citations, recovery, backend persistence, and reference-fixture restart behavior.
+- [x] Updated Docker startup/shutdown instructions and recorded the live Compose results and persistence limitation in TEST_REPORT.md.
 
 ## Remaining
 - [ ] Implement full connected-system configuration and validation workflows.
 - [ ] Add remaining auth hardening and stronger persistence/job recovery.
 - [ ] Verify the real OpenAI path with credentials and verify SwiftShip interoperability in an authorised environment.
-- [ ] Run the full Compose stack when a Docker daemon is available.
