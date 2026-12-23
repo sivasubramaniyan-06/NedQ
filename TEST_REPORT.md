@@ -1,22 +1,29 @@
 # Test Report
 
-# Test Report
+## Latest live verification
+
+Run from repository root on 2026-12-23:
+
+- `./scripts/test` — **passed**: 54 tests, Ruff, ESLint, TypeScript, and the frontend production build passed.
+- `./scripts/evaluate` with the reference platform, isolated controller, and NEDQ backend running locally — **passed**: 15/15 HTTP scenarios executed and recorded.
+- Training suite: 12 runs; incident-detection accuracy 100%; failure-domain match 87.5%; valid citations 100%; supporting-source shape 100%.
+- Held-out suite: 3 runs; incident-detection accuracy 100%; failure-domain match 66.7%; valid citations 100%; supporting-source shape 100%.
+- All investigations in the report used `local_diagnostic`; no live language-model provider was called.
 
 ## Automated checks
 
 Run from repository root on the detected Python 3.15.2 / Node 26.15.0 toolchain:
 
-- `./scripts/test` — **passed**. Backend and reference-platform suites: **9 passed** (7 backend, 2 reference-platform); Ruff, ESLint, TypeScript check, and production build passed. Build output: app chunk 59.24 KB, React vendor 143.06 KB, charts 407.21 KB (minified).
+- `./scripts/test` — **passed**. Backend and reference-platform suites: **54 passed**; Ruff, ESLint, TypeScript check, and production build passed.
 - `.venv/bin/ruff check backend/app backend/tests` — **passed**.
 - `docker compose config --quiet` — **passed**.
 - JSON schema/config parse and OpenAPI YAML parse — **passed** during docs validation (5 JSON files; 16 OpenAPI paths).
-- `NEDQ_API_URL=http://127.0.0.1:18000 REFERENCE_CONTROL_URL=http://127.0.0.1:18101 REFERENCE_CONTROL_TOKEN=local-demo-control-token .venv/bin/python evaluation/runner/evaluate.py` — **passed**, 3 local scenarios. Detection 3/3; root-cause keyword match 2/2 incident cases; valid supporting evidence references 2/2 incident cases. Results are in `evaluation/reports/latest.json`.
 
 Pytest emitted two dependency/runtime deprecation warnings about Starlette's `httpx` test client integration and Python 3.15's deprecated asyncio event-loop policy API. No check failed.
 
 ## Manual integration verification
 
-Started the reference platform on ports 18100/18101 and NEDQ on 18000 because the default 8100 port was occupied by an unreachable process in the test environment. Confirmed:
+Started the reference platform on ports 8100/8101 and NEDQ on 8000. The frontend was already running on port 5173 and served the live application. Confirmed:
 
 1. Healthy baseline: `/api/v1/overview` returned 4 healthy services and 0 signals.
 2. `failed_pipeline` via the isolated controller: NEDQ detected pipeline and error-rate signals. An investigation completed with 8 GET tool calls and linked `Pipeline execution failure` to a retrieved pipeline evidence ID.
@@ -28,4 +35,4 @@ Started the reference platform on ports 18100/18101 and NEDQ on 18000 because th
 - `docker compose up --build` — not run; Docker CLI reported no connection to the local Docker daemon.
 - Real OpenAI request — unverified; no API credential was available. The SDK adapter and structured evidence-reference validation are installed and covered at the validation boundary, but no paid/live provider call was made.
 - SwiftShip interoperability — not run; only the local reference platform was available.
-- Held-out evaluation and broader multi-scenario blind suite — not implemented. Manual browser verification is not a Playwright test.
+- Playwright browser automation — not implemented. Manual browser verification is not a Playwright test.

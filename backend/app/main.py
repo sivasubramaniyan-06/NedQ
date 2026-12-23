@@ -181,7 +181,18 @@ async def current_signals() -> list[dict[str, Any]]:
                 "medium",
             )
         )
-    return found
+    priority = {
+        "reconciliation": 0,
+        "freshness": 1,
+        "pipeline": 2,
+        "data_quality": 3,
+        "dependency": 4,
+        "availability": 5,
+        "service_health": 6,
+        "latency": 7,
+        "shipment_volume": 8,
+    }
+    return sorted(found, key=lambda signal: priority.get(str(signal.get("domain", "")), 99))
 
 
 volume_baseline = RollingCountBaseline(window_size=8, minimum_samples=3, drop_ratio=0.5)

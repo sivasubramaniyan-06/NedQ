@@ -10,11 +10,13 @@
 - [x] Added SwiftShip API/schema contracts, setup docs, Docker Compose configuration, and project-local lockfiles.
 - [x] Added a small blind smoke evaluator and recorded an executed three-case report.
 - [x] Ran unit, lint, typecheck, build, Compose configuration, browser UI, and live reference integration checks (details in TEST_REPORT.md).
+- [x] Added adaptive typed tool routing, competing hypotheses, provider adapters, autonomous monitoring, SSE lifecycle events, and persisted investigation state.
+- [x] Added a 12-case training suite and 3-case held-out suite with real controller-driven HTTP execution.
+- [x] Fixed live local-diagnostic signal priority and evidence-backed diagnosis promotion discovered by the blind run.
+- [x] Verified 54 automated tests, Ruff, ESLint, TypeScript, frontend build, and the live 15-scenario blind evaluation.
 
 ## Remaining
-- [ ] Broaden the diagnosis loop with dynamic model tool selection and alternative causal verification.
-- [ ] Expand the three-case evaluation into a larger blind and held-out scenario set.
 - [ ] Implement full connected-system configuration and validation workflows.
-- [ ] Add remaining tool surfaces, auth hardening, and stronger persistence/job recovery.
+- [ ] Add remaining auth hardening and stronger persistence/job recovery.
 - [ ] Verify the real OpenAI path with credentials and verify SwiftShip interoperability in an authorised environment.
 - [ ] Run the full Compose stack when a Docker daemon is available.

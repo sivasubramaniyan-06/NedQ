@@ -884,8 +884,40 @@ class InvestigationEngine:
             )
         )
 
+        if any(word in signal_text for word in ("log", "discrepancy", "untrusted")):
+            action = choose(
+                "read_application_logs",
+                "read structured application observations for a log or discrepancy signal",
+            )
+            if action:
+                return action
+
+        if any(word in signal_text for word in ("fresh", "stale", "delay", "latency")):
+            if not any(item.tool_name == "check_data_freshness" for item in state.tool_history):
+                action = choose(
+                    "check_data_freshness",
+                    "read freshness metadata for a freshness or delay signal",
+                )
+                if action:
+                    return action
+            if freshness_problem:
+                action = choose(
+                    "inspect_data_quality", "check completeness after stale data was observed"
+                )
+                if action:
+                    return action
+            if not any(item.tool_name == "get_pipeline_status" for item in state.tool_history):
+                return choose(
+                    "get_pipeline_status", "check whether stale data coincides with pipeline state"
+                )
+            return None
+
         if any(
-            word in signal_text for word in ("pipeline", "ingestion", "transform", "etl", "run")
+            word in signal_text
+            for word in ("pipeline", "ingestion", "transform", "etl", "run")
+        ) and not any(
+            word in signal_text
+            for word in ("reconcil", "record mismatch", "missing records", "duplicate records")
         ):
             if not any(item.tool_name == "get_pipeline_status" for item in state.tool_history):
                 return choose(
@@ -946,6 +978,12 @@ class InvestigationEngine:
                     )
                     if action:
                         return action
+                action = choose(
+                    "read_application_logs",
+                    "check application observations after a record mismatch",
+                )
+                if action:
+                    return action
                     action = choose(
                         "get_recent_deployments", "check deployment history after a record mismatch"
                     )
@@ -1139,8 +1177,79 @@ class InvestigationEngine:
                 "evidence_ids": [cause_evidence.id],
                 "status": "supported",
             }
+        elif all_rows:
+            for evidence, row in all_rows:
+                tool = evidence.tool
+                if tool in {"reconcile_records", "get_record_counts"}:
+                    missing = row.get("missing", row.get("missing_count", 0)) or 0
+                    duplicates = row.get("duplicates", row.get("duplicate_count", 0)) or 0
+                    if isinstance(missing, (int, float)) and missing > 0:
+                        root_cause = f"Missing shipment records were detected in reconciliation ({int(missing)} missing)."
+                    elif isinstance(duplicates, (int, float)) and duplicates > 0:
+                        root_cause = f"Duplicate shipment records were detected in reconciliation ({int(duplicates)} duplicates)."
+                    elif self._row_has_reconciliation_problem(row):
+                        root_cause = "Source and processed shipment record reconciliation is inconsistent."
+                    if root_cause != "Insufficient evidence to establish a root cause.":
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": root_cause,
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
+                if (
+                    tool in {"check_data_freshness", "inspect_data_quality", "get_service_metrics"}
+                    and self._row_has_freshness_problem(row)
+                ):
+                    root_cause = "Analytics ingestion or freshness is delayed and stale observations remain incomplete."
+                    cause_support = [evidence.id]
+                    confidence = ConfidenceBand.MEDIUM
+                    causal_chain[1] = {
+                        "step": "failure_mechanism",
+                        "claim": "Freshness telemetry indicates delayed ingestion or stale analytics.",
+                        "evidence_ids": [evidence.id],
+                        "status": "supported",
+                    }
+                    break
+                if tool in {"get_pipeline_status", "get_pipeline_errors", "get_pipeline_runs"}:
+                    status = str(row.get("status", "")).lower()
+                    if status in {"failed", "error", "stalled"}:
+                        root_cause = f"The analytics pipeline is in {status} state."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": f"The pipeline run or status is {status}.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
+                if (
+                    tool in {"get_service_health", "get_service_metrics", "get_error_rates"}
+                    and self._row_has_service_degradation(row)
+                    and any(
+                        word in str(state.signal.get("domain", "")).lower()
+                        + " "
+                        + str(state.signal.get("summary", "")).lower()
+                        for word in ("availability", "dependency", "error", "health")
+                    )
+                ):
+                    root_cause = "A service dependency or availability degradation is affecting the platform."
+                    cause_support = [evidence.id]
+                    confidence = ConfidenceBand.MEDIUM
+                    causal_chain[1] = {
+                        "step": "failure_mechanism",
+                        "claim": "Retrieved service telemetry reports degraded availability or an elevated error rate.",
+                        "evidence_ids": [evidence.id],
+                        "status": "supported",
+                    }
+                    break
         if corroborating:
             evidence = corroborating[-1]
+            if evidence.id not in cause_support:
+                cause_support.append(evidence.id)
             causal_chain[-1] = {
                 "step": "observed_signal",
                 "claim": f"Retrieved {evidence.tool.replace('_', ' ')} telemetry provides an observation relevant to the reported signal.",

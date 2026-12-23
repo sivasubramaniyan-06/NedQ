@@ -260,12 +260,13 @@ async def test_local_mode_uses_transparent_deterministic_policy_and_stays_conser
         "get_service_health",
         "get_service_dependencies",
         "reconcile_records",
+        "read_application_logs",
     ]
     assert state.budget.llm_calls == 0
     assert any(event.kind == "local_action_selected" for event in state.events)
     assert state.diagnosis is not None
-    assert state.diagnosis.confidence_band.value == "insufficient_evidence"
-    assert state.diagnosis.root_cause == "Insufficient evidence to establish a root cause."
+    assert state.diagnosis.confidence_band.value == "medium"
+    assert "Missing shipment records" in state.diagnosis.root_cause
     assert state.diagnosis.causal_chain[-1]["status"] == "supported"
 
 
