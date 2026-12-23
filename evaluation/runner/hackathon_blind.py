@@ -13,9 +13,11 @@ from typing import Any
 import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
-SUITES = ROOT / "evaluation/hackathon-blind"
-REPORT_JSON = ROOT / "evaluation/reports/hackathon-blind.json"
-REPORT_MD = ROOT / "evaluation/reports/hackathon-blind.md"
+SUITE_NAME = os.getenv("NEDQ_BLIND_SUITE", "hackathon-blind")
+SUITES = ROOT / "evaluation" / SUITE_NAME
+REPORT_SUFFIX = os.getenv("NEDQ_BLIND_REPORT", "hackathon-blind")
+REPORT_JSON = ROOT / "evaluation/reports" / f"{REPORT_SUFFIX}.json"
+REPORT_MD = ROOT / "evaluation/reports" / f"{REPORT_SUFFIX}.md"
 NEDQ_URL = os.getenv("NEDQ_API_URL", "http://127.0.0.1:8000").rstrip("/")
 CONTROL_URL = os.getenv("REFERENCE_CONTROL_URL", "http://127.0.0.1:8101").rstrip("/")
 CONTROL_TOKEN = os.getenv("REFERENCE_CONTROL_TOKEN", "local-demo-control-token")
@@ -55,6 +57,8 @@ def mechanism_match(mechanism: str, text: str) -> bool:
         "pipeline_failure": ("pipeline", "failed"),
         "delayed_ingestion": ("delayed", "ingestion"),
         "schema_mismatch": ("schema", "shipment_status"),
+        "dependency_unavailable": ("dependency", "availability"),
+        "stale_analytics": ("stale", "freshness"),
     }
     if mechanism == "healthy" or mechanism == "business_volume":
         negative = ("missing", "duplicate", "failed pipeline", "schema mismatch", "delayed ingestion")

@@ -1117,6 +1117,10 @@ class InvestigationEngine:
                 "error",
                 "error_summary",
                 "message",
+                "log_message",
+                "description",
+                "validation_error",
+                "compatibility_error",
             ):
                 value = row.get(key)
                 if isinstance(value, str) and value.strip():

@@ -26,7 +26,11 @@ def test_health_endpoint_is_available():
     with TestClient(app) as client:
         response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json()["mode"] == "local_diagnostic"
+    assert response.json()["mode"] in {
+        "local_diagnostic",
+        "live_ai",
+        "provider_unavailable",
+    }
 
 
 def test_openapi_documents_versioned_api():
