@@ -12,14 +12,19 @@ from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.connectors.reference import ReferenceConnector, redact
-from app.investigation import fetch, recent, start
+from app.monitoring import AutonomousMonitor, RollingCountBaseline
+from app.providers.factory import provider_health, validate_provider_connection
+from app.runtime import cancel, fetch, recent, start
 from app.storage import connection
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     connection().close()
+    monitor.set_mode(settings.monitoring_mode)
+    monitor.start()
     yield
+    await monitor.stop()
 
 
 app = FastAPI(
@@ -47,6 +52,10 @@ class InvestigationInput(BaseModel):
     signal: SignalInput | None = None
 
 
+class MonitoringModeInput(BaseModel):
+    mode: str = Field(pattern="^(manual|autonomous)$")
+
+
 async def get_data(path: str) -> dict[str, Any] | None:
     try:
         return (await ReferenceConnector().get(path))["data"]
@@ -61,15 +70,48 @@ def items(value: dict[str, Any] | None) -> list[dict[str, Any]]:
 
 async def current_signals() -> list[dict[str, Any]]:
     paths = [
+        "/api/v1/services",
+        "/api/v1/dependencies",
         "/api/v1/pipelines",
         "/api/v1/metrics",
         "/api/v1/shipments/reconciliation",
         "/api/v1/data-quality",
     ]
-    pipeline_data, metrics_data, recon_data, quality = await asyncio.gather(
-        *(get_data(p) for p in paths)
-    )
+    (
+        service_data,
+        dependency_data,
+        pipeline_data,
+        metrics_data,
+        recon_data,
+        quality,
+    ) = await asyncio.gather(*(get_data(p) for p in paths))
     found: list[dict[str, Any]] = []
+    unhealthy: dict[str, dict[str, Any]] = {}
+    for service in items(service_data):
+        status = str(service.get("status", "")).lower()
+        if status in {"degraded", "failed", "unavailable", "offline", "down"}:
+            service_id = str(service.get("id", service.get("name", "unknown")))
+            unhealthy[service_id] = service
+            found.append(
+                _signal(
+                    service_id,
+                    "service_health",
+                    f"Service {service_id} reports {status} availability.",
+                    "high" if status in {"failed", "unavailable", "offline", "down"} else "medium",
+                )
+            )
+    for edge in items(dependency_data):
+        source = str(edge.get("source", "unknown"))
+        target = str(edge.get("target", "unknown"))
+        if target in unhealthy:
+            found.append(
+                _signal(
+                    source,
+                    "dependency",
+                    f"Dependency {target} for {source} reports degraded service health.",
+                    "high",
+                )
+            )
     for pipeline in items(pipeline_data):
         if str(pipeline.get("status", "")).lower() in {"failed", "error", "stalled"}:
             found.append(
@@ -99,6 +141,15 @@ async def current_signals() -> list[dict[str, Any]]:
                     "availability",
                     f"Observed API error rate is {error_rate:.1%}.",
                     "high",
+                )
+            )
+        elif float(metric.get("latency_ms", 0) or 0) >= 2000:
+            found.append(
+                _signal(
+                    metric.get("service", "api"),
+                    "latency",
+                    f"Observed response latency is {int(metric.get('latency_ms', 0))} milliseconds.",
+                    "medium",
                 )
             )
     reconciliation_rows = items(recon_data) or (
@@ -133,6 +184,58 @@ async def current_signals() -> list[dict[str, Any]]:
     return found
 
 
+volume_baseline = RollingCountBaseline(window_size=8, minimum_samples=3, drop_ratio=0.5)
+known_schema_version: str | None = None
+
+
+async def monitoring_signals() -> list[dict[str, Any]]:
+    global known_schema_version
+    if await get_data("/api/v1/health") is None:
+        raise ConnectionError("configured reference platform is unreachable")
+    found = await current_signals()
+    reconciliation = await get_data("/api/v1/shipments/reconciliation")
+    if reconciliation is not None:
+        source_count = reconciliation.get("source_count")
+        if isinstance(source_count, int):
+            anomaly = volume_baseline.observe(source_count)
+            if anomaly:
+                found.append(
+                    _signal(
+                        "analytics-pipeline",
+                        "shipment_volume",
+                        "Source shipment count growth fell below the recent rolling baseline "
+                        f"({anomaly['observed_delta']} new records; baseline "
+                        f"{anomaly['baseline_delta']}).",
+                        "medium",
+                    )
+                )
+    schema_history = await get_data("/api/v1/schema/history?limit=10")
+    versions = items(schema_history)
+    if versions:
+        newest = str(versions[0].get("version", "unknown"))
+        if known_schema_version is None:
+            known_schema_version = newest
+        elif newest != known_schema_version:
+            known_schema_version = newest
+            found.append(
+                _signal(
+                    str(versions[0].get("service", "platform")),
+                    "schema_change",
+                    f"A new schema version {newest} was observed; downstream compatibility is unverified.",
+                    "medium",
+                )
+            )
+    return found
+
+
+monitor = AutonomousMonitor(
+    monitoring_signals,
+    start,
+    interval_seconds=settings.monitoring_interval_seconds,
+    minimum_samples=settings.monitoring_minimum_samples,
+)
+
+
 def _signal(service: str, domain: str, summary: str, severity: str) -> dict[str, Any]:
     return {
         "id": f"sig-{domain}-{service}",
@@ -149,12 +252,35 @@ def _signal(service: str, domain: str, summary: str, severity: str) -> dict[str,
 @app.get("/api/v1/health")
 async def health() -> dict[str, Any]:
     remote = await get_data("/health")
+    provider = provider_health()
     return {
         "status": "ok",
-        "mode": "local_diagnostic",
+        "mode": provider.state,
+        "provider": provider.model_dump(mode="json"),
         "reference_connected": remote is not None,
         "time": datetime.now(UTC).isoformat(),
     }
+
+
+@app.get("/api/v1/provider")
+async def provider_status() -> dict[str, Any]:
+    return provider_health().model_dump(mode="json")
+
+
+@app.post("/api/v1/provider/validate")
+async def provider_validate() -> dict[str, Any]:
+    return (await validate_provider_connection()).model_dump(mode="json")
+
+
+@app.get("/api/v1/monitor")
+async def monitoring_status() -> dict[str, Any]:
+    return monitor.snapshot()
+
+
+@app.post("/api/v1/monitor/mode")
+async def monitoring_mode(body: MonitoringModeInput) -> dict[str, Any]:
+    settings.monitoring_mode = body.mode
+    return monitor.set_mode(body.mode)
 
 
 @app.get("/api/v1/services")
@@ -197,9 +323,7 @@ async def overview() -> dict[str, Any]:
     investigations = recent()[:8]
     healthy = sum(1 for row in svc if str(row.get("status", "")).lower() in {"healthy", "ok", "up"})
     return {
-        "mode": investigations[0].get("mode", "local_diagnostic")
-        if investigations
-        else "local_diagnostic",
+        "mode": provider_health().state,
         "connected_systems": 1 if svc else 0,
         "healthy_services": healthy,
         "active_incidents": len(sig),
@@ -281,12 +405,10 @@ async def investigation_diagnosis(identifier: str) -> dict[str, Any] | None:
 
 @app.post("/api/v1/investigations/{identifier}/cancel")
 async def cancel_investigation(identifier: str) -> dict[str, str]:
-    inv = fetch(identifier)
-    if not inv:
+    result = cancel(identifier)
+    if result is None:
         raise HTTPException(404, "Investigation not found")
-    if inv["status"] in {"queued", "investigating"}:
-        inv["status"] = "cancelled"
-    return {"status": inv["status"]}
+    return {"status": result}
 
 
 @app.get("/api/v1/investigations/{identifier}/stream")
@@ -303,7 +425,13 @@ async def investigation_stream(identifier: str) -> StreamingResponse:
             while sent < len(inv["events"]):
                 yield f"data: {json.dumps(inv['events'][sent])}\n\n"
                 sent += 1
-            if inv["status"] in {"completed", "cancelled", "failed"}:
+            if inv["status"] in {
+                "completed",
+                "insufficient_evidence",
+                "provider_unavailable",
+                "cancelled",
+                "failed",
+            }:
                 yield "event: done\ndata: {}\n\n"
                 break
             await asyncio.sleep(0.25)
@@ -319,10 +447,11 @@ async def investigation_stream(identifier: str) -> StreamingResponse:
 async def usage() -> dict[str, Any]:
     runs = recent()
     live = next((x for x in runs if x.get("mode") == "live_ai"), None)
+    health = provider_health()
     return {
-        "mode": "live_ai" if live else "local_diagnostic",
-        "provider": "openai" if live else None,
-        "model": settings.openai_model if live else None,
+        "mode": health.state,
+        "provider": health.provider,
+        "model": health.model,
         "input_tokens": sum((x.get("token_usage") or {}).get("input") or 0 for x in runs)
         if live
         else None,
@@ -348,15 +477,41 @@ async def report(identifier: str) -> dict[str, Any]:
 
 @app.get("/api/v1/systems")
 async def systems() -> list[dict[str, Any]]:
+    health_data = await get_data("/api/v1/health")
     return [
         {
             "id": "reference-platform",
             "name": "Reference Platform",
             "base_url": settings.reference_url,
-            "status": "connected" if await get_data("/health") else "offline",
+            "status": "connected" if health_data is not None else "offline",
             "read_only": True,
+            "capabilities": health_data.get("capabilities", []) if health_data else [],
         }
     ]
+
+
+@app.get("/api/v1/systems/validate")
+async def validate_system() -> dict[str, Any]:
+    checked_at = datetime.now(UTC).isoformat()
+    health_data = await get_data("/api/v1/health")
+    if health_data is None:
+        return {
+            "reachable": False,
+            "read_only": True,
+            "base_url": settings.reference_url,
+            "capabilities": [],
+            "checked_at": checked_at,
+            "reason": "The configured telemetry health endpoint did not respond.",
+        }
+    capabilities = health_data.get("capabilities")
+    return {
+        "reachable": True,
+        "read_only": True,
+        "base_url": settings.reference_url,
+        "capabilities": capabilities if isinstance(capabilities, list) else [],
+        "capability_discovery": "advertised" if isinstance(capabilities, list) else "missing",
+        "checked_at": checked_at,
+    }
 
 
 @app.get("/api/v1/openapi")

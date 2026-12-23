@@ -6,25 +6,28 @@ import asyncio
 import json
 import os
 import secrets
+import sqlite3
 import sys
 import uuid
 from contextlib import asynccontextmanager, suppress
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import uvicorn
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
-import uvicorn
 
 from .state import ReferenceState, iso, now_utc
 
 state = ReferenceState()
 
 
-def paged(items: list[dict[str, Any]], limit: int, cursor: str | None) -> dict[str, Any]:
+def paged(
+    items: list[dict[str, Any]], limit: int, cursor: str | None
+) -> dict[str, Any]:
     try:
         offset = max(0, int(cursor or "0"))
     except ValueError as exc:
@@ -38,20 +41,27 @@ def parse_time(value: datetime | None) -> datetime | None:
     if value is None:
         return None
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
-def time_filtered(items: list[dict[str, Any]], start: datetime | None, end: datetime | None) -> list[dict[str, Any]]:
+def time_filtered(
+    items: list[dict[str, Any]], start: datetime | None, end: datetime | None
+) -> list[dict[str, Any]]:
     lower, upper = parse_time(start), parse_time(end)
     if lower is None and upper is None:
         return items
     result: list[dict[str, Any]] = []
     for item in items:
-        raw = item.get("timestamp") or item.get("started_at") or item.get("deployed_at") or item.get("observed_at")
+        raw = (
+            item.get("timestamp")
+            or item.get("started_at")
+            or item.get("deployed_at")
+            or item.get("observed_at")
+        )
         if not raw:
             continue
-        value = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        value = datetime.fromisoformat(str(raw))
         if lower is not None and value < lower:
             continue
         if upper is not None and value >= upper:
@@ -83,19 +93,57 @@ telemetry_app = FastAPI(
     description="Read-only SwiftShip-compatible telemetry endpoints for NEDQ local integration.",
     lifespan=telemetry_lifespan,
 )
-controller_app = FastAPI(title="Reference Platform Demo Controller", docs_url=None, redoc_url=None)
+controller_app = FastAPI(
+    title="Reference Platform Demo Controller", docs_url=None, redoc_url=None
+)
+CONTROLLER_FAULTS = {
+    "schema_mismatch",
+    "missing_records",
+    "duplicate_records",
+    "delayed_ingestion",
+    "failed_pipeline",
+    "dependency_unavailable",
+    "log_injection",
+    "incorrect_filter",
+    "low_demand",
+    "stale_analytics",
+    "telemetry_unavailable",
+}
+CONTROLLER_CONSOLE = Path(__file__).with_name("console.html")
 
 
 @telemetry_app.exception_handler(HTTPException)
 async def telemetry_http_error(_: Request, exc: HTTPException) -> JSONResponse:
-    return JSONResponse(status_code=exc.status_code, content={"error": {"code": f"HTTP_{exc.status_code}", "message": str(exc.detail), "request_id": f"req-{uuid.uuid4().hex[:12]}"}})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": f"HTTP_{exc.status_code}",
+                "message": str(exc.detail),
+                "request_id": f"req-{uuid.uuid4().hex[:12]}",
+            }
+        },
+    )
 
 
 @telemetry_app.exception_handler(RequestValidationError)
-async def telemetry_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+async def telemetry_validation_error(
+    _: Request, exc: RequestValidationError
+) -> JSONResponse:
     # Do not echo invalid user data into the service error response.
-    fields = sorted({".".join(str(part) for part in error.get("loc", ())) for error in exc.errors()})
-    return JSONResponse(status_code=422, content={"error": {"code": "INVALID_REQUEST", "message": "Invalid request parameters: " + ", ".join(fields), "request_id": f"req-{uuid.uuid4().hex[:12]}"}})
+    fields = sorted(
+        {".".join(str(part) for part in error.get("loc", ())) for error in exc.errors()}
+    )
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "INVALID_REQUEST",
+                "message": "Invalid request parameters: " + ", ".join(fields),
+                "request_id": f"req-{uuid.uuid4().hex[:12]}",
+            }
+        },
+    )
 
 
 @telemetry_app.middleware("http")
@@ -109,27 +157,71 @@ async def count_requests(request, call_next):
 @telemetry_app.get("/health")
 @telemetry_app.get("/api/v1/health")
 def health() -> dict[str, Any]:
-    return {"status": "ok", "service": "reference-platform", "timestamp": iso(now_utc()), "services": len(state.service_items())}
+    return {
+        "status": "ok",
+        "service": "reference-platform",
+        "timestamp": iso(now_utc()),
+        "services": len(state.service_items()),
+        "capabilities": [
+            "service_health",
+            "service_dependencies",
+            "service_metrics",
+            "application_logs",
+            "pipeline_status",
+            "pipeline_runs",
+            "pipeline_errors",
+            "database_schema",
+            "schema_history",
+            "record_reconciliation",
+            "data_quality",
+            "deployments",
+            "analytics_summary",
+        ],
+    }
 
 
 @telemetry_app.get("/api/v1/services")
 def services(service: str | None = None) -> dict[str, Any]:
     items = state.service_items()
     if service:
-        items = [item for item in items if item["id"] == service or item["name"].lower() == service.lower()]
+        items = [
+            item
+            for item in items
+            if item["id"] == service or item["name"].lower() == service.lower()
+        ]
     return {"items": items}
 
 
 @telemetry_app.get("/api/v1/dependencies")
 def dependencies(service: str | None = None) -> dict[str, Any]:
     items = [
-        {"source": "shipment-api", "target": "postgres", "relationship": "reads and writes shipment records"},
-        {"source": "ingestion-worker", "target": "shipment-api", "relationship": "consumes shipment events"},
-        {"source": "analytics-pipeline", "target": "ingestion-worker", "relationship": "transforms ingested events"},
-        {"source": "analytics-pipeline", "target": "postgres", "relationship": "publishes analytics aggregates"},
+        {
+            "source": "shipment-api",
+            "target": "postgres",
+            "relationship": "reads and writes shipment records",
+        },
+        {
+            "source": "ingestion-worker",
+            "target": "shipment-api",
+            "relationship": "consumes shipment events",
+        },
+        {
+            "source": "analytics-pipeline",
+            "target": "ingestion-worker",
+            "relationship": "transforms ingested events",
+        },
+        {
+            "source": "analytics-pipeline",
+            "target": "postgres",
+            "relationship": "publishes analytics aggregates",
+        },
     ]
     if service:
-        items = [item for item in items if item["source"] == service or item["target"] == service]
+        items = [
+            item
+            for item in items
+            if item["source"] == service or item["target"] == service
+        ]
     return {"items": items}
 
 
@@ -145,7 +237,14 @@ def metrics(
     if service:
         items = [item for item in items if item["service"] == service]
     for item in items:
-        item.update({"request_count": state.api_requests, "error_count": int(float(item["error_rate"]) * state.api_requests), "p50_latency_ms": item["latency_ms"], "p95_latency_ms": item["latency_ms"]})
+        item.update(
+            {
+                "request_count": state.api_requests,
+                "error_count": int(float(item["error_rate"]) * state.api_requests),
+                "p50_latency_ms": item["latency_ms"],
+                "p95_latency_ms": item["latency_ms"],
+            }
+        )
     return paged(time_filtered(items, start, end), limit, cursor)
 
 
@@ -158,27 +257,37 @@ def logs(
     limit: int = Query(100, ge=1, le=500),
     cursor: str | None = None,
 ) -> dict[str, Any]:
+    if state.fault_name == "telemetry_unavailable":
+        raise HTTPException(503, "structured log source is temporarily unavailable")
     items = list(reversed(state.logs))
     if service:
         items = [item for item in items if item["service"] == service]
     if severity:
-        items = [item for item in items if str(item["severity"]).lower() == severity.lower()]
+        items = [
+            item for item in items if str(item["severity"]).lower() == severity.lower()
+        ]
     return paged(time_filtered(items, start, end), limit, cursor)
 
 
 @telemetry_app.get("/api/v1/pipelines")
 def pipelines(service: str | None = None) -> dict[str, Any]:
     latest = state.pipeline_runs[-1] if state.pipeline_runs else None
-    items = [{
-        "id": "shipment-analytics",
-        "name": "Shipment Analytics Aggregation",
-        "service": "analytics-pipeline",
-        "status": state.pipeline_status,
-        "last_run_at": latest.get("finished_at") if latest else None,
-        "last_success_at": iso(state.last_success_at),
-    }]
+    items = [
+        {
+            "id": "shipment-analytics",
+            "name": "Shipment Analytics Aggregation",
+            "service": "analytics-pipeline",
+            "status": state.pipeline_status,
+            "last_run_at": latest.get("finished_at") if latest else None,
+            "last_success_at": iso(state.last_success_at),
+        }
+    ]
     if service:
-        items = [item for item in items if item["service"] == service or item["id"] == service]
+        items = [
+            item
+            for item in items
+            if item["service"] == service or item["id"] == service
+        ]
     return {"items": items}
 
 
@@ -196,7 +305,9 @@ def pipeline_runs(
     cursor: str | None = None,
 ) -> dict[str, Any]:
     require_pipeline(pipeline_id)
-    return paged(time_filtered(list(reversed(state.pipeline_runs)), start, end), limit, cursor)
+    return paged(
+        time_filtered(list(reversed(state.pipeline_runs)), start, end), limit, cursor
+    )
 
 
 @telemetry_app.get("/api/v1/pipelines/{pipeline_id}/errors")
@@ -215,16 +326,35 @@ def pipeline_errors(
 @telemetry_app.get("/api/v1/schema")
 def schema(service: str | None = None) -> dict[str, Any]:
     if service and service not in {"shipment-api", "analytics-pipeline"}:
-        raise HTTPException(404, "schema capability unavailable for the requested service")
+        raise HTTPException(
+            404, "schema capability unavailable for the requested service"
+        )
     current = state.schema_versions[-1]
     types = {"created_at": "timestamp", "updated_at": "timestamp"}
-    return {"service": service or "shipment-api", "version": f"schema-{current['version']}", "columns": current["columns"], "fields": [{"name": name, "type": types.get(name, "string"), "nullable": False} for name in current["columns"]], "observed_at": current["observed_at"]}
+    return {
+        "service": service or "shipment-api",
+        "version": f"schema-{current['version']}",
+        "columns": current["columns"],
+        "fields": [
+            {"name": name, "type": types.get(name, "string"), "nullable": False}
+            for name in current["columns"]
+        ],
+        "observed_at": current["observed_at"],
+    }
 
 
 @telemetry_app.get("/api/v1/schema/history")
-def schema_history(service: str | None = None, start: datetime | None = None, end: datetime | None = None, limit: int = Query(100, ge=1, le=500), cursor: str | None = None) -> dict[str, Any]:
+def schema_history(
+    service: str | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    limit: int = Query(100, ge=1, le=500),
+    cursor: str | None = None,
+) -> dict[str, Any]:
     if service and service not in {"shipment-api", "analytics-pipeline"}:
-        raise HTTPException(404, "schema history capability unavailable for the requested service")
+        raise HTTPException(
+            404, "schema history capability unavailable for the requested service"
+        )
     items = list(reversed(state.schema_versions))
     if service:
         items = [item for item in items if item.get("service") == service]
@@ -246,9 +376,15 @@ def deployments(
 
 
 @telemetry_app.get("/api/v1/data-quality")
-def data_quality(service: str | None = None, start: datetime | None = None, end: datetime | None = None) -> dict[str, Any]:
+def data_quality(
+    service: str | None = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> dict[str, Any]:
     if service and service not in {"shipment-api", "analytics-pipeline"}:
-        raise HTTPException(404, "data quality capability unavailable for the requested service")
+        raise HTTPException(
+            404, "data quality capability unavailable for the requested service"
+        )
     recon = state.reconciliation(start, end)
     return {
         "service": service or "analytics-pipeline",
@@ -261,7 +397,9 @@ def data_quality(service: str | None = None, start: datetime | None = None, end:
         "analytics_count": recon["analytics_count"],
         "duplicate_count": recon["duplicate_count"],
         "missing_count": recon["missing_count"],
-        "completeness_ratio": round(float(recon["analytics_records"]) / max(1, int(recon["source_records"])), 4),
+        "completeness_ratio": round(
+            float(recon["analytics_records"]) / max(1, int(recon["source_records"])), 4
+        ),
         "reconciliation_match": recon["match"],
         "pipeline_status": state.pipeline_status,
         "checked_at": iso(now_utc()),
@@ -269,18 +407,32 @@ def data_quality(service: str | None = None, start: datetime | None = None, end:
 
 
 @telemetry_app.get("/api/v1/analytics/summary")
-def analytics_summary(start: datetime | None = None, end: datetime | None = None) -> dict[str, Any]:
+def analytics_summary(
+    start: datetime | None = None, end: datetime | None = None
+) -> dict[str, Any]:
     recon = state.reconciliation(start, end)
-    return {"window_start": recon["window_start"], "window_end": recon["window_end"], "processed_through": iso(state.last_success_at), "record_count": recon["analytics_count"], "shipments": state.stats(start, end), "reconciliation": recon, "pipeline_status": state.pipeline_status}
+    return {
+        "window_start": recon["window_start"],
+        "window_end": recon["window_end"],
+        "processed_through": iso(state.last_success_at),
+        "record_count": recon["analytics_count"],
+        "shipments": state.stats(start, end),
+        "reconciliation": recon,
+        "pipeline_status": state.pipeline_status,
+    }
 
 
 @telemetry_app.get("/api/v1/shipments/stats")
-def shipment_stats(start: datetime | None = None, end: datetime | None = None) -> dict[str, Any]:
+def shipment_stats(
+    start: datetime | None = None, end: datetime | None = None
+) -> dict[str, Any]:
     return state.stats(start, end)
 
 
 @telemetry_app.get("/api/v1/shipments/reconciliation")
-def shipment_reconciliation(start: datetime | None = None, end: datetime | None = None) -> dict[str, Any]:
+def shipment_reconciliation(
+    start: datetime | None = None, end: datetime | None = None
+) -> dict[str, Any]:
     return state.reconciliation(start, end)
 
 
@@ -289,19 +441,32 @@ def database_health() -> dict[str, Any]:
     try:
         count = state.database_record_count()
         status = "healthy"
-    except Exception:
+    except sqlite3.Error:
         count = 0
         status = "unavailable"
-    return {"status": status, "engine": "sqlite", "read_only": True, "record_count": count, "checked_at": iso(now_utc())}
+    return {
+        "status": status,
+        "engine": "sqlite",
+        "read_only": True,
+        "record_count": count,
+        "checked_at": iso(now_utc()),
+    }
 
 
 class FaultRequest(BaseModel):
-    name: str | None = Field(default=None, description="Fault type; null resets the platform to normal operation")
+    name: str | None = Field(
+        default=None,
+        description="Fault type; null resets the platform to normal operation",
+    )
     options: dict[str, object] = Field(default_factory=dict)
 
 
 class ResetRequest(BaseModel):
     confirm: bool = False
+
+
+class RevealRequest(BaseModel):
+    confirm_after_investigation: bool = False
 
 
 def authorize_control(token: str | None) -> None:
@@ -311,7 +476,9 @@ def authorize_control(token: str | None) -> None:
 
 
 def read_controller_command() -> dict[str, Any]:
-    path = Path(os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json"))
+    path = Path(
+        os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json")
+    )
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
         return value if isinstance(value, dict) else {}
@@ -319,43 +486,118 @@ def read_controller_command() -> dict[str, Any]:
         return {}
 
 
-def write_controller_command(name: str | None, options: dict[str, object] | None = None, reset: bool = False) -> None:
-    path = Path(os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json"))
+def write_controller_command(
+    name: str | None,
+    options: dict[str, object] | None = None,
+    reset: bool = False,
+    mode: str = "selected",
+) -> None:
+    path = Path(
+        os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json")
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
-    command = {"command_id": uuid.uuid4().hex, "name": name, "options": options or {}, "reset": reset}
+    command = {
+        "command_id": uuid.uuid4().hex,
+        "name": name,
+        "options": options or {},
+        "reset": reset,
+        "mode": mode,
+        "updated_at": iso(now_utc()),
+    }
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(command), encoding="utf-8")
     temporary.replace(path)
 
 
 @controller_app.get("/control/status")
-def control_status(x_control_token: str | None = Header(default=None)) -> dict[str, Any]:
+def control_status(
+    x_control_token: str | None = Header(default=None),
+) -> dict[str, Any]:
     authorize_control(x_control_token)
     command = read_controller_command()
-    return {"requested_fault": command.get("name"), "command_id": command.get("command_id"), "note": "Fault state is reflected in telemetry as the platform processes the command."}
+    active = command.get("name") is not None and not command.get("reset", False)
+    return {
+        "platform_state": "fault_active" if active else "normal",
+        "mode": command.get("mode", "healthy"),
+        "command_id": command.get("command_id"),
+        "ground_truth_available": active,
+        "updated_at": command.get("updated_at"),
+    }
+
+
+@controller_app.get("/", response_class=HTMLResponse)
+def controller_console() -> HTMLResponse:
+    return HTMLResponse(CONTROLLER_CONSOLE.read_text(encoding="utf-8"))
 
 
 @controller_app.post("/control/fault")
-def control_fault(body: FaultRequest, x_control_token: str | None = Header(default=None)) -> dict[str, Any]:
+def control_fault(
+    body: FaultRequest, x_control_token: str | None = Header(default=None)
+) -> dict[str, Any]:
     authorize_control(x_control_token)
-    supported = {None, "schema_mismatch", "missing_records", "duplicate_records", "delayed_ingestion", "failed_pipeline", "dependency_unavailable", "log_injection"}
-    if body.name not in supported:
+    if body.name is not None and body.name not in CONTROLLER_FAULTS:
         raise HTTPException(400, "unsupported fault type")
-    write_controller_command(body.name, body.options)
-    return {"accepted": True, "platform_state": "normal" if body.name is None else "fault_active", "changed_at": iso(now_utc())}
+    mode = "healthy" if body.name is None else "selected"
+    write_controller_command(body.name, body.options, mode=mode)
+    return {
+        "accepted": True,
+        "platform_state": "normal" if body.name is None else "fault_active",
+        "mode": mode,
+        "changed_at": iso(now_utc()),
+    }
+
+
+@controller_app.post("/control/random")
+def control_random(
+    x_control_token: str | None = Header(default=None),
+) -> dict[str, Any]:
+    authorize_control(x_control_token)
+    selected = secrets.choice(sorted(CONTROLLER_FAULTS))
+    write_controller_command(selected, mode="random")
+    return {
+        "accepted": True,
+        "platform_state": "fault_active",
+        "mode": "random",
+        "changed_at": iso(now_utc()),
+    }
+
+
+@controller_app.post("/control/reveal")
+def control_reveal(
+    body: RevealRequest,
+    x_control_token: str | None = Header(default=None),
+) -> dict[str, Any]:
+    authorize_control(x_control_token)
+    if not body.confirm_after_investigation:
+        raise HTTPException(
+            400, "confirm that the NEDQ investigation is complete before reveal"
+        )
+    command = read_controller_command()
+    if command.get("name") is None:
+        raise HTTPException(409, "there is no active fault to reveal")
+    return {
+        "revealed": True,
+        "selection_mode": command.get("mode", "selected"),
+        "ground_truth": command.get("name"),
+        "revealed_at": iso(now_utc()),
+    }
 
 
 @controller_app.post("/control/reset")
-def control_reset(body: ResetRequest, x_control_token: str | None = Header(default=None)) -> dict[str, Any]:
+def control_reset(
+    body: ResetRequest, x_control_token: str | None = Header(default=None)
+) -> dict[str, Any]:
     authorize_control(x_control_token)
     if not body.confirm:
         raise HTTPException(400, "set confirm=true to reset reference data")
-    write_controller_command(None, reset=True)
+    write_controller_command(None, reset=True, mode="reset")
     return {"reset": True, "timestamp": iso(now_utc())}
 
 
 async def serve() -> None:
-    control_path = Path(os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json"))
+    control_path = Path(
+        os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json")
+    )
     try:
         control_path.unlink()
     except FileNotFoundError:
@@ -363,8 +605,15 @@ async def serve() -> None:
     state._last_controller_command = None
     child_env = dict(os.environ)
     child_env["REFERENCE_CONTROLLER_PROCESS"] = "1"
-    controller = await asyncio.create_subprocess_exec(sys.executable, "-m", "reference_platform.controller", env=child_env)
-    api_config = uvicorn.Config(telemetry_app, host=os.environ.get("REFERENCE_API_HOST", "127.0.0.1"), port=int(os.environ.get("REFERENCE_API_PORT", "8100")), log_level="info")
+    controller = await asyncio.create_subprocess_exec(
+        sys.executable, "-m", "reference_platform.controller", env=child_env
+    )
+    api_config = uvicorn.Config(
+        telemetry_app,
+        host=os.environ.get("REFERENCE_API_HOST", "127.0.0.1"),
+        port=int(os.environ.get("REFERENCE_API_PORT", "8100")),
+        log_level="info",
+    )
     try:
         await uvicorn.Server(api_config).serve()
     finally:
@@ -372,7 +621,7 @@ async def serve() -> None:
             controller.terminate()
         try:
             await asyncio.wait_for(controller.wait(), timeout=5)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             controller.kill()
             await controller.wait()
         except asyncio.CancelledError:

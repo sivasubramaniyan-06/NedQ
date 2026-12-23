@@ -1,53 +1,20 @@
 {
-  "generated_at": "2026-12-23T07:32:18.015449+00:00",
-  "mode": "local_diagnostic",
-  "sample_count": 3,
-  "incident_case_count": 2,
-  "detection_accuracy": 1.0,
-  "root_cause_correct_count": 2,
-  "valid_evidence_count": 2,
+  "schema_version": 2,
+  "status": "not_run",
+  "run_count": 0,
+  "api_environment": "not_connected",
+  "suite_counts": {
+    "training": 0,
+    "held_out": 0
+  },
+  "summary": {
+    "by_split": {},
+    "by_runtime_mode": {}
+  },
   "limitations": [
-    "Three local scenarios only; not a held-out benchmark.",
-    "Rule-based local diagnostic mode; confidence is not calibrated."
+    "No NEDQ or reference controller HTTP scenarios were executed for this report.",
+    "Mocked harness unit tests do not count as diagnostic evaluation runs.",
+    "Run the evaluator against the configured services to replace this empty report."
   ],
-  "results": [
-    {
-      "scenario_id": "healthy-baseline",
-      "expected_incident": false,
-      "observed_incident": false,
-      "detection_correct": true,
-      "investigation_status": null,
-      "evidence_valid": null,
-      "duration_seconds": 1.034,
-      "tool_calls": 0,
-      "confidence": null,
-      "mode": "local_diagnostic"
-    },
-    {
-      "scenario_id": "pipeline-execution-failure",
-      "expected_incident": true,
-      "observed_incident": true,
-      "detection_correct": true,
-      "investigation_status": "completed",
-      "cause_correct": true,
-      "evidence_valid": true,
-      "duration_seconds": 0.292,
-      "tool_calls": 8,
-      "confidence": 0.78,
-      "mode": "local_diagnostic"
-    },
-    {
-      "scenario_id": "duplicate-record-reconciliation",
-      "expected_incident": true,
-      "observed_incident": true,
-      "detection_correct": true,
-      "investigation_status": "completed",
-      "cause_correct": true,
-      "evidence_valid": true,
-      "duration_seconds": 0.315,
-      "tool_calls": 8,
-      "confidence": 0.78,
-      "mode": "local_diagnostic"
-    }
-  ]
+  "results": []
 }

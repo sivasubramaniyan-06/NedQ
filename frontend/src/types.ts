@@ -21,7 +21,7 @@ export interface Signal {
 }
 
 export interface Incident extends Signal {
-  confidence?: number;
+  confidence?: number | null;
   duration_seconds?: number;
 }
 
@@ -32,6 +32,8 @@ export interface InvestigationSummary {
   created_at: string;
   signal?: Signal;
   diagnosis?: Investigation['diagnosis'];
+  service?: string;
+  root_cause?: string;
 }
 
 export interface MetricPoint {
@@ -56,16 +58,20 @@ export interface Hypothesis {
   id: string;
   claim: string;
   status: string;
-  confidence: number;
+  confidence?: number | null;
   evidence_ids: string[];
+  supporting_evidence_ids?: string[];
+  contradicting_evidence_ids?: string[];
 }
 
 export interface InvestigationEvent {
   id: string;
   kind: string;
+  stage?: string;
   message: string;
   created_at: string;
   evidence_id?: string;
+  data?: Record<string, unknown>;
 }
 
 export interface Evidence {
@@ -80,11 +86,14 @@ export interface Evidence {
 
 export interface Diagnosis {
   root_cause: string;
-  confidence: number;
+  confidence?: number | null;
+  confidence_band?: string;
   affected_services: string[];
   supporting_evidence_ids: string[];
   contradicting_evidence_ids: string[];
   missing_information: string[];
+  causal_chain?: { step?: string; claim: string; status: string; evidence_ids: string[] }[];
+  explanation?: string;
 }
 
 export interface Investigation {
@@ -98,7 +107,8 @@ export interface Investigation {
   evidence: Evidence[];
   diagnosis?: Diagnosis;
   tool_calls: number;
-  token_usage: { input?: number; output?: number };
+  llm_calls?: number;
+  token_usage: { input?: number | null; output?: number | null; requests?: number };
 }
 
 export interface Dependencies {
@@ -113,6 +123,26 @@ export interface Usage {
   input_tokens?: number;
   output_tokens?: number;
   tool_calls?: number;
+}
+
+export interface ProviderHealth {
+  state: 'live_ai' | 'local_diagnostic' | 'provider_unavailable' | string;
+  provider: string;
+  model?: string | null;
+  configured: boolean;
+  reachable?: boolean | null;
+  reason?: string | null;
+}
+
+export interface MonitorSnapshot {
+  mode: 'manual' | 'autonomous';
+  running: boolean;
+  interval_seconds: number;
+  minimum_samples: number;
+  last_check_at?: string | null;
+  last_error?: string | null;
+  check_count: number;
+  active_signals: { signal_id: string; investigation_id?: string; service?: string; domain?: string; started_at: string; status: string }[];
 }
 
 export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Connected systems' | 'Usage' | 'Settings';

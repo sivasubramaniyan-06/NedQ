@@ -1,105 +1,74 @@
 # NEDQ
 
-**From abnormal signal to evidence-backed diagnosis.**
+NEDQ is a read-only incident investigation workspace for data platforms. It accepts an observed signal, retrieves a small amount of service context, forms competing hypotheses, chooses approved telemetry tools, checks returned evidence, and reports a diagnosis with citations and explicit uncertainty.
 
-NEDQ is an advisory incident investigation demo for data platforms. It reads approved telemetry, records the observations it retrieves, and reports a diagnosis with evidence references and uncertainty. The local logistics reference platform is isolated from NEDQ's investigation surface; its fault controller is used only to create demo conditions.
+## Runtime modes
 
-## Current mode and scope
+- **LOCAL DIAGNOSTIC** uses an evidence-conditioned deterministic policy. It makes zero model calls and may return insufficient evidence when the observations do not establish a cause.
+- **LIVE AI** uses the configured OpenAI or Google Gemini adapter for structured hypotheses, registered function selection, evidence evaluation, and diagnosis.
+- **PROVIDER UNAVAILABLE** is reported when the selected live provider is unconfigured or returns an unusable response. NEDQ does not relabel that result as live AI or silently fall back to local mode.
 
-The application defaults to `local_diagnostic`, a deterministic evidence-based workflow. A structured OpenAI provider adapter is implemented, but live execution has not been verified with real credentials. To configure it, set `NEDQ_LLM_PROVIDER=openai`, `NEDQ_OPENAI_API_KEY`, and `NEDQ_OPENAI_MODEL` on the backend server. Without credentials, the backend uses deterministic rules. Do not interpret confidence as a calibrated probability. Check [`docs/limitations.md`](docs/limitations.md) and [`TEST_REPORT.md`](TEST_REPORT.md) for current verification status.
+Live AI has not been verified with real provider credentials in this environment. Use `/api/v1/provider` for configuration state and `POST /api/v1/provider/validate` for a real provider connection check.
 
-## Quick start
+## Start
 
-With Docker and Docker Compose installed, start the stack from the repository root:
+With Docker Compose:
 
 ```sh
+cp .env.example .env
 docker compose up --build
 ```
 
-The local services are expected on these host ports:
+The dashboard is at `http://localhost:5173`, backend API at `http://localhost:8000`, reference telemetry at `http://localhost:8100`, and the separate local demo controller at `http://localhost:8101`. See [QUICKSTART.md](QUICKSTART.md) for native startup, provider configuration, and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for common issues.
 
-- Frontend: `http://localhost:5173`
-- NEDQ API and interactive OpenAPI docs: `http://localhost:8000` and `http://localhost:8000/docs`
-- Reference telemetry API: `http://localhost:8100`
-- Separate reference test controller: `http://localhost:8101`
+## Investigation architecture
 
-The host ports can be changed through `.env` if a port is already in use. Keep the reference controller on localhost and never add its token to NEDQ.
-
-Verify readiness through the backend health endpoint and the frontend before starting an investigation. The test controller is for the isolated reference platform only; it is not an NEDQ investigation tool.
-
-For local development, use Python 3.11+ and Node.js. In separate terminals:
-
-```sh
-cd reference-platform
-python -m pip install -e .
-python -m reference_platform.main
+```mermaid
+flowchart LR
+  S[Observed signal] --> C[Validate and classify]
+  C --> I[Read health and dependencies]
+  I --> H[Generate competing hypotheses]
+  H --> P[Provider or local policy selects a registered tool]
+  P --> R[Read-only connector]
+  R --> V[Sanitize and validate evidence]
+  V --> U[Update hypotheses and contradictions]
+  U --> P
+  U --> D[Evidence-linked diagnosis or uncertainty]
 ```
 
-```sh
-cd backend
-python -m pip install -e '.[dev]'
-uvicorn app.main:app --reload --port 8000
-```
+Tool calls are limited by typed input schemas, connector capabilities, read permissions, timeouts, output limits, duplicate-call guards, and investigation budgets. The registry includes health, dependencies, metrics, logs, error rates, pipeline status/runs/errors, schema/current history, record counts/reconciliation, freshness/quality, deployments, time-window comparison, and current-investigation evidence consistency. Commit, code-diff, historical-incident, unrestricted SQL, shell, and remediation tools are not exposed because this repository has no safe approved connector for them.
+
+Backend monitoring is independent of page refreshes. It polls configured telemetry, tracks repeated signals and a rolling shipment-count baseline, suppresses repeats until recovery, and supports `manual` and `autonomous` modes through the Settings page and `/api/v1/monitor/mode`.
+
+## Demo and blind evaluation
+
+The reference logistics service generates synthetic data and publishes ordinary telemetry. Its fault controller is a separate local process; NEDQ only receives the read-only telemetry API. Follow [DEMO_GUIDE.md](DEMO_GUIDE.md) for silent incorrect-filter, low-demand, blind random, and insufficient-telemetry workflows.
+
+`evaluation/runner/evaluate.py` keeps fault labels in the test harness and separates training from held-out parameter variations. The current checked-in report is marked **not run** until the harness is executed against running local services. Mocked test results are not benchmark results.
+
+## Integrations and persistence
+
+SwiftShip's read-only contract is in [contracts/openapi.yaml](contracts/openapi.yaml), with implementation details in [SWIFTSHIP_HANDOFF.md](SWIFTSHIP_HANDOFF.md). No independently developed SwiftShip service has been connected or verified. SQLite is supported for local development; PostgreSQL and durable interrupted-job recovery are not implemented.
+
+## Verification
+
+Run the available project checks from the repository root:
 
 ```sh
-cd frontend
-npm install
-npm run dev
+./scripts/test
 ```
 
-The bundled setup helper installs both Python packages and the locked frontend dependencies with `./scripts/setup`.
-
-When the backend runs outside Compose, set `NEDQ_REFERENCE_URL=http://127.0.0.1:8100`. If the telemetry service requires authentication, set `NEDQ_REFERENCE_READ_ONLY_TOKEN` on the backend. Keep provider credentials in server-side environment variables only. See `.env.example` and the package manifests for current settings.
-
-## Using the demo
-
-1. Open Overview and confirm the reference platform is connected.
-2. Check service, pipeline, and data-quality telemetry.
-3. Use the reference platform's separate test controller to introduce an isolated failure. In local demo mode, it listens at `http://localhost:8101` and expects `X-Control-Token`; configure `REFERENCE_CONTROL_TOKEN` for that controller only. Never configure or pass this controller token to NEDQ.
-4. Start an investigation from the observed signal.
-5. Review the actual read-only tool results, evidence references, diagnosis, and missing information.
-6. Compare with reference ground truth only after the investigation has completed, then reset the reference platform independently.
-
-Do not direct the NEDQ investigation tools to the test controller or provide scenario expected answers as input.
-
-Example isolated fault request (use the `.env.example` default or export your override in the shell):
-
-```sh
-curl -X POST http://localhost:8101/control/fault \
-  -H "X-Control-Token: ${REFERENCE_CONTROL_TOKEN:-local-demo-control-token}" \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"failed_pipeline","options":{}}'
-```
-
-Reset the separate reference fixture through `POST /control/reset` with `{"confirm":true}` and the same header.
-
-## SwiftShip integration
-
-Implement the read-only routes in [`contracts/swiftship-integration.md`](contracts/swiftship-integration.md). The OpenAPI contract is [`contracts/openapi.yaml`](contracts/openapi.yaml); a sample connection mapping is [`contracts/connection.example.json`](contracts/connection.example.json). Use a server-side, least-privilege read-only token and an explicit approved base URL. The connector accepts an optional token through `NEDQ_REFERENCE_READ_ONLY_TOKEN`, but no live SwiftShip connection has been tested. Never put secrets in source control or browser state.
+This runs backend, reference-platform, and mocked evaluation tests; Ruff; frontend lint and TypeScript checks; and the production frontend build. `docker compose config` validates Compose syntax. A Compose configuration check does not prove that the Docker daemon can start the stack.
 
 ## Project map
 
-- `backend/` — API, connector, investigation workflow, persistence, and backend checks.
-- `frontend/` — React and TypeScript dashboard.
-- `reference-platform/` — isolated logistics telemetry service and demo fault controller.
-- `contracts/` — common data schemas and SwiftShip-compatible API contract.
-- `evaluation/` — blind evaluation harness and reports, when implemented.
-- `docs/` — architecture, integration, demo, and usage documentation.
+- `backend/` — FastAPI API, typed providers, investigation state machine, read-only connector and tool registry, SQLite persistence.
+- `frontend/` — React and TypeScript incident investigation workspace.
+- `reference-platform/` — synthetic logistics telemetry service and isolated test controller.
+- `evaluation/` — blind scenario runner, training and held-out suites, and honest run reports.
+- `contracts/` — SwiftShip read-only API contract and schemas.
+- `docs/` — architecture, evaluation, design and hackathon materials.
 
-## Development checks
+## Security
 
-The root task requested backend tests, frontend typecheck/lint/build, integration and Compose checks. Run only checks that are present in this checkout and record exact results in [`TEST_REPORT.md`](TEST_REPORT.md). Do not claim success for skipped or unavailable checks. Useful commands from project directories include `pytest`, `npm run typecheck`, `npm run lint`, and `npm run build`.
-
-## Security boundary
-
-NEDQ is read-only and does not remediate monitored systems. It must not execute model-generated SQL, shell, arbitrary URLs, or write operations. Logs and source text are untrusted evidence. Mask secrets and personal information before persistence or display.
-
-## Hackathon materials
-
-- [Design summary](docs/design-document.md)
-- [Three-minute demo](docs/demo-script.md)
-- [Integration guide](docs/integration-guide.md)
-- [AI usage declaration](docs/usage-declaration.md)
-- [Limitations](docs/limitations.md)
-- [Evaluation](docs/evaluation.md)
-- [Presentation outline](docs/presentation-outline.md)
+Keep provider keys, target credentials, and the reference-controller token in local server-side environment variables. Never configure NEDQ with the test controller. NEDQ does not write to monitored systems or execute remediation. See [SECURITY.md](SECURITY.md).

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>NEDQ · Blind Fault Console</title>
+    <style>
+      :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8eef5;background:#0b1117;font-synthesis:none;text-rendering:optimizeLegibility;--muted:#8997a7;--line:#27323c;--panel:#111a22;--green:#57d3a0;--amber:#f3bd62;--red:#f17676}
+      *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#17342d 0,transparent 42%),#0b1117}button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:42px 0 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:48px}.brand{display:flex;align-items:center;gap:13px}.mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid #35745f;border-radius:11px;color:var(--green);font-size:16px;font-weight:800;letter-spacing:-1px;background:#10241e}.brand-name{font-weight:750;letter-spacing:.12em;font-size:13px}.brand-sub{font-size:11px;color:var(--muted);margin-top:4px}.local{color:#a2d9c2;border:1px solid #285442;border-radius:999px;padding:7px 11px;font-size:11px;letter-spacing:.04em;background:#10221c}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:700}.intro h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;margin:12px 0 10px}.intro p{max-width:700px;line-height:1.65;color:#a5b2be;margin:0}.warning{margin-top:22px;padding:13px 15px;border:1px solid #594c31;background:#211b12;color:#e1c899;border-radius:10px;font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}.card{background:linear-gradient(150deg,#131d26,#10171e);border:1px solid var(--line);border-radius:14px;padding:21px}.card h2{font-size:15px;margin:0 0 7px;letter-spacing:-.01em}.sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 18px}.token-row{display:flex;gap:9px}.token-row input{flex:1;min-width:0}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}.field label{font-size:11px;color:#a7b5c2}.field input,.field select,.token-row input{border:1px solid #34414d;background:#0b1218;color:#edf3f8;border-radius:8px;padding:10px 11px;outline:none}.field input:focus,.field select:focus,.token-row input:focus{border-color:#56b995;box-shadow:0 0 0 3px #57d3a01c}.btn{border:1px solid #3d4a55;color:#dce6ee;background:#1a242d;border-radius:8px;padding:10px 13px;font-weight:650;font-size:12px;transition:background .15s,border-color .15s}.btn:hover{background:#222f39;border-color:#657582}.btn.primary{background:#1e624c;border-color:#31876a;color:#eafff6}.btn.primary:hover{background:#28795c}.btn.warn{border-color:#765a31;background:#2a2115;color:#ffdaa1}.btn.danger{border-color:#733a3a;background:#2b1718;color:#ffc5c5}.btn:disabled{opacity:.5;cursor:not-allowed}.btnrow{display:flex;flex-wrap:wrap;gap:9px}.wide{width:100%}.status{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid #2d3b45;border-radius:10px;background:#0d151b;margin:15px 0}.dot{width:9px;height:9px;border-radius:50%;background:#6a7885;box-shadow:0 0 0 4px #6a78851a}.dot.good{background:var(--green);box-shadow:0 0 0 4px #57d3a018}.dot.bad{background:var(--amber);box-shadow:0 0 0 4px #f3bd6218}.status-main{font-weight:700;font-size:13px}.status-detail{font-size:11px;color:var(--muted);margin-top:3px}.status-actions{margin-left:auto}.reveal{margin-top:12px;border-top:1px solid var(--line);padding-top:16px}.reveal p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 11px}.result{display:none;margin-top:12px;padding:13px;border-radius:9px;border:1px solid #39745e;background:#10251e}.result.visible{display:block}.result-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#80d7b5}.result-value{font-size:16px;font-weight:750;margin-top:5px}.footer{border-top:1px solid var(--line);padding-top:18px;margin-top:30px;color:#758492;font-size:11px;display:flex;justify-content:space-between;gap:15px}.toast{position:fixed;right:20px;bottom:20px;max-width:min(420px,calc(100% - 40px));padding:13px 16px;border-radius:10px;background:#1a2730;border:1px solid #3a4c58;color:#e8f1f6;box-shadow:0 12px 35px #0008;font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}@media(max-width:720px){.shell{width:min(100% - 28px,620px);padding-top:25px}.top{margin-bottom:35px}.grid{grid-template-columns:1fr}.card{padding:18px}.footer{flex-direction:column}.status-actions{margin-left:auto}.token-row{flex-direction:column}.token-row button{align-self:flex-start}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <div class="brand"><div class="mark">NQ</div><div><div class="brand-name">NEDQ LAB</div><div class="brand-sub">Reference platform controls</div></div></div>
+        <div class="local">LOCAL · ISOLATED</div>
+      </header>
+      <section class="intro">
+        <div class="eyebrow">Blind incident evaluation</div>
+        <h1>Fault console</h1>
+        <p>Control the isolated reference platform while NEDQ investigates its ordinary telemetry. The random fault stays hidden from the action response and status. Reveal its ground truth after the investigation is complete.</p>
+        <div class="warning">This console is served on the separate local controller port. NEDQ uses the read-only telemetry API on port 8100 and cannot access these controls.</div>
+      </section>
+      <div class="grid">
+        <section class="card">
+          <h2>Controller access</h2>
+          <p class="sub">Enter the local controller token. It stays in this page's memory and is sent only to this local controller.</p>
+          <div class="field"><label for="token">Controller token</label><div class="token-row"><input id="token" type="password" autocomplete="off" placeholder="Enter local control token" /><button class="btn" id="check">Check status</button></div></div>
+          <div class="status" aria-live="polite"><span class="dot" id="dot"></span><div><div class="status-main" id="status">Status not checked</div><div class="status-detail" id="status-detail">Use the token to query the isolated controller.</div></div></div>
+        </section>
+        <section class="card">
+          <h2>Platform state</h2>
+          <p class="sub">Return to a healthy baseline or reset the synthetic reference data before a new demonstration.</p>
+          <div class="btnrow"><button class="btn primary" id="healthy">Set healthy</button><button class="btn" id="reset">Reset sample data</button></div>
+        </section>
+        <section class="card">
+          <h2>Introduce a selected fault</h2>
+          <p class="sub">Use a known fault for repeatable development and integration checks.</p>
+          <div class="field"><label for="fault">Fault type</label><select id="fault"><option value="schema_mismatch">Schema mismatch</option><option value="missing_records">Missing records</option><option value="duplicate_records">Duplicate records</option><option value="delayed_ingestion">Delayed ingestion</option><option value="failed_pipeline">Failed pipeline</option><option value="dependency_unavailable">Unavailable dependency</option><option value="log_injection">Untrusted instruction in logs</option><option value="incorrect_filter">Incorrect transformation filter</option><option value="low_demand">Low demand (false alarm)</option><option value="stale_analytics">Stale analytics</option><option value="telemetry_unavailable">Telemetry source unavailable</option></select></div>
+          <button class="btn primary" id="apply">Apply selected fault</button>
+        </section>
+        <section class="card">
+          <h2>Blind random fault</h2>
+          <p class="sub">Choose a random controlled fault. Neither the action result nor status tells you which one was applied.</p>
+          <button class="btn warn" id="random">Introduce random fault</button>
+          <div class="reveal"><p>After NEDQ has completed its investigation, explicitly reveal the ground truth for comparison.</p><button class="btn" id="reveal" disabled>Reveal ground truth</button><div class="result" id="result" aria-live="polite"><div class="result-label">Ground truth</div><div class="result-value" id="ground-truth"></div></div></div>
+        </section>
+      </div>
+      <footer class="footer"><span>Reference control actions affect only this synthetic platform.</span><span>Controller · localhost:8101</span></footer>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+      const tokenInput = document.getElementById("token");
+      const $ = (id) => document.getElementById(id);
+      let revealAvailable = false;
+      let toastTimer;
+      function toast(message) { const node = $("toast"); node.textContent = message; node.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove("show"), 3200); }
+      async function call(path, method="GET", body) {
+        const token = tokenInput.value.trim();
+        if (!token) throw new Error("Enter the local controller token first.");
+        const headers = {"X-Control-Token": token};
+        if (body !== undefined) headers["Content-Type"] = "application/json";
+        const response = await fetch(path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body)});
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || data.error?.message || `Controller returned HTTP ${response.status}.`);
+        return data;
+      }
+      async function refreshStatus() {
+        const data = await call("/control/status");
+        const active = data.platform_state === "fault_active";
+        $("dot").className = `dot ${active ? "bad" : "good"}`;
+        $("status").textContent = active ? "Fault active" : "Healthy baseline";
+        $("status-detail").textContent = `${data.mode || "healthy"} mode · checked locally just now`;
+        revealAvailable = Boolean(data.ground_truth_available);
+        $("reveal").disabled = !revealAvailable;
+        if (!revealAvailable) $("result").classList.remove("visible");
+      }
+      async function runAction(path, body, success) {
+        try { const data = await call(path, "POST", body); toast(success); await refreshStatus(); return data; }
+        catch (error) { toast(error.message); throw error; }
+      }
+      $("check").addEventListener("click", () => refreshStatus().catch(error => toast(error.message)));
+      $("healthy").addEventListener("click", () => runAction("/control/fault", {name:null}, "Reference platform returned to healthy mode.").catch(() => {}));
+      $("reset").addEventListener("click", () => runAction("/control/reset", {confirm:true}, "Synthetic reference data reset.").catch(() => {}));
+      $("apply").addEventListener("click", () => runAction("/control/fault", {name:$("fault").value}, "Selected fault applied to the reference platform.").catch(() => {}));
+      $("random").addEventListener("click", async () => { $("result").classList.remove("visible"); try { await runAction("/control/random", undefined, "Random fault applied. The fault identity remains hidden."); } catch {} });
+      $("reveal").addEventListener("click", async () => {
+        if (!revealAvailable || !confirm("Has the NEDQ investigation completed? Reveal the ground truth now?")) return;
+        try { const data = await call("/control/reveal", "POST", {confirm_after_investigation:true}); $("ground-truth").textContent = String(data.ground_truth || "No active fault").replaceAll("_", " "); $("result").classList.add("visible"); revealAvailable = false; $("reveal").disabled = true; toast("Ground truth revealed after your confirmation."); }
+        catch (error) { toast(error.message); }
+      });
+    </script>
+  </body>
+</html>

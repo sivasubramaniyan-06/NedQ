@@ -1,4 +1,4 @@
-import type { Dependencies, Incident, Investigation, Overview, Service, Signal, Usage } from './types';
+import type { Dependencies, Incident, Investigation, MonitorSnapshot, Overview, ProviderHealth, Service, Signal, Usage } from './types';
 
 const API_ROOT = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -25,14 +25,19 @@ export const api = {
   incidents: () => request<Incident[]>('/incidents'),
   dependencies: () => request<Dependencies>('/dependencies'),
   usage: () => request<Usage>('/usage'),
+  provider: () => request<ProviderHealth>('/provider'),
+  monitor: () => request<MonitorSnapshot>('/monitor'),
+  setMonitorMode: (mode: 'manual' | 'autonomous') => request<MonitorSnapshot>('/monitor/mode', { method: 'POST', body: JSON.stringify({ mode }) }),
   investigation: (id: string) => request<Investigation>(`/investigations/${encodeURIComponent(id)}`),
   startInvestigation: (input: { signal_id?: string; signal?: { service: string; summary: string; observed_at?: string } }) =>
     request<Investigation>('/investigations', { method: 'POST', body: JSON.stringify(input) }),
-  cancelInvestigation: (id: string) => request<Investigation>(`/investigations/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+  cancelInvestigation: (id: string) => request<{ status: string }>(`/investigations/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+  report: (id: string) => request<Record<string, unknown>>(`/reports/${encodeURIComponent(id)}`),
+  investigationStream: (id: string) => new EventSource(`${API_ROOT}/api/v1/investigations/${encodeURIComponent(id)}/stream`),
 };
 
 export function isRunning(status?: string): boolean {
-  return ['queued', 'running', 'investigating', 'pending'].includes((status ?? '').toLowerCase());
+  return ['queued', 'running', 'investigating', 'pending', 'cancelling'].includes((status ?? '').toLowerCase());
 }
 
 export function readableError(error: unknown): string {
