@@ -1223,6 +1223,38 @@ class InvestigationEngine:
         elif all_rows:
             for evidence, row in all_rows:
                 tool = evidence.tool
+                if tool == "read_application_logs":
+                    text = " ".join(
+                        str(value)
+                        for key, value in row.items()
+                        if key in {"message", "log_message", "description", "error"}
+                    ).lower()
+                    if "filter" in text and ("excluded" in text or "eligible" in text):
+                        root_cause = "A transformation filter excluded eligible records from analytics processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved application telemetry reports a transformation filter excluding eligible records.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
+                if tool in {"inspect_database_schema", "compare_schema_versions"}:
+                    text = " ".join(str(value) for value in row.values()).lower()
+                    if ("schema" in text or "field" in text) and (
+                        "absent" in text or "mismatch" in text or "validation" in text
+                    ):
+                        root_cause = "A schema mismatch or field-validation change prevented transformation processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved schema telemetry reports an incompatible field or validation change.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
                 if tool in {"reconcile_records", "get_record_counts"}:
                     missing = row.get("missing", row.get("missing_count", 0)) or 0
                     duplicates = row.get("duplicates", row.get("duplicate_count", 0)) or 0
