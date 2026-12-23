@@ -242,7 +242,8 @@ async def main() -> dict[str, Any]:
         "",
         "- Finite local synthetic scenarios; no production generalization claim.",
         "- Root-cause correctness uses mechanism terms, not expert semantic grading.",
-        "- No live provider credentials were available.",
+        f"- Health runtime mode: {health.get('mode', 'unknown')}.",
+        "- Provider failures are preserved as provider_unavailable; they are not converted to local fallback.",
         "",
     ])
     REPORT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")

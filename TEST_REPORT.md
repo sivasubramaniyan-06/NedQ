@@ -13,6 +13,10 @@ Run from repository root on 2026-12-23:
 - Post-fix rerun: detection 100%, mechanism accuracy 62.5%, false positives 0, evidence validity 100%, mean latency 0.219s.
 - Autonomous monitor: live `failed_pipeline` opened investigation `inv-cd512074`; reset cleared active state.
 - Frontend: Chromium rendered `http://127.0.0.1:5173` successfully via Playwright screenshot.
+- Gemini live provider validation: reached `gemini-3.5-flash-lite` with `reachable=true`.
+- Final unseen local run: 100% detection, 60% root-cause accuracy, 0 false positives, 100% evidence validity, 0.221s mean latency.
+- Final unseen Gemini run: 100% detection, 40% root-cause accuracy, 0 false positives, 30% evidence validity, 6.848s mean latency, 142,155 input / 6,286 output tokens observed.
+- Gemini provider failures occurred during several investigations; these are recorded as `provider_unavailable`, not local fallback.
 
 ## Automated checks
 
@@ -39,4 +43,4 @@ Started the reference platform on ports 8100/8101 and NEDQ on 8000. The frontend
 - `docker compose up --build` — not run; Docker CLI reported no connection to the local Docker daemon.
 - Real OpenAI request — unverified; no API credential was available. The SDK adapter and structured evidence-reference validation are installed and covered at the validation boundary, but no paid/live provider call was made.
 - SwiftShip interoperability — not run; only the local reference platform was available.
-- Playwright browser automation — not implemented. Manual browser verification is not a Playwright test.
+- Playwright test suite in the repository — not implemented. Chromium rendering was manually verified with the Playwright CLI.

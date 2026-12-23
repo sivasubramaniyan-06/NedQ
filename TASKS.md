@@ -18,6 +18,8 @@
 - [x] Added and executed an independent 8-scenario local blind suite with truth kept outside agent requests.
 - [x] Verified autonomous mode opened and recovered an investigation around a live failed-pipeline fault.
 - [x] Verified the frontend in Chromium through Playwright and recorded the live-provider credential limitation.
+- [x] Configured Gemini locally with a git-ignored `.env`; live connection validation reached `gemini-3.5-flash-lite`.
+- [x] Ran unseen local and Gemini suites; provider failures were preserved and not silently fallbacked.
 
 ## Remaining
 - [ ] Implement full connected-system configuration and validation workflows.

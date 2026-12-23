@@ -46,11 +46,15 @@ Use `POST /control/fault` with `{"name":"failed_pipeline"}`, `{"name":"schema_mi
 ## Autonomous reliability check
 
 The live monitor supports manual and autonomous modes through `POST /api/v1/monitor/mode`.
-In the verified run, autonomous mode started `inv-cd512074` for a live `failed_pipeline`
-signal, then cleared its active-signal state after `POST /control/reset`.
+In verified runs, autonomous mode started investigations for live `failed_pipeline`
+signals, then cleared active-signal state after `POST /control/reset`.
 The monitor remained healthy with `last_error: null`.
 
-This verification used the deterministic local diagnostic mode. It does not verify an
-external AI provider.
+## Live Gemini status
+
+Gemini `gemini-3.5-flash-lite` passed connection validation and structured hypothesis
+calls in 2026-12-23 testing. The final unseen suite showed live-provider failures and
+provider-unavailable states for several scenarios, so it must not be presented as a
+reliable Gemini diagnosis run. The key remains in the git-ignored local `.env` only.
 
 For a concise spoken walkthrough, see [docs/demo-script.md](docs/demo-script.md).

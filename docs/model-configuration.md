@@ -2,6 +2,20 @@
 
 The default development behavior is local diagnostic mode and requires no model credentials. The UI and report must call this mode by name; do not describe deterministic rules as an LLM investigation. A structured OpenAI provider adapter is present, but real provider execution has not been verified.
 
+Gemini can be configured locally on the backend through the git-ignored `.env` file:
+
+```dotenv
+NEDQ_LLM_PROVIDER=gemini
+NEDQ_GEMINI_API_KEY=<key stored locally only>
+NEDQ_GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Restart the backend after changing provider configuration. `/api/v1/provider/validate`
+must report `reachable=true` before an investigation is described as live Gemini.
+The free-tier model `gemini-3.5-flash-lite` was reached successfully in 2026-12-23
+validation. Provider-side overload or quota failures remain visible as
+`provider_unavailable` and must not fall back silently to local diagnosis.
+
 Configure the implemented OpenAI adapter server-side with:
 
 ```dotenv
