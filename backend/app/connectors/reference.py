@@ -1,0 +1,58 @@
+import re
+from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import urlparse
+
+import httpx
+
+from app.config import settings
+
+SECRET_PATTERNS = [
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]+"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)(api[_-]?key|password|secret|token)(\s*[=:]\s*)[^\s,;]+"), r"\1\2[REDACTED]"),
+    (re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
+]
+
+
+def redact(value: Any) -> Any:
+    if isinstance(value, str):
+        for pattern, replacement in SECRET_PATTERNS:
+            value = pattern.sub(replacement, value)
+        return value[:12000]
+    if isinstance(value, list):
+        return [redact(v) for v in value[:100]]
+    if isinstance(value, dict):
+        return {str(k)[:100]: redact(v) for k, v in list(value.items())[:100]}
+    return value
+
+
+class ReferenceConnector:
+    """Explicitly configured, GET-only connector. No caller controls the destination URL."""
+
+    def __init__(self, base_url: str | None = None):
+        self.base_url = (base_url or settings.reference_url).rstrip("/")
+        parsed = urlparse(self.base_url)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise ValueError("NEDQ_REFERENCE_URL must be an explicit HTTP(S) base URL")
+        if parsed.path not in {"", "/"} or parsed.username or parsed.password:
+            raise ValueError("Reference URL must be a base URL without credentials or a path")
+
+    async def get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        if not path.startswith("/api/v1/") and path != "/health":
+            raise ValueError("Connector path is not allowlisted")
+        headers = (
+            {"Authorization": f"Bearer {settings.reference_read_only_token}"}
+            if settings.reference_read_only_token
+            else {}
+        )
+        async with httpx.AsyncClient(
+            base_url=self.base_url, timeout=4.0, follow_redirects=False
+        ) as client:
+            response = await client.get(path, params=params, headers=headers)
+            response.raise_for_status()
+            data = response.json()
+        return {
+            "data": redact(data),
+            "retrieved_at": datetime.now(UTC).isoformat(),
+            "source": self.base_url + path,
+        }

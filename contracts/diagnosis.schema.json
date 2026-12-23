@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nedq.local/contracts/diagnosis.schema.json",
+  "title": "NEDQ Diagnosis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["root_cause", "confidence", "affected_services", "supporting_evidence_ids", "contradicting_evidence_ids", "missing_information"],
+  "properties": {
+    "root_cause": {"type": ["string", "null"], "maxLength": 2000},
+    "causal_chain": {"type": "array", "items": {"type": "string", "maxLength": 1000}},
+    "affected_services": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "supporting_evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "contradicting_evidence_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "missing_information": {"type": "array", "items": {"type": "string"}},
+    "status": {"type": "string", "enum": ["diagnosed", "partial", "false_alarm", "insufficient_evidence"]}
+  }
+}

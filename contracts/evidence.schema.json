@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nedq.local/contracts/evidence.schema.json",
+  "title": "NEDQ Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source", "kind", "summary", "retrieved_at", "supports", "raw"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "kind": {"type": "string", "minLength": 1},
+    "retrieved_at": {"type": "string", "format": "date-time"},
+    "summary": {"type": "string", "maxLength": 2000},
+    "supports": {"type": "array", "items": {"type": "string"}},
+    "raw": {},
+    "investigation_id": {"type": "string"},
+    "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

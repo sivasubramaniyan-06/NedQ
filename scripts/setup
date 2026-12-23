@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -eu
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e './backend[dev]'
+python -m pip install -e './reference-platform[test]'
+npm --prefix frontend ci
+if [ ! -f .env ]; then cp .env.example .env; fi
+echo 'Setup complete. Start with: docker compose up --build'

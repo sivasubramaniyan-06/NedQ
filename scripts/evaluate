@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+set -eu
+. .venv/bin/activate
+python evaluation/runner/evaluate.py

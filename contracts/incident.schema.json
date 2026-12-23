@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nedq.local/contracts/incident.schema.json",
+  "title": "NEDQ Incident",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source", "severity", "service", "domain", "summary", "observed_at", "status"],
+  "properties": {
+    "id": {"type": "string"},
+    "source": {"type": "string"},
+    "severity": {"type": "string", "enum": ["info", "low", "medium", "high", "critical"]},
+    "status": {"type": "string", "enum": ["open", "investigating", "resolved", "false_alarm"]},
+    "service": {"type": "string"},
+    "domain": {"type": "string"},
+    "summary": {"type": "string", "maxLength": 2000},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "duration_seconds": {"type": "number", "minimum": 0},
+    "diagnosis": {"$ref": "diagnosis.schema.json"}
+  }
+}

@@ -1,0 +1,61 @@
+services:
+  reference-platform:
+    build:
+      context: ./reference-platform
+    environment:
+      REFERENCE_API_HOST: 0.0.0.0
+      REFERENCE_CONTROL_HOST: 0.0.0.0
+      REFERENCE_CONTROL_TOKEN: ${REFERENCE_CONTROL_TOKEN:-local-demo-control-token}
+      REFERENCE_CONTROL_FILE: /tmp/nedq-reference-control.json
+    ports:
+      - "127.0.0.1:${REFERENCE_API_PORT:-8100}:8100"
+      - "127.0.0.1:${REFERENCE_CONTROL_PORT:-8101}:8101"
+    volumes:
+      - reference-data:/app/.data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      NEDQ_REFERENCE_URL: http://reference-platform:8100
+      NEDQ_DATABASE_PATH: /data/nedq.sqlite3
+      NEDQ_REFERENCE_READ_ONLY_TOKEN: ${NEDQ_REFERENCE_READ_ONLY_TOKEN:-}
+      NEDQ_LLM_PROVIDER: ${NEDQ_LLM_PROVIDER:-local_diagnostic}
+      NEDQ_OPENAI_API_KEY: ${NEDQ_OPENAI_API_KEY:-}
+      NEDQ_OPENAI_MODEL: ${NEDQ_OPENAI_MODEL:-}
+      NEDQ_MAX_INVESTIGATION_SECONDS: ${NEDQ_MAX_INVESTIGATION_SECONDS:-90}
+      NEDQ_MAX_TOOL_CALLS: ${NEDQ_MAX_TOOL_CALLS:-12}
+    ports:
+      - "127.0.0.1:${NEDQ_API_PORT:-8000}:8000"
+    volumes:
+      - nedq-data:/data
+    depends_on:
+      reference-platform:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ""
+    ports:
+      - "127.0.0.1:${NEDQ_FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  nedq-data:
+  reference-data:

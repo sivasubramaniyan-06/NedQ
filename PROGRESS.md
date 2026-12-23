@@ -1,0 +1,5 @@
+# Progress
+
+Repository started empty. Tooling detected: Python 3.15.2, Node 26.15.0, npm 11.21.3, Docker 29.10.1, Docker Compose v5.8.1. The working slice now contains a FastAPI backend, SQLite-backed isolated synthetic platform, separate control process, dashboard, contracts, and run/docs artifacts.
+
+Verified locally: baseline platform returns healthy live telemetry; isolated failed-pipeline and duplicate-record faults generate real NEDQ signals; NEDQ completes investigations with cited retrieved evidence IDs; the UI renders and can start an investigation. Automated checks: 9 Python tests, Ruff, ESLint, TypeScript, production Vite build, and `docker compose config --quiet` pass. The executed three-case evaluator reported detection 3/3, root-cause keyword match 2/2 incident cases, and valid evidence IDs 2/2 incident cases (local diagnostic mode). A full Compose launch is blocked by the Docker daemon not running. Actual OpenAI execution and SwiftShip interoperability remain unverified. The solution does not yet cover all requested Level 1 scope; see TASKS.md and docs/limitations.md.

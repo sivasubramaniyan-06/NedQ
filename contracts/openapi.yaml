@@ -1,0 +1,483 @@
+openapi: 3.1.0
+info:
+  title: SwiftShip Read-Only Telemetry Contract
+  version: 1.0.0
+  description: >-
+    Read-only telemetry API that NEDQ-compatible incident advisors may consume.
+    This contract does not expose remediation or mutation operations.
+servers:
+  - url: https://swiftship.example.internal
+security:
+  - ReadOnlyBearer: []
+paths:
+  /health:
+    get:
+      operationId: basicHealth
+      security: []
+      summary: Liveness alias
+      responses:
+        '200':
+          description: Service is responding.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+  /api/v1/health:
+    get:
+      operationId: getPlatformHealth
+      summary: Platform and capability health
+      responses:
+        '200':
+          description: Platform health.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/v1/services:
+    get:
+      operationId: listServices
+      summary: Service inventory and status
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+      responses:
+        '200': {$ref: '#/components/responses/ServiceCollection'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/v1/dependencies:
+    get:
+      operationId: listDependencies
+      summary: Directed service dependency edges
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+      responses:
+        '200': {$ref: '#/components/responses/DependencyCollection'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/v1/metrics:
+    get:
+      operationId: listMetrics
+      summary: Bounded service and processing metrics
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200': {$ref: '#/components/responses/MetricCollection'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /api/v1/logs:
+    get:
+      operationId: listLogs
+      summary: Sanitised structured application logs
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+        - {$ref: '#/components/parameters/Severity'}
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200': {$ref: '#/components/responses/LogCollection'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /api/v1/pipelines:
+    get:
+      operationId: listPipelines
+      summary: Pipeline inventory and latest state
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+      responses:
+        '200': {$ref: '#/components/responses/PipelineCollection'}
+        '401': {$ref: '#/components/responses/Error'}
+  '/api/v1/pipelines/{pipeline_id}/runs':
+    get:
+      operationId: listPipelineRuns
+      summary: Pipeline execution history
+      parameters:
+        - name: pipeline_id
+          in: path
+          required: true
+          schema: {type: string}
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200': {$ref: '#/components/responses/PipelineRunCollection'}
+        '404': {$ref: '#/components/responses/Error'}
+  '/api/v1/pipelines/{pipeline_id}/errors':
+    get:
+      operationId: listPipelineErrors
+      summary: Sanitised pipeline errors
+      parameters:
+        - name: pipeline_id
+          in: path
+          required: true
+          schema: {type: string}
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200': {$ref: '#/components/responses/LogCollection'}
+        '404': {$ref: '#/components/responses/Error'}
+  /api/v1/schema:
+    get:
+      operationId: getCurrentSchema
+      summary: Current schema description
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+      responses:
+        '200':
+          description: Current schema version and field list.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SchemaSnapshot'}
+        '404': {$ref: '#/components/responses/Error'}
+  /api/v1/schema/history:
+    get:
+      operationId: listSchemaHistory
+      summary: Schema version history
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200': {$ref: '#/components/responses/SchemaCollection'}
+  /api/v1/deployments:
+    get:
+      operationId: listDeployments
+      summary: Deployment metadata
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200': {$ref: '#/components/responses/GenericCollection'}
+  /api/v1/data-quality:
+    get:
+      operationId: getDataQuality
+      summary: Aggregate freshness and quality metrics
+      parameters:
+        - {$ref: '#/components/parameters/Service'}
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+      responses:
+        '200':
+          description: Aggregate data-quality result.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DataQuality'}
+  /api/v1/analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      summary: Aggregate analytics and processing watermark
+      parameters:
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+      responses:
+        '200':
+          description: Aggregate analytics result.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AnalyticsSummary'}
+  /api/v1/shipments/stats:
+    get:
+      operationId: getShipmentStats
+      summary: Aggregate shipment counts without personal fields
+      parameters:
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+      responses:
+        '200':
+          description: Aggregate shipment statistics only.
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+  /api/v1/shipments/reconciliation:
+    get:
+      operationId: getShipmentReconciliation
+      summary: Aggregate source-to-analytics record counts
+      parameters:
+        - {$ref: '#/components/parameters/Start'}
+        - {$ref: '#/components/parameters/End'}
+      responses:
+        '200':
+          description: Aggregate reconciliation only.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ShipmentReconciliation'}
+components:
+  securitySchemes:
+    ReadOnlyBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque token
+      description: Server-side read-only credential. Never send this credential to a browser or model.
+  parameters:
+    Service:
+      name: service
+      in: query
+      required: false
+      schema: {type: string}
+    Severity:
+      name: severity
+      in: query
+      required: false
+      schema: {type: string}
+    Start:
+      name: start
+      in: query
+      required: false
+      description: Inclusive UTC RFC 3339 lower bound.
+      schema: {type: string, format: date-time}
+    End:
+      name: end
+      in: query
+      required: false
+      description: Exclusive UTC RFC 3339 upper bound.
+      schema: {type: string, format: date-time}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 500, default: 100}
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema: {type: string}
+  responses:
+    Error:
+      description: Sanitised error envelope.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ServiceCollection:
+      description: Service inventory.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ServiceCollection'}
+    DependencyCollection:
+      description: Dependency edges.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/DependencyCollection'}
+    MetricCollection:
+      description: Metric observations.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/MetricCollection'}
+    LogCollection:
+      description: Sanitised structured logs.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/LogCollection'}
+    PipelineCollection:
+      description: Pipeline inventory.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/PipelineCollection'}
+    PipelineRunCollection:
+      description: Pipeline run observations.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/PipelineRunCollection'}
+    SchemaCollection:
+      description: Schema history.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/SchemaCollection'}
+    GenericCollection:
+      description: Bounded list of metadata observations.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Collection'}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            request_id: {type: string}
+    Collection:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {type: object, additionalProperties: true}}
+        next_cursor: {type: [string, 'null']}
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [ok, healthy, degraded, unavailable]}
+        timestamp: {type: string, format: date-time}
+        retrieved_at: {type: string, format: date-time}
+        service: {type: string}
+        services: {type: integer}
+        capabilities: {type: array, items: {type: string}}
+    Service:
+      type: object
+      required: [id, name, status]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        status: {type: string}
+        latency_ms: {type: number}
+        error_rate: {type: number}
+        updated_at: {type: string, format: date-time}
+    ServiceCollection:
+      allOf:
+        - {$ref: '#/components/schemas/Collection'}
+        - type: object
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/Service'}}
+    DependencyCollection:
+      allOf:
+        - {$ref: '#/components/schemas/Collection'}
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                required: [source, target]
+                properties:
+                  source: {type: string}
+                  target: {type: string}
+                  relationship: {type: string}
+    MetricCollection:
+      allOf:
+        - {$ref: '#/components/schemas/Collection'}
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                required: [service, timestamp]
+                properties:
+                  service: {type: string}
+                  timestamp: {type: string, format: date-time}
+                  availability: {type: number}
+                  latency_ms: {type: number}
+                  error_rate: {type: number}
+                  data_freshness_seconds: {type: number}
+    LogCollection:
+      allOf:
+        - {$ref: '#/components/schemas/Collection'}
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                required: [id, service, timestamp, severity, message]
+                properties:
+                  id: {type: string}
+                  service: {type: string}
+                  timestamp: {type: string, format: date-time}
+                  severity: {type: string}
+                  message: {type: string, maxLength: 12000}
+                  attributes: {type: object, additionalProperties: true}
+    PipelineCollection:
+      allOf:
+        - {$ref: '#/components/schemas/Collection'}
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                required: [id, status]
+                properties:
+                  id: {type: string}
+                  status: {type: string}
+                  updated_at: {type: string, format: date-time}
+    PipelineRunCollection:
+      allOf:
+        - {$ref: '#/components/schemas/Collection'}
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                required: [id, pipeline_id, status, started_at]
+                properties:
+                  id: {type: string}
+                  pipeline_id: {type: string}
+                  status: {type: string}
+                  started_at: {type: string, format: date-time}
+                  finished_at: {type: [string, 'null'], format: date-time}
+                  records_in: {type: integer}
+                  records_out: {type: integer}
+    SchemaSnapshot:
+      type: object
+      required: [version, observed_at, columns]
+      properties:
+        service: {type: string}
+        version: {type: string}
+        observed_at: {type: string, format: date-time}
+        columns: {type: array, items: {type: string}}
+        fields: {type: array, items: {type: object, additionalProperties: true}}
+    SchemaCollection:
+      allOf:
+        - {$ref: '#/components/schemas/Collection'}
+        - type: object
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/SchemaSnapshot'}}
+    DataQuality:
+      type: object
+      properties:
+        service: {type: string}
+        observed_at: {type: string, format: date-time}
+        freshness_seconds: {type: number}
+        freshness_status: {type: string}
+        source_records: {type: integer}
+        analytics_records: {type: integer}
+        source_count: {type: integer}
+        analytics_count: {type: integer}
+        missing_count: {type: integer}
+        duplicate_count: {type: integer}
+        completeness_ratio: {type: number}
+        reconciliation_match: {type: boolean}
+        pipeline_status: {type: string}
+        checked_at: {type: string, format: date-time}
+    ShipmentReconciliation:
+      type: object
+      properties:
+        service: {type: string}
+        source_records: {type: integer}
+        analytics_records: {type: integer}
+        source_count: {type: integer}
+        analytics_count: {type: integer}
+        difference: {type: integer}
+        missing: {type: integer}
+        missing_count: {type: integer}
+        duplicates: {type: integer}
+        duplicate_count: {type: integer}
+        match: {type: boolean}
+        window_start: {type: string, format: date-time}
+        window_end: {type: string, format: date-time}
+        checked_at: {type: string, format: date-time}
+    AnalyticsSummary:
+      type: object
+      properties:
+        window_start: {type: string, format: date-time}
+        window_end: {type: string, format: date-time}
+        processed_through: {type: [string, 'null'], format: date-time}
+        record_count: {type: integer}

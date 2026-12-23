@@ -1,0 +1,20 @@
+[
+  {
+    "id": "healthy-baseline",
+    "fault": null,
+    "expected_signal_domain": null,
+    "expected_cause_keyword": null
+  },
+  {
+    "id": "pipeline-execution-failure",
+    "fault": "failed_pipeline",
+    "expected_signal_domain": "pipeline",
+    "expected_cause_keyword": "Pipeline execution failure"
+  },
+  {
+    "id": "duplicate-record-reconciliation",
+    "fault": "duplicate_records",
+    "expected_signal_domain": "reconciliation",
+    "expected_cause_keyword": "Data reconciliation mismatch"
+  }
+]

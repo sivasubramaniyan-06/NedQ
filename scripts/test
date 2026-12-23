@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+set -eu
+. .venv/bin/activate
+python -m pytest backend/tests reference-platform/tests -q
+.venv/bin/ruff check backend/app backend/tests evaluation/runner
+npm --prefix frontend run lint
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
