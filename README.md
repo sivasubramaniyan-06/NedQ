@@ -19,7 +19,7 @@ backend APIs and does not expose provider credentials or execute writes against 
 platform.
 - **PROVIDER UNAVAILABLE** is reported when the selected live provider is unconfigured or returns an unusable response. NEDQ does not relabel that result as live AI or silently fall back to local mode.
 
-Live AI has not been verified with real provider credentials in this environment. Use `/api/v1/provider` for configuration state and `POST /api/v1/provider/validate` for a real provider connection check.
+Gemini live connection validation and a live hybrid investigation have been executed in this local environment when authorised credentials were configured. Provider failures remain separately visible and do not silently relabel results as local. OpenAI and Ollama live integration are not verified. Use `/api/v1/provider` for configuration state and `POST /api/v1/provider/validate` for a real provider connection check.
 
 ## Start
 

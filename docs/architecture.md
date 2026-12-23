@@ -76,8 +76,10 @@ The provider factory supports:
 - `openai`: official OpenAI SDK, structured Pydantic output, and function selection over registered tools.
 - `gemini`: official Google Gen AI SDK, structured output, and function declarations; automatic SDK tool execution is disabled.
 - `provider_unavailable`: missing configuration, unsupported provider name, or a provider failure.
+- `hybrid`: local evidence collection and deterministic hypotheses first, Gemini analysis second; unsupported AI citations are rejected and provider failure activates an explicitly degraded local continuation.
+- `ollama`: optional separate local/offline LLM adapter; not the deterministic local engine.
 
-Configure a live provider with `NEDQ_LLM_PROVIDER=openai` plus `NEDQ_OPENAI_API_KEY` and `NEDQ_OPENAI_MODEL`, or `NEDQ_LLM_PROVIDER=gemini` plus `NEDQ_GEMINI_API_KEY` and `NEDQ_GEMINI_MODEL`. No live API key is configured or live provider request verified in the current workspace. `GET /api/v1/provider` reports configuration state; `POST /api/v1/provider/validate` performs a real provider check and must only be used when an authorised key is configured.
+Configure a live provider with `NEDQ_LLM_PROVIDER=openai` plus `NEDQ_OPENAI_API_KEY` and `NEDQ_OPENAI_MODEL`, or `NEDQ_LLM_PROVIDER=gemini` plus `NEDQ_GEMINI_API_KEY` and `NEDQ_GEMINI_MODEL`. Gemini `gemini-3.5-flash-lite` was live-validated and used in observed hybrid runs in this environment. OpenAI and Ollama live integrations remain unverified unless separately configured and tested. `GET /api/v1/provider` reports configuration state; `POST /api/v1/provider/validate` performs a real provider check and must only be used with an authorised key or local server.
 
 ## Evidence and diagnosis
 
@@ -102,4 +104,4 @@ Investigation state, events, evidence and reports are persisted in local SQLite.
 
 ## Verification boundary
 
-The local reference API has not been tested against an external SwiftShip deployment. No provider key is configured. The blind evaluation artifact currently says 0 scenarios executed. Docker/Compose readiness remains pending until the parent run verifies it. See [`evaluation.md`](evaluation.md) and [`limitations.md`](limitations.md).
+The local reference API exposes the SwiftShip contract routes checked above, but has not been tested against an external SwiftShip deployment. Gemini live validation and hybrid investigation execution are documented separately from their provider-failure limitations. OpenAI and Ollama live integrations remain unverified. Docker daemon startup was unavailable in this environment. See [`evaluation.md`](evaluation.md) and [`limitations.md`](limitations.md).
