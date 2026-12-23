@@ -197,6 +197,12 @@ def _complete_record(
             "budget": state.budget.model_dump(mode="json"),
             "current_stage": state.stage.value,
             "stop_reason": state.stop_reason,
+            "fallback_status": state.service_context.get("fallback_status", "inactive"),
+            "fallback_reason": state.service_context.get("fallback_reason"),
+            "duration_seconds": (
+                (state.completed_at - state.created_at).total_seconds()
+                if state.completed_at else None
+            ),
             "timeline": state.timeline,
             "agent_state": state_data,
         }

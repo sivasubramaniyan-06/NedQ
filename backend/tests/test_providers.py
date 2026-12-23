@@ -7,6 +7,7 @@ import pytest
 from app.config import settings
 from app.providers import (
     GeminiProvider,
+    HybridProvider,
     OpenAIProvider,
     ProviderResponseError,
     ProviderTimeout,
@@ -15,6 +16,7 @@ from app.providers import (
     provider_health,
     validate_diagnosis,
 )
+from app.providers.base import ProviderCircuitBreaker, ProviderRateLimited, translate_provider_error
 
 
 def _diagnosis(evidence_id="ev-1"):
@@ -237,3 +239,79 @@ async def test_gemini_rejects_unadvertised_function_call():
     )
     with pytest.raises(ProviderResponseError):
         await provider.select_next_action({}, [_spec()])
+
+
+@pytest.mark.asyncio
+async def test_hybrid_falls_back_to_local_hypotheses(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "gemini_model", "test-model")
+    provider = HybridProvider()
+    provider.gemini.generate_hypotheses = AsyncMock(
+        side_effect=ProviderUnavailable("Gemini unavailable")
+    )
+    hypotheses = await provider.generate_hypotheses(
+        {"signal": {"service": "analytics"}, "evidence": []}
+    )
+    assert provider.fallback_active is True
+    assert provider.health().state == "hybrid"
+    assert len(hypotheses) >= 3
+
+
+@pytest.mark.asyncio
+async def test_hybrid_rejects_unknown_ai_diagnosis_citations(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "gemini_model", "test-model")
+    provider = HybridProvider()
+    provider.gemini.generate_diagnosis = AsyncMock(
+        return_value={
+            "root_cause": "Fabricated cause",
+            "confidence_band": "high",
+            "confidence_score": 0.9,
+            "supporting_evidence_ids": ["ev-fake"],
+            "contradicting_evidence_ids": [],
+            "affected_services": ["analytics"],
+            "missing_information": [],
+            "causal_chain": [],
+        }
+    )
+    diagnosis = await provider.generate_diagnosis(
+        {
+            "signal": {"service": "analytics"},
+            "evidence": [{"id": "ev-real"}],
+            "local_assessment": {
+                "root_cause": "Insufficient evidence to establish a root cause.",
+                "confidence_band": "insufficient_evidence",
+                "supporting_evidence_ids": [],
+                "contradicting_evidence_ids": [],
+                "affected_services": [],
+                "missing_information": ["No causal mechanism was retrieved."],
+                "causal_chain": [],
+            },
+        }
+    )
+    assert provider.fallback_active is True
+    assert diagnosis["fallback_status"] == "degraded"
+    assert diagnosis["root_cause"] == "Insufficient evidence to establish a root cause."
+
+
+def test_provider_circuit_breaker_opens_after_failures():
+    breaker = ProviderCircuitBreaker(failure_threshold=2, reset_seconds=60)
+    assert breaker.is_open is False
+    breaker.failure()
+    assert breaker.is_open is False
+    breaker.failure()
+    assert breaker.is_open is True
+    breaker.success()
+    assert breaker.is_open is False
+
+
+def test_http_429_is_classified_as_rate_limited():
+    error = SimpleNamespace(code=429)
+    translated = translate_provider_error(error)
+    assert isinstance(translated, ProviderRateLimited)
+
+
+def test_http_503_is_classified_as_provider_unavailable():
+    error = SimpleNamespace(code=503)
+    translated = translate_provider_error(error)
+    assert isinstance(translated, ProviderUnavailable)

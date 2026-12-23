@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol, TypeVar
 
@@ -30,6 +31,33 @@ class ProviderTimeout(ProviderError):
 
 class ProviderResponseError(ProviderError):
     pass
+
+
+class ProviderCircuitBreaker:
+    def __init__(self, failure_threshold: int = 3, reset_seconds: float = 60.0) -> None:
+        self.failure_threshold = failure_threshold
+        self.reset_seconds = reset_seconds
+        self.failures = 0
+        self.opened_at: float | None = None
+
+    @property
+    def is_open(self) -> bool:
+        if self.opened_at is None:
+            return False
+        if time.monotonic() - self.opened_at >= self.reset_seconds:
+            self.opened_at = None
+            self.failures = 0
+            return False
+        return True
+
+    def success(self) -> None:
+        self.failures = 0
+        self.opened_at = None
+
+    def failure(self) -> None:
+        self.failures += 1
+        if self.failures >= self.failure_threshold:
+            self.opened_at = time.monotonic()
 
 
 class ProviderAdapter(Protocol):
@@ -148,6 +176,8 @@ def translate_provider_error(exc: BaseException) -> ProviderError:
     status = getattr(exc, "status_code", None) or getattr(exc, "code", None)
     if status == 429 or "ratelimit" in name or "resourceexhausted" in name:
         return ProviderRateLimited("Provider rate limit reached")
+    if status == 503 or "servererror" in name or "unavailable" in name:
+        return ProviderUnavailable("Provider unavailable (HTTP 503 or transient overload)")
     if "timeout" in name or isinstance(exc, TimeoutError):
         return ProviderTimeout("Provider request timed out")
     if status in {401, 403} or "authentication" in name or "permissiondenied" in name:

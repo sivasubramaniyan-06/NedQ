@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     openai_model: str | None = None
     gemini_api_key: str | None = None
     gemini_model: str | None = None
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str | None = None
     provider_timeout_seconds: int = 20
     max_llm_calls: int = 10
     max_investigation_seconds: int = 120

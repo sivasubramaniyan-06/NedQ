@@ -6,7 +6,9 @@ from app.config import settings
 from app.providers.base import ProviderHealth, ProviderUnavailable
 from app.providers.contracts import ProviderUsage
 from app.providers.gemini import GeminiProvider
+from app.providers.hybrid import HybridProvider
 from app.providers.local import LocalDiagnosticProvider
+from app.providers.ollama import OllamaProvider
 from app.providers.openai import OpenAIProvider
 
 
@@ -67,6 +69,18 @@ def get_provider(provider_name: str | None = None):
             if provider.configured
             else UnavailableProvider(
                 "gemini", provider.health().reason or "Gemini is not configured.", provider.model
+            )
+        )
+    if name in {"hybrid", "hybrid_gemini"}:
+        provider = HybridProvider()
+        return provider
+    if name == "ollama":
+        provider = OllamaProvider()
+        return (
+            provider
+            if provider.configured
+            else UnavailableProvider(
+                "ollama", provider.health().reason or "Ollama is not configured.", provider.model
             )
         )
     return UnavailableProvider(name, "Configured provider is not supported.")

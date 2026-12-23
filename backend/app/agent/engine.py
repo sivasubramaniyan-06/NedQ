@@ -163,7 +163,10 @@ class InvestigationEngine:
                         state, "budget", "Investigation stopped at its tool-call limit."
                     )
                     break
-                if state.mode == RuntimeMode.LIVE_AI and state.budget.remaining_llm_calls <= 0:
+                if state.mode in {
+                    RuntimeMode.LIVE_AI,
+                    RuntimeMode.HYBRID,
+                } and state.budget.remaining_llm_calls <= 0:
                     state.stop_reason = "llm_call_budget_exhausted"
                     await self._emit(
                         state, "budget", "Investigation stopped at its model-call limit."
@@ -384,6 +387,42 @@ class InvestigationEngine:
                     data={"tool_name": action["tool_name"], "reason": action["reason"]},
                 )
             return action
+        if state.mode == RuntimeMode.HYBRID:
+            tool_schemas = [self._provider_schema(spec) for spec in specs]
+            try:
+                result = await self._provider_call(
+                    "select_next_action", state.context_dict(), tool_schemas
+                )
+            except ProviderUnavailable as exc:
+                state.service_context["fallback_status"] = "degraded"
+                state.service_context["fallback_reason"] = str(exc)[:800]
+                result = None
+            if getattr(self.provider, "fallback_active", False):
+                state.service_context["fallback_status"] = "degraded"
+                state.service_context["fallback_reason"] = getattr(
+                    self.provider, "fallback_reason", "Gemini analysis became unavailable"
+                )
+                await self._emit(
+                    state,
+                    "provider_fallback",
+                    "Gemini is unavailable; continuing with the evidence-backed local engine.",
+                    data={"fallback_reason": state.service_context["fallback_reason"]},
+                )
+                action = self._local_next_action(state, specs)
+                if action:
+                    await self._emit(
+                        state,
+                        "local_action_selected",
+                        "Local deterministic policy continued after the provider fallback.",
+                        data={"tool_name": action["tool_name"], "reason": action["reason"]},
+                    )
+                return action
+            if result is None:
+                return None
+            if not isinstance(result, dict):
+                state.stop_reason = "provider_returned_invalid_action"
+                return None
+            return result
         tool_schemas = [self._provider_schema(spec) for spec in specs]
         result = await self._provider_call("select_next_action", state.context_dict(), tool_schemas)
         if result is None:
@@ -631,6 +670,9 @@ class InvestigationEngine:
             self._update_local_hypotheses(state)
             state.local_assessment = self._assess_local_evidence(state)
             return
+        if state.mode == RuntimeMode.HYBRID:
+            self._update_local_hypotheses(state)
+            state.local_assessment = self._assess_local_evidence(state)
         raw_updates = await self._provider_call(
             "evaluate_evidence",
             state.context_dict(),
@@ -764,7 +806,10 @@ class InvestigationEngine:
                 missing_information=list(dict.fromkeys(state.missing_information)),
             )
             return
-        if state.mode == RuntimeMode.LIVE_AI and state.budget.remaining_llm_calls <= 0:
+        if state.mode in {
+            RuntimeMode.LIVE_AI,
+            RuntimeMode.HYBRID,
+        } and state.budget.remaining_llm_calls <= 0:
             state.stop_reason = state.stop_reason or "llm_call_budget_exhausted"
             state.diagnosis = Diagnosis(
                 status="insufficient_evidence",
@@ -782,7 +827,10 @@ class InvestigationEngine:
         await self._emit(
             state, "diagnosis_started", "Evaluating causal claims against retrieved evidence."
         )
-        if state.mode == RuntimeMode.LOCAL_DIAGNOSTIC:
+        if state.mode in {
+            RuntimeMode.LOCAL_DIAGNOSTIC,
+            RuntimeMode.HYBRID,
+        }:
             state.local_assessment = self._assess_local_evidence(state)
         raw = await self._provider_call("generate_diagnosis", state.context_dict())
         if not isinstance(raw, dict):
@@ -790,6 +838,12 @@ class InvestigationEngine:
         if state.mode == RuntimeMode.LOCAL_DIAGNOSTIC:
             raw = dict(raw)
             raw["causal_chain"] = state.local_assessment.get("causal_chain", [])
+        elif state.mode == RuntimeMode.HYBRID:
+            fallback_status = raw.pop("fallback_status", "active")
+            fallback_reason = raw.pop("fallback_reason", None)
+            state.service_context["fallback_status"] = fallback_status
+            if fallback_reason:
+                state.service_context["fallback_reason"] = fallback_reason
         state.diagnosis = self._normalise_diagnosis(raw, state)
 
     async def generate_report(self, state: InvestigationState) -> None:
@@ -822,7 +876,7 @@ class InvestigationEngine:
 
     async def _provider_call(self, method: str, *args: Any) -> Any:
         state = self._active_state
-        is_live = state.mode == RuntimeMode.LIVE_AI
+        is_live = state.mode in {RuntimeMode.LIVE_AI, RuntimeMode.HYBRID}
         if is_live and state.budget.remaining_llm_calls <= 0:
             raise BudgetExhausted("Model-call budget was exhausted.")
         fn = getattr(self.provider, method, None)
@@ -958,6 +1012,12 @@ class InvestigationEngine:
                 if action:
                     return action
             if reconciliation_problem:
+                action = choose(
+                    "read_application_logs",
+                    "check transformation log observations after a record mismatch",
+                )
+                if action:
+                    return action
                 if not any(item.tool_name == "get_pipeline_status" for item in state.tool_history):
                     action = choose(
                         "get_pipeline_status",
@@ -1490,6 +1550,7 @@ class InvestigationEngine:
         if str(mode) in {
             RuntimeMode.LOCAL_DIAGNOSTIC.value,
             RuntimeMode.LIVE_AI.value,
+            RuntimeMode.HYBRID.value,
             RuntimeMode.PROVIDER_UNAVAILABLE.value,
         }:
             state.mode = RuntimeMode(str(mode))

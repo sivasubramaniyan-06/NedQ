@@ -457,12 +457,37 @@ async def investigation_stream(identifier: str) -> StreamingResponse:
 @app.get("/api/v1/usage")
 async def usage() -> dict[str, Any]:
     runs = recent()
-    live = next((x for x in runs if x.get("mode") == "live_ai"), None)
+    live = next((x for x in runs if x.get("mode") in {"live_ai", "hybrid"}), None)
     health = provider_health()
     return {
         "mode": health.state,
         "provider": health.provider,
         "model": health.model,
+        "fallback_status": (
+            "degraded"
+            if any(x.get("fallback_status") == "degraded" for x in runs)
+            else "active"
+            if health.state in {"live_ai", "hybrid"}
+            else "inactive"
+        ),
+        "mean_latency_seconds": (
+            round(
+                sum(
+                    float(x["duration_seconds"])
+                    for x in runs
+                    if isinstance(x.get("duration_seconds"), (int, float))
+                )
+                / max(
+                    1,
+                    sum(
+                        1
+                        for x in runs
+                        if isinstance(x.get("duration_seconds"), (int, float))
+                    ),
+                ),
+                3,
+            )
+        ),
         "input_tokens": sum((x.get("token_usage") or {}).get("input") or 0 for x in runs)
         if live
         else None,

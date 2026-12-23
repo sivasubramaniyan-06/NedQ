@@ -1,0 +1,14 @@
+[
+  {"id": "fresh-healthy-evening", "fault": null, "options": {}, "investigation": "automatic"},
+  {"id": "fresh-low-demand-delivered-heavy", "fault": "low_demand", "options": {"delivered_share": 0.42}, "investigation": "automatic"},
+  {"id": "fresh-missing-east-41", "fault": "missing_records", "options": {"ratio": 0.41, "region": "east"}, "investigation": "automatic"},
+  {"id": "fresh-duplicate-north-27", "fault": "duplicate_records", "options": {"ratio": 0.27, "region": "north"}, "investigation": "automatic"},
+  {"id": "fresh-filter-central-window", "fault": "incorrect_filter", "options": {"excluded_region": "south", "window_minutes": 35}, "investigation": "automatic"},
+  {"id": "fresh-filter-west-short-window", "fault": "incorrect_filter", "options": {"excluded_region": "west", "window_minutes": 20}, "investigation": "automatic"},
+  {"id": "fresh-pipeline-worker-recovery", "fault": "failed_pipeline", "options": {"worker": "shipment-v4", "retry": true}, "investigation": "automatic"},
+  {"id": "fresh-schema-required-status", "fault": "schema_mismatch", "options": {"required_field": "shipment_status", "reject_unknown": true}, "investigation": "automatic"},
+  {"id": "fresh-ingestion-three-tick", "fault": "delayed_ingestion", "options": {"records_per_tick": 3, "region": "south"}, "investigation": "automatic"},
+  {"id": "fresh-stale-watermark-lag", "fault": "stale_analytics", "options": {"watermark_lag_seconds": 2700}, "investigation": "automatic"},
+  {"id": "fresh-dependency-postgres-latency", "fault": "dependency_unavailable", "options": {"dependency": "postgres", "latency_ms": 3100}, "investigation": "automatic"},
+  {"id": "fresh-dependency-cache-timeout", "fault": "dependency_unavailable", "options": {"dependency": "redis", "timeout_ms": 1800}, "investigation": "automatic"}
+]

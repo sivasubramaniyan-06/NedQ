@@ -93,7 +93,7 @@ class ProviderUsage(StrictModel):
 
 
 class ProviderHealth(StrictModel):
-    state: Literal["live_ai", "local_diagnostic", "provider_unavailable"]
+    state: Literal["live_ai", "local_diagnostic", "hybrid", "provider_unavailable"]
     provider: str
     model: str | None = None
     configured: bool

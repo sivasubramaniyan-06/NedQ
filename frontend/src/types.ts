@@ -1,4 +1,4 @@
-export type Mode = 'local_diagnostic' | 'live_ai' | string;
+export type Mode = 'local_diagnostic' | 'live_ai' | 'hybrid' | 'provider_unavailable' | string;
 
 export interface Service {
   id: string;
@@ -109,6 +109,9 @@ export interface Investigation {
   tool_calls: number;
   llm_calls?: number;
   token_usage: { input?: number | null; output?: number | null; requests?: number };
+  fallback_status?: 'active' | 'degraded' | 'inactive';
+  fallback_reason?: string | null;
+  duration_seconds?: number | null;
 }
 
 export interface Dependencies {
@@ -123,10 +126,12 @@ export interface Usage {
   input_tokens?: number;
   output_tokens?: number;
   tool_calls?: number;
+  fallback_status?: 'active' | 'degraded' | 'inactive';
+  mean_latency_seconds?: number | null;
 }
 
 export interface ProviderHealth {
-  state: 'live_ai' | 'local_diagnostic' | 'provider_unavailable' | string;
+  state: 'live_ai' | 'local_diagnostic' | 'hybrid' | 'provider_unavailable' | string;
   provider: string;
   model?: string | null;
   configured: boolean;

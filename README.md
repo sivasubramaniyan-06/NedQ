@@ -6,6 +6,9 @@ NEDQ is a read-only incident investigation workspace for data platforms. It acce
 
 - **LOCAL DIAGNOSTIC** uses an evidence-conditioned deterministic policy. It makes zero model calls and may return insufficient evidence when the observations do not establish a cause.
 - **LIVE AI** uses the configured OpenAI or Google Gemini adapter for structured hypotheses, registered function selection, evidence evaluation, and diagnosis.
+- **HYBRID** uses local evidence collection and deterministic hypotheses first, then Gemini to propose alternatives and missing evidence. AI conclusions and citations are verified against retrieved evidence.
+- **DEGRADED HYBRID** remains explicitly labeled when Gemini fails; it continues with the local evidence assessment instead of misrepresenting fallback results as live AI.
+- **OLLAMA** is an optional separate offline LLM adapter. It is not the deterministic local engine.
 - **PROVIDER UNAVAILABLE** is reported when the selected live provider is unconfigured or returns an unusable response. NEDQ does not relabel that result as live AI or silently fall back to local mode.
 
 Live AI has not been verified with real provider credentials in this environment. Use `/api/v1/provider` for configuration state and `POST /api/v1/provider/validate` for a real provider connection check.

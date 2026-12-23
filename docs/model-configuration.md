@@ -28,4 +28,29 @@ Do not commit key values or return them to the browser. Record the provider, exa
 
 Provider output must use a typed schema and cite evidence IDs that exist in the current investigation. Invalid output or provider errors must yield a safe error or an honest partial diagnosis. The current implementation collects deterministic evidence before provider-backed diagnosis synthesis; a dynamic model-driven investigation loop is not verified.
 
+## Hybrid mode
+
+```dotenv
+NEDQ_LLM_PROVIDER=hybrid
+NEDQ_GEMINI_API_KEY=<key stored locally only>
+NEDQ_GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Hybrid mode always collects evidence and produces a local evidence assessment first.
+Gemini may add hypotheses or a diagnosis, but all citations are verified against
+retrieved evidence. On Gemini 429, 503, timeout, invalid response, or circuit-open
+failure, the investigation explicitly reports degraded mode and continues from the
+local assessment.
+
+## Optional Ollama mode
+
+```dotenv
+NEDQ_LLM_PROVIDER=ollama
+NEDQ_OLLAMA_URL=http://127.0.0.1:11434
+NEDQ_OLLAMA_MODEL=<installed local model>
+```
+
+Ollama is a separate live local LLM provider, not the deterministic local diagnostic
+engine. Its connection and model availability are reported explicitly.
+
 See `docs/usage-declaration.md` for the declaration format and update it with actual versions when a provider is configured and exercised.

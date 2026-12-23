@@ -33,6 +33,7 @@ class Stage(StrEnum):
 class RuntimeMode(StrEnum):
     LIVE_AI = "live_ai"
     LOCAL_DIAGNOSTIC = "local_diagnostic"
+    HYBRID = "hybrid"
     PROVIDER_UNAVAILABLE = "provider_unavailable"
 
 
