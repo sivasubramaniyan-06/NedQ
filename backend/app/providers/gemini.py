@@ -95,6 +95,63 @@ class GeminiProvider:
             raise ProviderUnavailable("The official Google Gen AI SDK is not installed") from exc
         return types
 
+    @staticmethod
+    def _gemini_schema(model: type[BaseModel]) -> dict[str, Any]:
+        schema = model.model_json_schema()
+        definitions = schema.pop("$defs", {})
+
+        def resolve(node: Any) -> Any:
+            if isinstance(node, list):
+                return [resolve(item) for item in node]
+            if not isinstance(node, dict):
+                return node
+            if "$ref" in node:
+                reference = str(node["$ref"]).rsplit("/", 1)[-1]
+                resolved = resolve(definitions.get(reference, {}))
+                siblings = {key: value for key, value in node.items() if key != "$ref"}
+                if siblings:
+                    resolved = dict(resolve(siblings) if isinstance(resolved, dict) else {})
+                return resolved
+            if "anyOf" in node:
+                alternatives = [
+                    resolve(item)
+                    for item in node["anyOf"]
+                    if isinstance(item, dict)
+                    and item.get("type") != "null"
+                ]
+                if alternatives:
+                    node = {**node, **alternatives[0]}
+            result: dict[str, Any] = {}
+            for key, value in node.items():
+                if key in {
+                    "title",
+                    "default",
+                    "examples",
+                    "additionalProperties",
+                    "additional_properties",
+                    "$defs",
+                    "$ref",
+                    "anyOf",
+                    "minLength",
+                    "maxLength",
+                    "minItems",
+                    "maxItems",
+                    "minimum",
+                    "maximum",
+                    "exclusiveMinimum",
+                    "exclusiveMaximum",
+                    "pattern",
+                    "format",
+                }:
+                    continue
+                resolved = resolve(value)
+                if resolved is not None:
+                    result[key] = resolved
+            return result
+
+        cleaned = resolve(schema)
+        return cleaned if isinstance(cleaned, dict) else {"type": "object"}
+
     async def _structured(self, model: type[BaseModel], task: str, state: Any) -> Any:
         client = self._get_client()
         types = self._types()
@@ -105,7 +162,7 @@ class GeminiProvider:
                 config=types.GenerateContentConfig(
                     temperature=0,
                     response_mime_type="application/json",
-                    response_schema=model,
+                    response_schema=self._gemini_schema(model),
                 ),
             )
         except Exception as exc:

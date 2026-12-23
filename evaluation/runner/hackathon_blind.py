@@ -133,10 +133,12 @@ async def run_scenario(
         "detection_correct": detection_correct,
         "root_cause_correct": root_correct,
         "evidence_valid": evidence_valid,
+        "expected_incident": bool(expected["incident"]),
         "latency_seconds": round(latency, 3),
         "tool_calls": (investigation or {}).get("tool_calls", 0),
         "runtime_mode": (investigation or {}).get("mode", "unknown"),
         "investigation_status": (investigation or {}).get("status"),
+        "token_usage": (investigation or {}).get("token_usage", {}),
         "error": error,
     }
 
@@ -158,7 +160,7 @@ async def main() -> dict[str, Any]:
             headers={"X-Control-Token": CONTROL_TOKEN},
         ) as control,
     ):
-        await request(nedq, "GET", "/api/v1/health")
+        health = await request(nedq, "GET", "/api/v1/health")
         for scenario in scenarios:
             results.append(await run_scenario(scenario, answers[scenario["id"]], nedq, control))
 
@@ -169,26 +171,38 @@ async def main() -> dict[str, Any]:
         "schema_version": 1,
         "status": "executed",
         "generated_at": datetime.now(UTC).isoformat(),
-        "engine_commit": "484e226",
-        "engine_tag": "nedq-engine-frozen-484e226",
+        "engine_commit": "c38830e",
+        "engine_tag": "nedq-engine-frozen-gemini-ready",
         "scenario_count": len(results),
         "runtime_modes": sorted({row["runtime_mode"] for row in results}),
         "metrics": {
             "detection_accuracy": ratio(detections),
             "root_cause_accuracy": ratio(roots),
             "false_positive_count": sum(
-                row["detected"] and row["scenario_id"] in {"hb-healthy-south-east", "hb-low-demand-window"}
+                row["detected"] and not row["expected_incident"]
                 for row in results
             ),
             "evidence_validity_rate": ratio(evidence),
             "mean_latency_seconds": round(
                 sum(row["latency_seconds"] for row in results) / len(results), 3
             ),
+            "token_usage": {
+                "input_tokens": sum(
+                    (row["token_usage"] or {}).get("input") or 0 for row in results
+                ),
+                "output_tokens": sum(
+                    (row["token_usage"] or {}).get("output") or 0 for row in results
+                ),
+                "requests": sum(
+                    (row["token_usage"] or {}).get("requests") or 0 for row in results
+                ),
+            },
         },
         "limitations": [
             "Finite local synthetic scenarios; no claim of production generalization.",
             "Root-cause correctness is a keyword-mechanism heuristic, not independent expert grading.",
-            "No live provider credentials were available; runtime mode is not live AI.",
+            "Live provider status is reported only for investigations that completed under the configured runtime.",
+            f"Health runtime mode: {health.get('mode', 'unknown')}.",
         ],
         "results": results,
     }
