@@ -9,6 +9,14 @@ NEDQ is a read-only incident investigation workspace for data platforms. It acce
 - **HYBRID** uses local evidence collection and deterministic hypotheses first, then Gemini to propose alternatives and missing evidence. AI conclusions and citations are verified against retrieved evidence.
 - **DEGRADED HYBRID** remains explicitly labeled when Gemini fails; it continues with the local evidence assessment instead of misrepresenting fallback results as live AI.
 - **OLLAMA** is an optional separate offline LLM adapter. It is not the deterministic local engine.
+
+## Enterprise dashboard
+
+The React workspace presents live service health, reconciliation/data quality, incident triage,
+investigation evidence and timelines, provider availability, token accounting, saved evaluation
+reports, dependency topology, and a clearly labelled simulated demo workflow. The UI reads
+backend APIs and does not expose provider credentials or execute writes against the monitored
+platform.
 - **PROVIDER UNAVAILABLE** is reported when the selected live provider is unconfigured or returns an unusable response. NEDQ does not relabel that result as live AI or silently fall back to local mode.
 
 Live AI has not been verified with real provider credentials in this environment. Use `/api/v1/provider` for configuration state and `POST /api/v1/provider/validate` for a real provider connection check.

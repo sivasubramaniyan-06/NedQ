@@ -23,6 +23,8 @@
 - [x] Added hybrid evidence-first mode, evidence citation verification, Gemini circuit breaker/retries, and optional Ollama provider.
 - [x] Froze hybrid implementation at `a69542e` under `nedq-hybrid-frozen`.
 - [x] Executed fresh 12-case local, Gemini, and hybrid evaluations; preserved separate reports.
+- [x] Added enterprise overview, evaluation, demo, provider inventory, and data-quality frontend surfaces backed by live APIs.
+- [x] Added Playwright smoke coverage and verified local SwiftShip contract route inventory.
 
 ## Remaining
 - [ ] Implement full connected-system configuration and validation workflows.

@@ -9,7 +9,7 @@ import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { api, isRunning, readableError } from './api';
-import type { Dependencies, Evidence, Incident, Investigation, InvestigationSummary, MonitorSnapshot, Overview, Page, ProviderHealth, Service, Signal, Usage } from './types';
+import type { DataQuality, Dependencies, Diagnosis, EvaluationSummary, Evidence, Incident, Investigation, InvestigationSummary, MonitorSnapshot, Overview, Page, ProviderHealth, ProviderInventoryItem, Service, Signal, Usage } from './types';
 
 const navigation: { label: Page; icon: typeof LayoutDashboard; group: 'observe' | 'investigate' | 'manage' }[] = [
   { label: 'Overview', icon: LayoutDashboard, group: 'observe' },
@@ -18,6 +18,8 @@ const navigation: { label: Page; icon: typeof LayoutDashboard; group: 'observe' 
   { label: 'Investigations', icon: Sparkles, group: 'investigate' },
   { label: 'Evidence explorer', icon: FileSearch, group: 'investigate' },
   { label: 'Dependency map', icon: Network, group: 'investigate' },
+  { label: 'Evaluation', icon: Activity, group: 'investigate' },
+  { label: 'Demo mode', icon: Radio, group: 'observe' },
   { label: 'Connected systems', icon: Layers3, group: 'manage' },
   { label: 'Usage', icon: Activity, group: 'manage' },
   { label: 'Settings', icon: Settings2, group: 'manage' },
@@ -81,6 +83,9 @@ function App() {
   const [dependencies, setDependencies] = useState<Dependencies>({ nodes: [], edges: [] });
   const [usage, setUsage] = useState<Usage | null>(null);
   const [providerHealth, setProviderHealth] = useState<ProviderHealth | null>(null);
+  const [providerInventory, setProviderInventory] = useState<ProviderInventoryItem[]>([]);
+  const [dataQuality, setDataQuality] = useState<DataQuality | null>(null);
+  const [evaluations, setEvaluations] = useState<EvaluationSummary[]>([]);
   const [monitor, setMonitor] = useState<MonitorSnapshot | null>(null);
   const [modeChanging, setModeChanging] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -97,8 +102,14 @@ function App() {
 
   const refresh = useCallback(async (quiet = false) => {
     if (!quiet) setRefreshing(true);
-    const [overviewResult, servicesResult, signalsResult, incidentsResult, depsResult, usageResult, providerResult, monitorResult] = await Promise.allSettled([
-      api.overview(), api.services(), api.signals(), api.incidents(), api.dependencies(), api.usage(), api.provider(), api.monitor(),
+    const [
+      overviewResult, servicesResult, signalsResult, incidentsResult, depsResult,
+      usageResult, providerResult, monitorResult, providerInventoryResult,
+      dataQualityResult, evaluationsResult,
+    ] = await Promise.allSettled([
+      api.overview(), api.services(), api.signals(), api.incidents(), api.dependencies(),
+      api.usage(), api.provider(), api.monitor(), api.providers(),
+      api.dataQuality(), api.evaluations(),
     ]);
     if (overviewResult.status === 'fulfilled') {
       setOverview(overviewResult.value);
@@ -113,6 +124,9 @@ function App() {
     if (usageResult.status === 'fulfilled') setUsage(usageResult.value);
     if (providerResult.status === 'fulfilled') setProviderHealth(providerResult.value);
     if (monitorResult.status === 'fulfilled') setMonitor(monitorResult.value);
+    if (providerInventoryResult.status === 'fulfilled') setProviderInventory(providerInventoryResult.value);
+    if (dataQualityResult.status === 'fulfilled') setDataQuality(dataQualityResult.value);
+    if (evaluationsResult.status === 'fulfilled') setEvaluations(evaluationsResult.value);
     setLoading(false);
     setRefreshing(false);
   }, []);
@@ -213,7 +227,13 @@ function App() {
   };
 
   const mode = providerHealth?.state || overview.mode || usage?.mode || 'provider_unavailable';
-  const modeLabel = mode === 'live_ai' ? 'LIVE AI' : mode === 'local_diagnostic' ? 'LOCAL DIAGNOSTIC' : 'PROVIDER UNAVAILABLE';
+  const modeLabel = mode === 'live_ai'
+    ? 'LIVE AI'
+    : mode === 'hybrid'
+      ? 'HYBRID EVIDENCE'
+      : mode === 'local_diagnostic'
+        ? 'LOCAL DIAGNOSTIC'
+        : 'PROVIDER UNAVAILABLE';
   const filteredIncidents = useMemo(() => incidents.filter((incident) => {
     const matchesSearch = `${incident.id} ${incident.service} ${incident.summary} ${incident.domain}`.toLowerCase().includes(search.toLowerCase());
     return matchesSearch && (severityFilter === 'all' || incident.severity.toLowerCase() === severityFilter);
@@ -250,14 +270,16 @@ function App() {
       {apiError && <div className="connection-alert"><AlertCircle size={16} /><div><strong>Unable to load live platform data</strong><span>{apiError}. Check that the NEDQ API is running, then retry.</span></div><button className="text-button" onClick={() => void refresh()}>Retry <RefreshCw size={14} /></button></div>}
       {actionError && <div className="action-error"><AlertCircle size={16} /><span>{actionError}</span><button aria-label="Dismiss error" className="icon-button" onClick={() => setActionError(null)}><X size={15} /></button></div>}
       <div className="page-content">
-        {page === 'Overview' && <OverviewPage overview={overview} services={services} incidents={incidents} loading={loading} onNavigate={setPage} onInvestigate={openSignal} onSelectInvestigation={selectInvestigation} />}
+        {page === 'Overview' && <OverviewPage overview={overview} services={services} incidents={incidents} dataQuality={dataQuality} loading={loading} onNavigate={setPage} onInvestigate={openSignal} onSelectInvestigation={selectInvestigation} />}
         {page === 'Live monitor' && <MonitorPage services={services} signals={signals} metrics={overview.metric_series} monitor={monitor} providerHealth={providerHealth} modeChanging={modeChanging} loading={loading} onInvestigate={openSignal} onRefresh={() => void refresh()} onSetMode={changeMonitorMode} refreshing={refreshing} />}
         {page === 'Incidents' && <IncidentsPage incidents={filteredIncidents} search={search} setSearch={setSearch} severityFilter={severityFilter} setSeverityFilter={setSeverityFilter} loading={loading} onInvestigate={openSignal} />}
         {page === 'Investigations' && <InvestigationPage summaries={overview.investigations} investigation={investigation} selectedId={selectedId} detailError={detailError} onSelect={selectInvestigation} onCancel={cancelInvestigation} onStart={() => setManualOpen(true)} onEvidence={() => setPage('Evidence explorer')} onDownloadReport={downloadReport} />}
         {page === 'Evidence explorer' && <EvidencePage summaries={overview.investigations} investigation={investigation} selectedId={selectedId} onSelect={selectInvestigation} />}
         {page === 'Dependency map' && <DependencyPage dependencies={dependencies} loading={loading} />}
+        {page === 'Evaluation' && <EvaluationPage reports={evaluations} loading={loading} />}
+        {page === 'Demo mode' && <DemoPage monitor={monitor} overview={overview} onRefresh={() => void refresh()} onSetMode={changeMonitorMode} modeChanging={modeChanging} />}
         {page === 'Connected systems' && <SystemsPage overview={overview} services={services} loading={loading} />}
-        {page === 'Usage' && <UsagePage usage={usage} investigation={investigation} providerHealth={providerHealth} />}
+        {page === 'Usage' && <UsagePage usage={usage} investigation={investigation} providerHealth={providerHealth} providerInventory={providerInventory} />}
         {page === 'Settings' && <SettingsPage mode={mode} />}
       </div>
       <footer className="app-footer"><span><ShieldCheck size={14} /> All investigations are read-only</span><span>Evidence-backed incident intelligence <span className="footer-separator">·</span> NEDQ</span></footer>
@@ -278,7 +300,7 @@ function PrimaryButton({ children, onClick, icon: Icon = ArrowRight }: { childre
   return <button className="primary-button" onClick={onClick}>{children}<Icon size={16} /></button>;
 }
 
-function OverviewPage({ overview, services, incidents, loading, onNavigate, onInvestigate, onSelectInvestigation }: { overview: Overview; services: Service[]; incidents: Incident[]; loading: boolean; onNavigate: (page: Page) => void; onInvestigate: (signal: Signal | Incident) => void; onSelectInvestigation: (item: InvestigationSummary) => void }) {
+function OverviewPage({ overview, services, incidents, dataQuality, loading, onNavigate, onInvestigate, onSelectInvestigation }: { overview: Overview; services: Service[]; incidents: Incident[]; dataQuality: DataQuality | null; loading: boolean; onNavigate: (page: Page) => void; onInvestigate: (signal: Signal | Incident) => void; onSelectInvestigation: (item: InvestigationSummary) => void }) {
   const recent = [...(incidents.length ? incidents : overview.signals)].slice(0, 4);
   const metric = overview.metric_series ?? [];
   return <>
@@ -289,6 +311,18 @@ function OverviewPage({ overview, services, incidents, loading, onNavigate, onIn
       <StatCard label="Healthy services" value={overview.healthy_services} icon={Check} note={`of ${services.length} observed`} accent="green" loading={loading} />
       <StatCard label="Active incidents" value={overview.active_incidents} icon={AlertTriangle} note="Require attention" accent="amber" loading={loading} />
       <StatCard label="Critical incidents" value={overview.critical_incidents} icon={AlertCircle} note="Highest severity" accent="red" loading={loading} />
+      <StatCard
+        label="Record reconciliation"
+        value={
+          typeof dataQuality?.reconciliation?.difference === 'number'
+            ? Math.abs(dataQuality.reconciliation.difference as number)
+            : 0
+        }
+        icon={Database}
+        note={dataQuality?.reconciliation?.match === false ? 'Mismatch detected' : 'No mismatch observed'}
+        accent={dataQuality?.reconciliation?.match === false ? 'red' : 'green'}
+        loading={loading}
+      />
     </section>
     <section className="overview-grid">
       <div className="panel metric-panel">
@@ -372,18 +406,74 @@ function InvestigationPage({ summaries, investigation, selectedId, detailError, 
       <div className="investigation-banner"><div className="inv-banner-icon"><Sparkles size={18} /></div><div className="inv-banner-main"><div className="inv-banner-heading"><span className="inv-id">INV-{investigation.id.slice(0, 8).toUpperCase()}</span><StatusPill value={investigation.status} /><span className="mode-subtle">{investigation.mode === 'live_ai' ? 'Live AI' : investigation.mode === 'hybrid' ? 'Hybrid evidence engine' : investigation.mode === 'provider_unavailable' ? 'Provider unavailable' : 'Local diagnostic'}</span>{investigation.fallback_status === 'degraded' && <span className="mode-subtle">Degraded · local evidence retained</span>}</div><strong>{investigation.signal?.summary ?? 'Investigation in progress'}</strong><span>{investigation.signal?.service ?? 'Service not specified'} <span className="meta-dot">·</span> Started {formatTime(investigation.created_at, 'full')}</span></div><div className="inv-banner-stats"><div><span>TOOL CALLS</span><strong>{investigation.tool_calls}</strong></div><div><span>LLM CALLS</span><strong>{investigation.llm_calls ?? investigation.token_usage.requests ?? 0}</strong></div><div><span>EVIDENCE</span><strong>{investigation.evidence.length}</strong></div><div><span>LATENCY</span><strong>{investigation.duration_seconds == null ? 'Unavailable' : `${investigation.duration_seconds.toFixed(2)}s`}</strong></div><button className="secondary-button compact-button" onClick={onEvidence}><FileSearch size={14} />Evidence</button></div></div>
       <div className="investigation-layout">
         <div className="investigation-main-column">
-          <section className="panel diagnosis-panel"><PanelHeader title="Current diagnosis" subtitle="Claims below reference evidence collected in this investigation" action={investigation.diagnosis && <span className="confidence-score"><span>{titleCase(investigation.diagnosis.confidence_band ?? 'confidence')}</span><strong>{investigation.diagnosis.confidence == null ? 'Unavailable' : `${Math.round(investigation.diagnosis.confidence * 100)}%`}</strong></span>} />
-            {investigation.diagnosis ? <><div className="diagnosis-content"><div className="diagnosis-mark"><Check size={17} /></div><div><span className="diagnosis-label">ROOT CAUSE ASSESSMENT</span><h3>{investigation.diagnosis.root_cause}</h3><p>Affected services: {investigation.diagnosis.affected_services.length ? investigation.diagnosis.affected_services.join(', ') : 'Not established'}</p>{investigation.diagnosis.explanation && <p className="diagnosis-explanation">{investigation.diagnosis.explanation}</p>}</div></div><CausalChainView chain={investigation.diagnosis.causal_chain ?? []} evidence={investigation.evidence} /><EvidenceReferences ids={investigation.diagnosis.supporting_evidence_ids} evidence={investigation.evidence} title="Supporting evidence" /><EvidenceReferences ids={investigation.diagnosis.contradicting_evidence_ids} evidence={investigation.evidence} title="Conflicts and contradicting evidence" emptyText="No contradicting evidence was retrieved." /><InfoList title="Missing information" items={investigation.diagnosis.missing_information} empty="No missing information reported." /></> : <div className="diagnosis-pending"><div className="pending-orbit"><Sparkles size={19} /></div><strong>{running ? 'Testing possible causes' : 'No diagnosis was established'}</strong><p>{running ? 'Evidence collection is ongoing. Claims will appear here after they can be tied to retrieved observations.' : 'The investigation completed without a supported root cause.'}</p>{running && <span className="progress-caption"><LoaderCircle size={13} />Working through registered read-only tools</span>}</div>}
+          <section className="panel diagnosis-panel">
+            <PanelHeader
+              title="Current diagnosis"
+              subtitle="Claims below reference evidence collected in this investigation"
+              action={investigation.diagnosis && (
+                <span className="confidence-score">
+                  <span>{titleCase(investigation.diagnosis.confidence_band ?? 'confidence')}</span>
+                  <strong>{investigation.diagnosis.confidence == null ? 'Unavailable' : `${Math.round(investigation.diagnosis.confidence * 100)}%`}</strong>
+                </span>
+              )}
+            />
+            {investigation.diagnosis ? (
+              <>
+                <div className="diagnosis-content">
+                  <div className="diagnosis-mark"><Check size={17} /></div>
+                  <div>
+                    <span className="diagnosis-label">ROOT CAUSE ASSESSMENT</span>
+                    <h3>{investigation.diagnosis.root_cause}</h3>
+                    <p>Affected services: {investigation.diagnosis.affected_services.length ? investigation.diagnosis.affected_services.join(', ') : 'Not established'}</p>
+                    {investigation.diagnosis.explanation && <p className="diagnosis-explanation">{investigation.diagnosis.explanation}</p>}
+                  </div>
+                </div>
+                <CausalChainView chain={investigation.diagnosis.causal_chain ?? []} evidence={investigation.evidence} />
+                <EvidenceReferences ids={investigation.diagnosis.supporting_evidence_ids} evidence={investigation.evidence} title="Supporting evidence" />
+                <EvidenceReferences ids={investigation.diagnosis.contradicting_evidence_ids} evidence={investigation.evidence} title="Conflicts and contradicting evidence" emptyText="No contradicting evidence was retrieved." />
+                <InfoList title="Missing information" items={investigation.diagnosis.missing_information} empty="No missing information reported." />
+                <div className="remediation-panel">
+                  <div className="remediation-heading"><ShieldCheck size={15} /><strong>Recommended next actions</strong></div>
+                  {recommendedActions(investigation.diagnosis).map((action, index) => (
+                    <div className="remediation-action" key={`${action}-${index}`}><span>{index + 1}</span><p>{action}</p></div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="diagnosis-pending">
+                <div className="pending-orbit"><Sparkles size={19} /></div>
+                <strong>{running ? 'Testing possible causes' : 'No diagnosis was established'}</strong>
+                <p>{running ? 'Evidence collection is ongoing. Claims will appear here after they can be tied to retrieved observations.' : 'The investigation completed without a supported root cause.'}</p>
+                {running && <span className="progress-caption"><LoaderCircle size={13} />Working through registered read-only tools</span>}
+              </div>
+            )}
           </section>
           <section className="panel hypotheses-panel"><PanelHeader title="Working hypotheses" subtitle="Possible explanations tracked against collected evidence" />{investigation.hypotheses.length ? <div className="hypothesis-list">{investigation.hypotheses.map((hypothesis) => { const supportIds = hypothesis.supporting_evidence_ids ?? hypothesis.evidence_ids ?? []; const conflictIds = hypothesis.contradicting_evidence_ids ?? []; return <div className="hypothesis-card" key={hypothesis.id}><span className={`hypothesis-icon ${hypothesis.status.toLowerCase().includes('contrad') ? 'hypothesis-rejected' : ''}`}>{hypothesis.status.toLowerCase().includes('contrad') ? <X size={15} /> : <GitBranch size={15} />}</span><div className="hypothesis-copy"><strong>{hypothesis.claim}</strong><div><StatusPill value={hypothesis.status} /><span className="hypothesis-confidence">{hypothesis.confidence == null ? 'Confidence unavailable' : `${Math.round(hypothesis.confidence * 100)}% confidence`}</span></div><span className="hypothesis-evidence-counts">{supportIds.length} supporting · {conflictIds.length} contradicting</span></div><div className="hypothesis-refs">{supportIds.length + conflictIds.length} evidence</div></div>; })}</div> : <EmptyState icon={GitBranch} title="No hypotheses recorded" text="Hypotheses will appear as the investigation develops candidate causes." compact />}</section>
         </div>
         <aside className="investigation-side-column">
           <section className="panel timeline-panel"><PanelHeader title="Activity timeline" subtitle="Auditable investigation events" tag={running ? 'UPDATING' : undefined} />{investigation.events.length ? <div className="timeline-list">{investigation.events.map((event, index) => <div className="timeline-event" key={event.id}><span className={`timeline-marker ${index === 0 ? 'timeline-marker-current' : ''}`}>{event.kind.toLowerCase().includes('tool') ? <Database size={12} /> : <span />}</span><div className="timeline-copy"><div className="timeline-event-head"><span>{titleCase(event.kind)}</span><time>{formatTime(event.created_at)}</time></div><p>{event.message}</p>{event.evidence_id && <span className="timeline-evidence">Evidence {event.evidence_id}</span>}</div></div>)}</div> : <EmptyState icon={Clock3} title="Waiting for activity" text="Workflow updates will appear here as they are recorded." compact />}</section>
-          <section className="panel investigation-meta"><PanelHeader title="Investigation scope" subtitle="Observed input and budget usage" />{investigation.signal ? <div className="scope-list"><div><span>Service</span><strong>{investigation.signal.service}</strong></div><div><span>Failure domain</span><strong>{titleCase(investigation.signal.domain)}</strong></div><div><span>Signal time</span><strong>{formatTime(investigation.signal.observed_at, 'full')}</strong></div><div><span>Mode</span><strong>{investigation.mode === 'live_ai' ? 'Live AI' : investigation.mode === 'provider_unavailable' ? 'Provider unavailable' : 'Local diagnostic'}</strong></div><div><span>Model tokens</span><strong>{investigation.token_usage.input == null && investigation.token_usage.output == null ? 'Unavailable' : (investigation.token_usage.input ?? 0) + (investigation.token_usage.output ?? 0)}</strong></div><div><span>LLM calls</span><strong>{investigation.llm_calls ?? (running ? 'Updating' : investigation.token_usage.requests ?? 'Unavailable')}</strong></div></div> : <p className="empty-inline">Signal context was not included in this response.</p>}</section>
+          <section className="panel investigation-meta"><PanelHeader title="Investigation scope" subtitle="Observed input and budget usage" />{investigation.signal ? <div className="scope-list"><div><span>Service</span><strong>{investigation.signal.service}</strong></div><div><span>Failure domain</span><strong>{titleCase(investigation.signal.domain)}</strong></div><div><span>Signal time</span><strong>{formatTime(investigation.signal.observed_at, 'full')}</strong></div><div><span>Mode</span><strong>{investigation.mode === 'live_ai' ? 'Live AI' : investigation.mode === 'hybrid' ? 'Hybrid evidence engine' : investigation.mode === 'provider_unavailable' ? 'Provider unavailable' : 'Local diagnostic'}</strong></div><div><span>Fallback</span><strong>{titleCase(investigation.fallback_status ?? 'inactive')}</strong></div><div><span>Model tokens</span><strong>{investigation.token_usage.input == null && investigation.token_usage.output == null ? 'Unavailable' : (investigation.token_usage.input ?? 0) + (investigation.token_usage.output ?? 0)}</strong></div><div><span>LLM calls</span><strong>{investigation.llm_calls ?? (running ? 'Updating' : investigation.token_usage.requests ?? 'Unavailable')}</strong></div></div> : <p className="empty-inline">Signal context was not included in this response.</p>}</section>
         </aside>
       </div>
     </>}
   </>;
+}
+
+function recommendedActions(diagnosis: Diagnosis | undefined): string[] {
+  if (!diagnosis) return [];
+  const actions: string[] = [];
+  if (diagnosis.missing_information.length) {
+    actions.push(`Close evidence gaps: ${diagnosis.missing_information.join('; ')}`);
+  }
+  if (diagnosis.supporting_evidence_ids.length) {
+    actions.push('Verify the supported diagnosis against the linked evidence and recent deployment or configuration changes.');
+  }
+  if (diagnosis.root_cause.toLowerCase().includes('insufficient') || !diagnosis.supporting_evidence_ids.length) {
+    actions.unshift('Do not execute remediation. Continue read-only observation and retain this result as uncertain.');
+  } else {
+    actions.push('Prepare a change window only after operator approval; NEDQ itself must not execute remediation.');
+  }
+  return actions;
 }
 
 function EvidenceReferences({ ids, evidence, title, emptyText }: { ids: string[]; evidence: Evidence[]; title: string; emptyText?: string }) {
@@ -439,13 +529,59 @@ function DependencyGraph({ dependencies }: { dependencies: Dependencies }) {
 function SystemsPage({ overview, services, loading }: { overview: Overview; services: Service[]; loading: boolean }) {
   return <>
     <PageHeading eyebrow="INTEGRATIONS · CONNECTIVITY" title="Connected systems" description="Targets currently visible through the configured NEDQ read-only connector." action={<span className="read-only-tag"><ShieldCheck size={15} />Read-only connections</span>} />
-    <div className="system-summary-grid"><div className="panel system-summary-card"><span className="system-summary-icon"><Layers3 size={17} /></span><div><span>Configured systems</span><strong>{overview.connected_systems}</strong></div></div><div className="panel system-summary-card"><span className="system-summary-icon green"><Check size={17} /></span><div><span>Healthy services</span><strong>{overview.healthy_services} <small>of {services.length}</small></strong></div></div><div className="panel system-summary-card"><span className="system-summary-icon blue"><Radio size={17} /></span><div><span>Monitoring mode</span><strong>{overview.mode === 'live_ai' ? 'Live AI' : 'Local diagnostic'}</strong></div></div></div>
+    <div className="system-summary-grid"><div className="panel system-summary-card"><span className="system-summary-icon"><Layers3 size={17} /></span><div><span>Configured systems</span><strong>{overview.connected_systems}</strong></div></div><div className="panel system-summary-card"><span className="system-summary-icon green"><Check size={17} /></span><div><span>Healthy services</span><strong>{overview.healthy_services} <small>of {services.length}</small></strong></div></div><div className="panel system-summary-card"><span className="system-summary-icon blue"><Radio size={17} /></span><div><span>AI runtime</span><strong>{overview.mode === 'live_ai' ? 'Live AI' : overview.mode === 'hybrid' ? 'Hybrid' : overview.mode === 'provider_unavailable' ? 'Unavailable' : 'Local diagnostic'}</strong></div></div></div>
     <section className="panel systems-panel"><PanelHeader title="Observed services" subtitle="Service state from the latest platform retrieval" />{loading ? <div className="loading-block"><span className="spinner" />Loading systems…</div> : services.length ? services.map((service) => <div className="connected-service-row" key={service.id}><div className="connected-service-icon"><Server size={16} /></div><div className="connected-service-copy"><strong>{service.name}</strong><small>Service ID · {service.id}</small></div><span className="system-updated">Updated {formatTime(service.updated_at, 'full')}</span><StatusPill value={service.status} /></div>) : <EmptyState icon={Layers3} title="No connected services" text="The NEDQ backend has not returned any service targets." />}</section>
     <div className="security-note"><ShieldCheck size={17} /><div><strong>Connection boundary</strong><span>Investigations use approved, read-only interfaces. Credentials are not shown in this workspace.</span></div></div>
   </>;
 }
 
-function UsagePage({ usage, investigation, providerHealth }: { usage: Usage | null; investigation: Investigation | null; providerHealth: ProviderHealth | null }) {
+function EvaluationPage({ reports, loading }: { reports: EvaluationSummary[]; loading: boolean }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const selectReport = async (name: string) => {
+    setSelected(name);
+    setError(null);
+    try { setDetail(await api.evaluation(name)); }
+    catch (err) { setError(readableError(err)); setDetail(null); }
+  };
+  const comparison = reports.find((report) => report.name === 'hybrid-fresh-comparison');
+  const metrics = comparison?.metrics as Record<string, unknown> | undefined;
+  const modeRows = metrics?.modes as Record<string, Record<string, unknown>> | undefined;
+  return <>
+    <PageHeading eyebrow="MEASURE · VERIFIED" title="Evaluation" description="Saved evaluation reports from executed local HTTP suites. No synthetic or projected scores." action={<span className="read-only-tag"><ShieldCheck size={15} />Saved reports only</span>} />
+    {loading ? <div className="panel loading-block"><span className="spinner" />Loading evaluation reports…</div> : <>
+      {comparison && modeRows && <section className="evaluation-comparison panel"><PanelHeader title="Frozen hybrid comparison" subtitle={`Engine ${comparison.engine_commit ?? 'unknown'} · ${comparison.scenario_count ?? '—'} scenarios`} />
+        <div className="evaluation-mode-grid">{Object.entries(modeRows).map(([mode, values]) => <div className="evaluation-mode-card" key={mode}><div><strong>{titleCase(mode)}</strong><StatusPill value={mode === 'hybrid' ? 'Recommended' : mode === 'gemini' ? 'Observed unreliable' : 'Baseline'} /></div><dl><div><dt>Detection</dt><dd>{typeof values.detection_accuracy === 'number' ? `${(values.detection_accuracy * 100).toFixed(1)}%` : '—'}</dd></div><div><dt>Root cause</dt><dd>{typeof values.root_cause_accuracy === 'number' ? `${(values.root_cause_accuracy * 100).toFixed(1)}%` : '—'}</dd></div><div><dt>Evidence validity</dt><dd>{typeof values.evidence_validity_rate === 'number' ? `${(values.evidence_validity_rate * 100).toFixed(1)}%` : '—'}</dd></div><div><dt>Mean latency</dt><dd>{typeof values.mean_latency_seconds === 'number' ? `${values.mean_latency_seconds.toFixed(3)}s` : '—'}</dd></div></dl></div>)}</div>
+      </section>}
+      <section className="panel evaluation-list"><PanelHeader title="Saved reports" subtitle={`${reports.length} report files available`} />{reports.length ? <div className="evaluation-table">{reports.map((report) => <button key={report.name} className={`evaluation-row ${selected === report.name ? 'selected' : ''}`} onClick={() => void selectReport(report.name)}><span className="evaluation-name"><strong>{report.name}</strong><small>{report.engine_tag ?? 'No engine tag'}</small></span><span>{typeof report.scenario_count === 'number' ? `${report.scenario_count} scenarios` : 'Scenario count unavailable'}</span><span>{formatTime(report.generated_at ?? undefined, 'full')}</span><StatusPill value={report.status} /><ArrowRight size={14} /></button>)}</div> : <EmptyState icon={FileSearch} title="No reports available" text="Executed reports will appear here when JSON files are present in evaluation/reports." compact />}</section>
+      {error && <div className="action-error"><AlertCircle size={16} /><span>{error}</span></div>}
+      {detail && <section className="panel evaluation-detail"><PanelHeader title={selected ?? 'Report detail'} subtitle="Saved execution record" /><pre>{JSON.stringify(detail, null, 2)}</pre></section>}
+    </>}
+  </>;
+}
+
+function DemoPage({ monitor, overview, onRefresh, onSetMode, modeChanging }: { monitor: MonitorSnapshot | null; overview: Overview; onRefresh: () => void; onSetMode: (mode: 'manual' | 'autonomous') => void; modeChanging: boolean }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = async (value: string, label: string) => {
+    try { await navigator.clipboard.writeText(value); setCopied(label); window.setTimeout(() => setCopied(null), 1600); } catch { /* Clipboard access may be unavailable in non-secure contexts. */ }
+  };
+  const commands = {
+    reset: 'curl -sS -X POST http://127.0.0.1:8101/control/reset -H "X-Control-Token: $REFERENCE_CONTROL_TOKEN" -H \'Content-Type: application/json\' -d \'{"confirm":true}\'',
+    silentLoss: 'curl -sS -X POST http://127.0.0.1:8101/control/fault -H "X-Control-Token: $REFERENCE_CONTROL_TOKEN" -H \'Content-Type: application/json\' -d \'{"name":"missing_records","options":{"ratio":0.31}}\'' ,
+    wrongFilter: 'curl -sS -X POST http://127.0.0.1:8101/control/fault -H "X-Control-Token: $REFERENCE_CONTROL_TOKEN" -H \'Content-Type: application/json\' -d \'{"name":"incorrect_filter","options":{"excluded_region":"west"}}\'',
+  };
+  return <>
+    <PageHeading eyebrow="SIMULATION · SEPARATE CONTROLLER" title="Hackathon demo" description="The demo uses a synthetic reference platform. Fault mutation is intentionally performed outside NEDQ." action={<span className="read-only-tag"><ShieldCheck size={15} />Simulation</span>} />
+    <div className="demo-warning"><AlertTriangle size={18} /><div><strong>Controlled synthetic environment</strong><span>No credentials, enterprise data or external write endpoints are used by this demo workflow.</span></div></div>
+    <div className="demo-grid"><section className="panel demo-status"><PanelHeader title="Demo readiness" subtitle="Live state of the local reference platform" /><div className="demo-status-list"><div><span>Reference connected</span><strong>{overview.connected_systems > 0 ? 'Yes' : 'No'}</strong></div><div><span>Active signals</span><strong>{overview.active_incidents}</strong></div><div><span>Monitoring</span><strong>{monitor?.mode === 'autonomous' ? 'Autonomous' : 'Manual'}</strong></div><div><span>Monitor checks</span><strong>{monitor?.check_count ?? 0}</strong></div><div><span>Last monitor error</span><strong>{monitor?.last_error ?? 'None'}</strong></div></div><div className="demo-actions"><MonitorModeSwitch mode={monitor?.mode ?? 'manual'} changing={modeChanging} onChange={onSetMode} /><button className="secondary-button" onClick={onRefresh}><RefreshCw size={14} />Refresh live state</button></div></section>
+      <section className="panel demo-script"><PanelHeader title="Five-minute demo script" subtitle="Operator steps with isolated controller commands" /><ol className="demo-timeline"><li><span>01</span><div><strong>Healthy baseline</strong><p>Reset the fixture and show healthy services and reconciliation.</p><button className="copy-command" onClick={() => void copy(commands.reset, 'reset')}>{copied === 'reset' ? 'Copied' : 'Copy reset command'}<Check size={13} /></button></div></li><li><span>02</span><div><strong>Silent data loss</strong><p>Apply missing-record fault while service health remains green.</p><button className="copy-command" onClick={() => void copy(commands.silentLoss, 'silent')}>{copied === 'silent' ? 'Copied' : 'Copy fault command'}<Check size={13} /></button></div></li><li><span>03</span><div><strong>Investigate evidence</strong><p>Open Incidents, start the reconciliation investigation, and follow evidence links.</p></div></li><li><span>04</span><div><strong>Recovery</strong><p>Reset the fixture and show active signals clear after the monitoring interval.</p></div></li></ol></section>
+      <section className="panel demo-faults"><PanelHeader title="Additional controlled faults" subtitle="Run only through the separate local controller" /><div className="demo-command-list"><button onClick={() => void copy(commands.wrongFilter, 'filter')}><span>Silent incorrect filter</span><small>{copied === 'filter' ? 'Copied to clipboard' : 'Copy controller command'}</small><ArrowRight size={14} /></button></div></section>
+    </div>
+  </>;
+}
+
+function UsagePage({ usage, investigation, providerHealth, providerInventory }: { usage: Usage | null; investigation: Investigation | null; providerHealth: ProviderHealth | null; providerInventory: ProviderInventoryItem[] }) {
   const current = usage;
   const runtimeLabel = current?.mode === 'hybrid'
     ? 'Hybrid'
@@ -457,6 +593,7 @@ function UsagePage({ usage, investigation, providerHealth }: { usage: Usage | nu
   return <>
     <PageHeading eyebrow="TRANSPARENCY · ACCOUNTING" title="Usage" description="Provider and tool usage reported by NEDQ. Unavailable values remain clearly marked." action={<span className="read-only-tag"><Activity size={15} />Usage reporting</span>} />
     <div className="usage-summary-grid"><UsageCard label="Provider" value={providerHealth?.provider ? titleCase(providerHealth.provider) : current?.provider ? titleCase(current.provider) : 'Unavailable'} note={providerLabel(providerHealth)} icon={Sparkles} /><UsageCard label="Model" value={providerHealth?.model ?? current?.model ?? 'Unavailable'} note={providerHealth?.reachable === true ? 'Provider reports reachable' : providerHealth?.reachable === false ? 'Provider reports unavailable' : 'Reachability not checked'} icon={Layers3} /><UsageCard label="Tool calls" value={current?.tool_calls ?? investigation?.tool_calls ?? 'Unavailable'} note="Registered read-only tools" icon={Database} /></div>
+    <section className="panel provider-inventory"><PanelHeader title="AI provider availability" subtitle="Configured modes are reported by the backend" /><div className="provider-grid">{providerInventory.map((item) => <div className="provider-card" key={item.mode}><div className="provider-card-head"><strong>{item.label}</strong><StatusPill value={item.active ? 'Active' : item.configured ? 'Configured' : 'Unavailable'} /></div><div className="provider-card-meta"><span>{item.model ?? 'No model configured'}</span><span>{item.reachable === true ? 'Reachability verified' : item.reachable === false ? 'Unavailable' : 'Not live-checked'}</span></div>{item.reason && <small>{item.reason}</small>}</div>)}</div></section>
     <section className="panel usage-detail"><PanelHeader title="Token accounting" subtitle="Only provider-reported counts are shown" /><div className="token-accounting"><div><span>Input tokens</span><strong>{current?.input_tokens ?? investigation?.token_usage.input ?? 'Unavailable'}</strong></div><div><span>Output tokens</span><strong>{current?.output_tokens ?? investigation?.token_usage.output ?? 'Unavailable'}</strong></div><div><span>Runtime mode</span><strong>{runtimeLabel}</strong></div><div><span>Provider status</span><strong>{providerLabel(providerHealth)}</strong></div><div><span>Fallback status</span><strong>{titleCase(current?.fallback_status ?? investigation?.fallback_status ?? 'inactive')}</strong></div><div><span>Mean latency</span><strong>{current?.mean_latency_seconds == null ? 'Unavailable' : `${current.mean_latency_seconds}s`}</strong></div><div><span>Evidence confidence</span><strong>{investigation?.diagnosis?.confidence == null ? 'Unavailable' : `${Math.round(investigation.diagnosis.confidence * 100)}%`}</strong></div><div><span>Investigation tool calls</span><strong>{investigation?.tool_calls ?? 'Select an investigation'}</strong></div><div><span>Investigation LLM calls</span><strong>{investigation?.llm_calls ?? investigation?.token_usage.requests ?? 'Unavailable'}</strong></div></div></section>
     <div className="usage-note"><CircleHelp size={16} /><span>Local diagnostic mode does not call a language model. Hybrid mode keeps the local evidence assessment and reports Gemini fallback explicitly.</span></div>
   </>;

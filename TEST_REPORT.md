@@ -20,6 +20,8 @@ Run from repository root on 2026-12-23:
 - Frozen hybrid architecture `a69542e`: 59 regression tests passed before freeze.
 - Post-freeze regression rerun: 59 tests, lint, typecheck, and frontend build passed.
 - Autonomous monitoring: hybrid mode started investigations for a live failed-pipeline fixture and cleared active state after reset.
+- Enterprise frontend: 3 Playwright browser smoke tests passed across Overview, Evaluation, Demo mode, and Usage/provider inventory.
+- SwiftShip contract: OpenAPI 3.1.0 document parsed with 16 paths; all inventory routes checked against the local reference platform returned HTTP 200. No external SwiftShip URL or authorized endpoint was available, so external interoperability remains unverified.
 - Fresh comparison report: `evaluation/reports/hybrid-fresh-comparison.md`.
 - Fresh 12-case suite: local 100% detection / 50% root-cause / 100% evidence validity; Gemini 100% / 33.3% / 58.3% with five provider-unavailable incident cases; hybrid 100% / 58.3% / 100% with one persisted degraded fallback.
 

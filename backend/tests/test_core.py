@@ -33,6 +33,30 @@ def test_health_endpoint_is_available():
     }
 
 
+def test_evaluation_reports_are_listed_and_readable():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/evaluations")
+        assert response.status_code == 200
+        reports = response.json()
+        assert isinstance(reports, list)
+        if reports:
+            detail = client.get(f"/api/v1/evaluations/{reports[0]['name']}")
+            assert detail.status_code == 200
+
+
+def test_provider_inventory_is_typed():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/providers")
+    assert response.status_code == 200
+    providers = response.json()
+    assert {item["mode"] for item in providers} >= {
+        "local_diagnostic",
+        "gemini",
+        "hybrid",
+        "ollama",
+    }
+
+
 def test_openapi_documents_versioned_api():
     with TestClient(app) as client:
         response = client.get("/openapi.json")

@@ -1,4 +1,4 @@
-import type { Dependencies, Incident, Investigation, MonitorSnapshot, Overview, ProviderHealth, Service, Signal, Usage } from './types';
+import type { Dependencies, EvaluationSummary, Incident, Investigation, MonitorSnapshot, Overview, ProviderHealth, ProviderInventoryItem, Service, Signal, Usage, DataQuality } from './types';
 
 const API_ROOT = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -27,6 +27,10 @@ export const api = {
   usage: () => request<Usage>('/usage'),
   provider: () => request<ProviderHealth>('/provider'),
   monitor: () => request<MonitorSnapshot>('/monitor'),
+  dataQuality: () => request<DataQuality>('/data-quality'),
+  evaluations: () => request<EvaluationSummary[]>('/evaluations'),
+  evaluation: (name: string) => request<Record<string, unknown>>(`/evaluations/${encodeURIComponent(name)}`),
+  providers: () => request<ProviderInventoryItem[]>('/providers'),
   setMonitorMode: (mode: 'manual' | 'autonomous') => request<MonitorSnapshot>('/monitor/mode', { method: 'POST', body: JSON.stringify({ mode }) }),
   investigation: (id: string) => request<Investigation>(`/investigations/${encodeURIComponent(id)}`),
   startInvestigation: (input: { signal_id?: string; signal?: { service: string; summary: string; observed_at?: string } }) =>

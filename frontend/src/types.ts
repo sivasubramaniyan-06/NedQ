@@ -52,6 +52,34 @@ export interface Overview {
   signals: Signal[];
   investigations: InvestigationSummary[];
   metric_series: MetricPoint[];
+  data_quality?: DataQuality;
+}
+
+export interface DataQuality {
+  quality: Record<string, unknown>;
+  reconciliation: Record<string, unknown>;
+  reference_connected: boolean;
+}
+
+export interface EvaluationSummary {
+  name: string;
+  status: string;
+  generated_at?: string | null;
+  scenario_count?: number | null;
+  metrics: Record<string, unknown>;
+  engine_commit?: string | null;
+  engine_tag?: string | null;
+}
+
+export interface ProviderInventoryItem {
+  mode: string;
+  label: string;
+  provider: string;
+  model?: string | null;
+  configured: boolean;
+  reachable?: boolean | null;
+  reason?: string | null;
+  active: boolean;
 }
 
 export interface Hypothesis {
@@ -150,4 +178,4 @@ export interface MonitorSnapshot {
   active_signals: { signal_id: string; investigation_id?: string; service?: string; domain?: string; started_at: string; status: string }[];
 }
 
-export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Connected systems' | 'Usage' | 'Settings';
+export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Evaluation' | 'Demo mode' | 'Connected systems' | 'Usage' | 'Settings';

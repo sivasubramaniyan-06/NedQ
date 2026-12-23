@@ -2,6 +2,7 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -278,6 +279,34 @@ async def provider_status() -> dict[str, Any]:
     return provider_health().model_dump(mode="json")
 
 
+@app.get("/api/v1/providers")
+async def providers() -> list[dict[str, Any]]:
+    modes = (
+        ("local_diagnostic", "Local"),
+        ("gemini", "Gemini"),
+        ("hybrid", "Hybrid"),
+        ("ollama", "Ollama"),
+    )
+    result: list[dict[str, Any]] = []
+    for mode, label in modes:
+        health = provider_health(mode)
+        result.append(
+            {
+                "mode": mode,
+                "label": label,
+                "provider": health.provider,
+                "model": health.model,
+                "configured": health.configured,
+                "reachable": health.reachable,
+                "reason": health.reason,
+                "active": settings.llm_provider.strip().lower() in {mode, "google_gemini", "google", "hybrid_gemini"}
+                if mode in {"gemini", "hybrid"}
+                else settings.llm_provider.strip().lower() == mode,
+            }
+        )
+    return result
+
+
 @app.post("/api/v1/provider/validate")
 async def provider_validate() -> dict[str, Any]:
     return (await validate_provider_connection()).model_dump(mode="json")
@@ -302,6 +331,17 @@ async def services() -> list[dict[str, Any]]:
 @app.get("/api/v1/metrics")
 async def metrics() -> list[dict[str, Any]]:
     return items(await get_data("/api/v1/metrics"))
+
+
+@app.get("/api/v1/data-quality")
+async def data_quality() -> dict[str, Any]:
+    quality = await get_data("/api/v1/data-quality")
+    recon = await get_data("/api/v1/shipments/reconciliation")
+    return {
+        "quality": quality or {},
+        "reconciliation": recon or {},
+        "reference_connected": bool(quality is not None or recon is not None),
+    }
 
 
 @app.get("/api/v1/signals")
@@ -330,7 +370,9 @@ async def dependencies() -> dict[str, Any]:
 
 @app.get("/api/v1/overview")
 async def overview() -> dict[str, Any]:
-    svc, sig, met = await asyncio.gather(services(), current_signals(), metrics())
+    svc, sig, met, dq = await asyncio.gather(
+        services(), current_signals(), metrics(), data_quality()
+    )
     investigations = recent()[:8]
     healthy = sum(1 for row in svc if str(row.get("status", "")).lower() in {"healthy", "ok", "up"})
     return {
@@ -339,6 +381,7 @@ async def overview() -> dict[str, Any]:
         "healthy_services": healthy,
         "active_incidents": len(sig),
         "critical_incidents": sum(1 for x in sig if x["severity"] == "critical"),
+        "data_quality": dq,
         "services": svc,
         "signals": sig,
         "investigations": [_summary(x) for x in investigations],
@@ -500,7 +543,51 @@ async def usage() -> dict[str, Any]:
 
 @app.get("/api/v1/evaluations")
 async def evaluations() -> list[dict[str, Any]]:
-    return []
+    report_dir = Path(__file__).resolve().parents[2] / "evaluation" / "reports"
+    items: list[dict[str, Any]] = []
+    if not report_dir.exists():
+        return items
+    for path in sorted(report_dir.glob("*.json")):
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(report, dict):
+            continue
+        items.append(
+            {
+                "name": path.stem,
+                "status": report.get("status", "unknown"),
+                "generated_at": report.get("generated_at"),
+                "scenario_count": report.get("scenario_count", report.get("run_count")),
+                "metrics": report.get("metrics")
+                or (report.get("summary") if isinstance(report.get("summary"), dict) else {}),
+                "engine_commit": report.get("engine_commit"),
+                "engine_tag": report.get("engine_tag"),
+            }
+        )
+    return items
+
+
+@app.get("/api/v1/evaluations/{name}")
+async def evaluation_report(name: str) -> dict[str, Any]:
+    if not name.replace("-", "").replace("_", "").isalnum():
+        raise HTTPException(400, "Invalid evaluation report name")
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "evaluation"
+        / "reports"
+        / f"{name}.json"
+    )
+    if not path.is_file():
+        raise HTTPException(404, "Evaluation report not found")
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(500, "Evaluation report could not be read") from exc
+    if not isinstance(report, dict):
+        raise HTTPException(500, "Evaluation report is invalid")
+    return report
 
 
 @app.get("/api/v1/reports/{identifier}")
