@@ -17,6 +17,11 @@ Run from repository root on 2026-12-23:
 - Final unseen local run: 100% detection, 60% root-cause accuracy, 0 false positives, 100% evidence validity, 0.221s mean latency.
 - Final unseen Gemini run: 100% detection, 40% root-cause accuracy, 0 false positives, 30% evidence validity, 6.848s mean latency, 142,155 input / 6,286 output tokens observed.
 - Gemini provider failures occurred during several investigations; these are recorded as `provider_unavailable`, not local fallback.
+- Frozen hybrid architecture `a69542e`: 59 regression tests passed before freeze.
+- Post-freeze regression rerun: 59 tests, lint, typecheck, and frontend build passed.
+- Autonomous monitoring: hybrid mode started investigations for a live failed-pipeline fixture and cleared active state after reset.
+- Fresh comparison report: `evaluation/reports/hybrid-fresh-comparison.md`.
+- Fresh 12-case suite: local 100% detection / 50% root-cause / 100% evidence validity; Gemini 100% / 33.3% / 58.3% with five provider-unavailable incident cases; hybrid 100% / 58.3% / 100% with one persisted degraded fallback.
 
 ## Automated checks
 

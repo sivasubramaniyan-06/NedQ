@@ -171,8 +171,8 @@ async def main() -> dict[str, Any]:
         "schema_version": 1,
         "status": "executed",
         "generated_at": datetime.now(UTC).isoformat(),
-        "engine_commit": "1c76508",
-        "engine_tag": "nedq-engine-frozen-gemini-ready",
+        "engine_commit": "a69542e",
+        "engine_tag": "nedq-hybrid-frozen",
         "scenario_count": len(results),
         "runtime_modes": sorted({row["runtime_mode"] for row in results}),
         "metrics": {

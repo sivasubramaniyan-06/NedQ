@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "status": "executed",
+  "generated_at": "2026-12-23T13:19:18.188034+00:00",
+  "engine_commit": "a69542e",
+  "engine_tag": "nedq-hybrid-frozen",
+  "scenario_count": 12,
+  "runtime_modes": [
+    "live_ai",
+    "provider_unavailable",
+    "unknown"
+  ],
+  "metrics": {
+    "detection_accuracy": 1.0,
+    "root_cause_accuracy": 0.3333333333333333,
+    "false_positive_count": 0,
+    "evidence_validity_rate": 0.5833333333333334,
+    "mean_latency_seconds": 18.953,
+    "token_usage": {
+      "input_tokens": 381859,
+      "output_tokens": 18858,
+      "requests": 59
+    }
+  },
+  "limitations": [
+    "Finite local synthetic scenarios; no claim of production generalization.",
+    "Root-cause correctness is a keyword-mechanism heuristic, not independent expert grading.",
+    "Live provider status is reported only for investigations that completed under the configured runtime.",
+    "Health runtime mode: live_ai."
+  ],
+  "results": [
+    {
+      "scenario_id": "fresh-healthy-evening",
+      "fault": null,
+      "options": {},
+      "detected": false,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "expected_incident": false,
+      "latency_seconds": 0.049,
+      "tool_calls": 0,
+      "runtime_mode": "unknown",
+      "investigation_status": null,
+      "token_usage": {},
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-low-demand-delivered-heavy",
+      "fault": "low_demand",
+      "options": {
+        "delivered_share": 0.42
+      },
+      "detected": false,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "expected_incident": false,
+      "latency_seconds": 0.045,
+      "tool_calls": 0,
+      "runtime_mode": "unknown",
+      "investigation_status": null,
+      "token_usage": {},
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-missing-east-41",
+      "fault": "missing_records",
+      "options": {
+        "ratio": 0.41,
+        "region": "east"
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "expected_incident": true,
+      "latency_seconds": 36.224,
+      "tool_calls": 5,
+      "runtime_mode": "live_ai",
+      "investigation_status": "insufficient_evidence",
+      "token_usage": {
+        "input": 55385,
+        "output": 2731,
+        "requests": 9
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-duplicate-north-27",
+      "fault": "duplicate_records",
+      "options": {
+        "ratio": 0.27,
+        "region": "north"
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "expected_incident": true,
+      "latency_seconds": 29.525,
+      "tool_calls": 5,
+      "runtime_mode": "live_ai",
+      "investigation_status": "completed",
+      "token_usage": {
+        "input": 58623,
+        "output": 2356,
+        "requests": 9
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-filter-central-window",
+      "fault": "incorrect_filter",
+      "options": {
+        "excluded_region": "south",
+        "window_minutes": 35
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": true,
+      "expected_incident": true,
+      "latency_seconds": 25.865,
+      "tool_calls": 4,
+      "runtime_mode": "live_ai",
+      "investigation_status": "insufficient_evidence",
+      "token_usage": {
+        "input": 38049,
+        "output": 1902,
+        "requests": 7
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-filter-west-short-window",
+      "fault": "incorrect_filter",
+      "options": {
+        "excluded_region": "west",
+        "window_minutes": 20
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 18.771,
+      "tool_calls": 4,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": 19595,
+        "output": 1383,
+        "requests": 4
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-pipeline-worker-recovery",
+      "fault": "failed_pipeline",
+      "options": {
+        "worker": "shipment-v4",
+        "retry": true
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": true,
+      "expected_incident": true,
+      "latency_seconds": 30.809,
+      "tool_calls": 5,
+      "runtime_mode": "live_ai",
+      "investigation_status": "completed",
+      "token_usage": {
+        "input": 65328,
+        "output": 3206,
+        "requests": 9
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-schema-required-status",
+      "fault": "schema_mismatch",
+      "options": {
+        "required_field": "shipment_status",
+        "reject_unknown": true
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": true,
+      "expected_incident": true,
+      "latency_seconds": 16.368,
+      "tool_calls": 4,
+      "runtime_mode": "live_ai",
+      "investigation_status": "completed",
+      "token_usage": {
+        "input": 49132,
+        "output": 2520,
+        "requests": 7
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-ingestion-three-tick",
+      "fault": "delayed_ingestion",
+      "options": {
+        "records_per_tick": 3,
+        "region": "south"
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 7.396,
+      "tool_calls": 2,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": 2235,
+        "output": 491,
+        "requests": 1
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-stale-watermark-lag",
+      "fault": "stale_analytics",
+      "options": {
+        "watermark_lag_seconds": 2700
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 5.161,
+      "tool_calls": 2,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": null,
+        "output": null,
+        "requests": 0
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-dependency-postgres-latency",
+      "fault": "dependency_unavailable",
+      "options": {
+        "dependency": "postgres",
+        "latency_ms": 3100
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 39.622,
+      "tool_calls": 6,
+      "runtime_mode": "live_ai",
+      "investigation_status": "insufficient_evidence",
+      "token_usage": {
+        "input": 81570,
+        "output": 3083,
+        "requests": 10
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "fresh-dependency-cache-timeout",
+      "fault": "dependency_unavailable",
+      "options": {
+        "dependency": "redis",
+        "timeout_ms": 1800
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 17.599,
+      "tool_calls": 3,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": 11942,
+        "output": 1186,
+        "requests": 3
+      },
+      "error": null
+    }
+  ]
+}

@@ -57,4 +57,13 @@ calls in 2026-12-23 testing. The final unseen suite showed live-provider failure
 provider-unavailable states for several scenarios, so it must not be presented as a
 reliable Gemini diagnosis run. The key remains in the git-ignored local `.env` only.
 
+## Hybrid demonstration
+
+Configure `NEDQ_LLM_PROVIDER=hybrid` on the backend and provide the Gemini key/model
+only in the git-ignored local `.env`. The workspace should report `Hybrid evidence engine`.
+NEDQ collects local evidence first, asks Gemini for alternatives and missing evidence,
+and rejects unsupported citations. If Gemini returns 429/503, times out, or produces an
+invalid structured response, the UI reports degraded fallback and continues from the
+evidence-backed local assessment.
+
 For a concise spoken walkthrough, see [docs/demo-script.md](docs/demo-script.md).
