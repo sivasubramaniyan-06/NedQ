@@ -31,3 +31,9 @@ The frontend now exposes saved evaluation reports and real reference-platform da
 Updated README, design summary, test report, limitations, release audit, and usage declaration from the saved 12-scenario comparison and verified Docker results. Added a Level 1 checklist. Design summary is 631 words and targets the four-page limit; final pagination still needs confirmation in the official template.
 
 Restarted the existing Compose services explicitly in local diagnostic mode to verify persisted investigation `inv-c213ffae`: investigation/events/evidence/diagnosis routes all returned HTTP 200; 29 events and 8 evidence records were accessible, and both supporting citations resolved. Common credential-pattern scan found no matches. No model calls were made. Services remain available on loopback ports 5180, 8001, 8102, and 8103.
+
+## Submission trace and advisory sample (2026-12-24)
+
+Exported actual sanitized API responses for `inv-c213ffae` to `docs/submission/investigation-trace-inv-c213ffae.json` and a human-readable trace. The export contains 8 tool actions, 3 hypotheses, 29 events, 8 evidence records, and the diagnosis (medium confidence band; numeric score unavailable). Its evidence snapshots include both 2-missing windowed results and a 31-missing unwindowed observation, which are disclosed as non-comparable rather than collapsed into a fabricated count.
+
+Added a static sample advisory approval package in JSON and Markdown, cited to returned evidence. It labels approval pending, identifies unresolved mechanism/count uncertainty, and has no execution path; no remediation was performed. README links these artifacts. No Gemini/API quota was used for export or documentation.

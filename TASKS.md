@@ -29,6 +29,8 @@
 - [x] Updated Docker startup/shutdown instructions and recorded the live Compose results and persistence limitation in TEST_REPORT.md.
 - [x] Audited submission README, test report, design summary, limitations, and release audit against saved evaluations and live Docker evidence.
 - [x] Added the actual AI/third-party usage declaration and Level 1 submission checklist; verified persisted sanitized trace routes and evidence citations.
+- [x] Exported the verified Docker investigation audit trace and prepared a clearly labelled, evidence-linked sample approval package with no remediation execution.
+- [x] Linked the trace and sample advisory package from README and ran artifact JSON, citation, documentation, and secret-safety checks.
 
 ## Remaining
 - [ ] Implement full connected-system configuration and validation workflows.

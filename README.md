@@ -59,6 +59,12 @@ The reference logistics service generates synthetic data and publishes ordinary 
 
 Sanitized investigation traces are available from `/api/v1/investigations/{id}`, `/events`, `/evidence`, and `/diagnosis`, and through the dashboard's Investigation and Evidence Explorer views. Trace responses are redacted and citations refer to evidence returned for that investigation.
 
+## Level 1 submission artifacts
+
+- [Sanitized trace: investigation `inv-c213ffae`](docs/submission/investigation-trace-inv-c213ffae.md) — actual local Docker audit events, tool actions, hypotheses, retrieved evidence, diagnosis, and citation validation.
+- [Sample advisory approval package](docs/submission/sample-approval-package.md) — evidence-linked proposed validation/remediation, risks, impact, validation, rollback, and pending human approval. This is a static sample, **not** a completed Level 2 approval or automation feature; no remediation was run.
+- [Level 1 submission checklist](docs/level-1-submission-checklist.md).
+
 ## Integrations and persistence
 
 SwiftShip's read-only contract is in [contracts/openapi.yaml](contracts/openapi.yaml), with implementation details in [SWIFTSHIP_HANDOFF.md](SWIFTSHIP_HANDOFF.md). No independently developed SwiftShip service has been connected or verified. SQLite is supported for local development; PostgreSQL and durable interrupted-job recovery are not implemented.

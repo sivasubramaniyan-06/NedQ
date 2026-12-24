@@ -1,0 +1,953 @@
+{
+  "artifact_type": "sanitized_investigation_audit_trace",
+  "schema_version": 1,
+  "exported_at": "2026-12-24T13:10:47.286546+00:00",
+  "source": {
+    "description": "Local Docker Compose NEDQ API; GET-only export from the verified synthetic reference-platform investigation.",
+    "api_routes": [
+      "/api/v1/investigations/inv-c213ffae",
+      "/api/v1/investigations/inv-c213ffae/events",
+      "/api/v1/investigations/inv-c213ffae/evidence",
+      "/api/v1/investigations/inv-c213ffae/diagnosis"
+    ],
+    "credential_values_included": false
+  },
+  "investigation": {
+    "id": "inv-c213ffae",
+    "status": "completed",
+    "mode": "local_diagnostic",
+    "provider": "local_diagnostic",
+    "model": null,
+    "fallback_status": "inactive",
+    "fallback_reason": null,
+    "created_at": "2026-12-23T14:49:33.185261+00:00",
+    "completed_at": "2026-12-23T14:49:33.388425+00:00",
+    "duration_seconds": 0.203164,
+    "tool_calls": 8,
+    "llm_calls": 0,
+    "token_usage": {
+      "input": null,
+      "output": null,
+      "requests": 0
+    },
+    "signal": {
+      "id": "sig-reconciliation-analytics-pipeline",
+      "source": "reference-platform",
+      "severity": "high",
+      "service": "analytics-pipeline",
+      "domain": "reconciliation",
+      "summary": "Record reconciliation reports 31 missing, 0 duplicates, and a count difference of 31.",
+      "observed_at": "2026-12-23T14:49:33.147476+00:00",
+      "status": "active"
+    },
+    "service_context": {
+      "target_service": "analytics-pipeline",
+      "failure_domain": "reconciliation",
+      "severity": "high",
+      "signal_observed_at": "2026-12-23T14:49:33.147476+00:00",
+      "health": {},
+      "supported_hypotheses": 2,
+      "unresolved_hypotheses": 1,
+      "evidence_count": 8
+    },
+    "dependencies": [
+      {
+        "source": "analytics-pipeline",
+        "target": "ingestion-worker",
+        "relationship": "transforms ingested events"
+      },
+      {
+        "source": "analytics-pipeline",
+        "target": "postgres",
+        "relationship": "publishes analytics aggregates"
+      }
+    ],
+    "budget": {
+      "max_tool_calls": 20,
+      "max_llm_calls": 10,
+      "max_duration_seconds": 120.0,
+      "max_identical_tool_calls": 2,
+      "tool_calls": 8,
+      "llm_calls": 0
+    },
+    "stop_reason": "provider_reports_sufficient_or_unavailable_evidence"
+  },
+  "tool_actions": [
+    {
+      "tool_name": "get_service_health",
+      "arguments": {
+        "service": "analytics-pipeline"
+      },
+      "reason": "Collect minimal service context.",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.189359Z",
+      "completed_at": "2026-12-23T14:49:33.194865Z",
+      "duration_ms": 4.0,
+      "evidence_ids": [
+        "ev-4ade2264c89ef47f"
+      ],
+      "error": null
+    },
+    {
+      "tool_name": "get_service_dependencies",
+      "arguments": {
+        "service": "analytics-pipeline"
+      },
+      "reason": "Collect minimal service context.",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.196181Z",
+      "completed_at": "2026-12-23T14:49:33.267933Z",
+      "duration_ms": 62.0,
+      "evidence_ids": [
+        "ev-30fff492a571f598"
+      ],
+      "error": null
+    },
+    {
+      "tool_name": "reconcile_records",
+      "arguments": {
+        "service": "analytics-pipeline",
+        "start": "2026-12-23T14:49:33.147476Z"
+      },
+      "reason": "Local deterministic policy: compare source and processed records for a data signal",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.294101Z",
+      "completed_at": "2026-12-23T14:49:33.310100Z",
+      "duration_ms": 4.0,
+      "evidence_ids": [
+        "ev-c2e9032f5b8b1fc5"
+      ],
+      "error": null
+    },
+    {
+      "tool_name": "read_application_logs",
+      "arguments": {
+        "service": "analytics-pipeline",
+        "start": "2026-12-23T14:49:33.147476Z"
+      },
+      "reason": "Local deterministic policy: check transformation log observations after a record mismatch",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.312290Z",
+      "completed_at": "2026-12-23T14:49:33.322837Z",
+      "duration_ms": 6.0,
+      "evidence_ids": [
+        "ev-099abdd1f9b88d7b"
+      ],
+      "error": null
+    },
+    {
+      "tool_name": "get_pipeline_status",
+      "arguments": {
+        "service": "analytics-pipeline"
+      },
+      "reason": "Local deterministic policy: check whether a record mismatch coincides with a pipeline failure",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.327466Z",
+      "completed_at": "2026-12-23T14:49:33.340996Z",
+      "duration_ms": 5.0,
+      "evidence_ids": [
+        "ev-d9e94214ef5d193d"
+      ],
+      "error": null
+    },
+    {
+      "tool_name": "compare_schema_versions",
+      "arguments": {
+        "service": "analytics-pipeline",
+        "start": "2026-12-23T14:49:33.147476Z"
+      },
+      "reason": "Local deterministic policy: check for a schema change after a record mismatch",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.343921Z",
+      "completed_at": "2026-12-23T14:49:33.359952Z",
+      "duration_ms": 5.0,
+      "evidence_ids": [
+        "ev-e5b958500a32ea6e"
+      ],
+      "error": null
+    },
+    {
+      "tool_name": "check_data_freshness",
+      "arguments": {
+        "service": "analytics-pipeline"
+      },
+      "reason": "Local deterministic policy: check freshness after source and processed records were compared",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.362373Z",
+      "completed_at": "2026-12-23T14:49:33.372139Z",
+      "duration_ms": 3.0,
+      "evidence_ids": [
+        "ev-9263bd75829d785c"
+      ],
+      "error": null
+    },
+    {
+      "tool_name": "inspect_data_quality",
+      "arguments": {
+        "service": "analytics-pipeline",
+        "start": "2026-12-23T14:49:33.147476Z"
+      },
+      "reason": "Local deterministic policy: check completeness after the primary data observations",
+      "hypothesis_id": null,
+      "status": "ok",
+      "started_at": "2026-12-23T14:49:33.374161Z",
+      "completed_at": "2026-12-23T14:49:33.382082Z",
+      "duration_ms": 4.0,
+      "evidence_ids": [
+        "ev-37fc9151a1c099b9"
+      ],
+      "error": null
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "local-source-path",
+      "claim": "An upstream source or ingestion condition may affect analytics-pipeline.",
+      "description": "An upstream source or ingestion condition may affect analytics-pipeline.",
+      "status": "supported",
+      "confidence": null,
+      "evidence_ids": [
+        "ev-c2e9032f5b8b1fc5",
+        "ev-9263bd75829d785c",
+        "ev-37fc9151a1c099b9"
+      ],
+      "supporting_evidence_ids": [
+        "ev-c2e9032f5b8b1fc5",
+        "ev-9263bd75829d785c",
+        "ev-37fc9151a1c099b9"
+      ],
+      "contradicting_evidence_ids": [],
+      "expected_observations": [
+        "Source counts or freshness diverge from processed data."
+      ],
+      "missing_evidence": [
+        "Equivalent-window source and destination measurements."
+      ],
+      "related_services": [
+        "analytics-pipeline"
+      ],
+      "explanation": "Retrieved telemetry matches one or more expected observations; this remains a hypothesis."
+    },
+    {
+      "id": "local-processing-path",
+      "claim": "A transformation or pipeline condition may affect analytics-pipeline.",
+      "description": "A transformation or pipeline condition may affect analytics-pipeline.",
+      "status": "supported",
+      "confidence": null,
+      "evidence_ids": [
+        "ev-c2e9032f5b8b1fc5"
+      ],
+      "supporting_evidence_ids": [
+        "ev-c2e9032f5b8b1fc5"
+      ],
+      "contradicting_evidence_ids": [],
+      "expected_observations": [
+        "Pipeline errors, deployment changes, or record reconciliation differences."
+      ],
+      "missing_evidence": [
+        "A pipeline run or transformation observation."
+      ],
+      "related_services": [
+        "analytics-pipeline"
+      ],
+      "explanation": "Retrieved telemetry matches one or more expected observations; this remains a hypothesis."
+    },
+    {
+      "id": "local-consumer-path",
+      "claim": "A downstream consumer may be reporting a symptom originating outside analytics-pipeline.",
+      "description": "A downstream consumer may be reporting a symptom originating outside analytics-pipeline.",
+      "status": "inconclusive",
+      "confidence": null,
+      "evidence_ids": [],
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [],
+      "expected_observations": [
+        "Upstream inputs remain consistent while a dependent service is degraded."
+      ],
+      "missing_evidence": [
+        "Relevant dependency and consumer health observations."
+      ],
+      "related_services": [
+        "analytics-pipeline"
+      ],
+      "explanation": "Alternative explanation retained until dependency evidence is retrieved."
+    }
+  ],
+  "events": [
+    {
+      "id": "03409142-ba4b-4536-9d79-b6ffa1c702d7",
+      "stage": "queued",
+      "kind": "accepted",
+      "message": "Investigation accepted; configured telemetry access is read-only.",
+      "created_at": "2026-12-23T14:49:33.155346+00:00",
+      "evidence_id": null,
+      "data": {}
+    },
+    {
+      "id": "c780afd4-805e-44f3-9642-b5f1362121f0",
+      "stage": "validate_signal",
+      "kind": "signal_validated",
+      "message": "Signal passed required-field validation.",
+      "created_at": "2026-12-23T14:49:33.185274Z",
+      "evidence_id": null,
+      "data": {},
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "132e4465-5881-42e6-803f-437cd04d9fd3",
+      "stage": "classify_incident",
+      "kind": "incident_classified",
+      "message": "Stored the signal's service, failure domain, and severity as initial context.",
+      "created_at": "2026-12-23T14:49:33.186768Z",
+      "evidence_id": null,
+      "data": {},
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "938d9f50-438b-4d1c-98e9-4209a7fedf19",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool get_service_health.",
+      "created_at": "2026-12-23T14:49:33.189370Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_service_health",
+        "arguments": {
+          "service": "analytics-pipeline"
+        },
+        "reason": "Collect minimal service context."
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "21e9c4f2-10d2-4e0c-9691-2dd9213a6d2f",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from get_service_health.",
+      "created_at": "2026-12-23T14:49:33.194891Z",
+      "evidence_id": "ev-4ade2264c89ef47f",
+      "data": {
+        "tool_name": "get_service_health",
+        "evidence_ids": [
+          "ev-4ade2264c89ef47f"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "dbd0ffa8-3408-4444-8f64-a0301a6e9020",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool get_service_dependencies.",
+      "created_at": "2026-12-23T14:49:33.196210Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_service_dependencies",
+        "arguments": {
+          "service": "analytics-pipeline"
+        },
+        "reason": "Collect minimal service context."
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "ae1f1798-f6bd-4158-aaf4-ef47ccb2d71f",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from get_service_dependencies.",
+      "created_at": "2026-12-23T14:49:33.267949Z",
+      "evidence_id": "ev-30fff492a571f598",
+      "data": {
+        "tool_name": "get_service_dependencies",
+        "evidence_ids": [
+          "ev-30fff492a571f598"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "d9750ad4-7c12-468d-ad6c-9c7567c09358",
+      "stage": "generate_hypotheses",
+      "kind": "hypothesis_planning",
+      "message": "Generating competing explanations from the signal and initial context.",
+      "created_at": "2026-12-23T14:49:33.270088Z",
+      "evidence_id": null,
+      "data": {},
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "8fbe8eea-3aca-4a34-99a2-d9a46918b129",
+      "stage": "generate_hypotheses",
+      "kind": "hypotheses_generated",
+      "message": "Created 3 competing hypotheses for investigation.",
+      "created_at": "2026-12-23T14:49:33.292062Z",
+      "evidence_id": null,
+      "data": {
+        "hypothesis_ids": [
+          "local-source-path",
+          "local-processing-path",
+          "local-consumer-path"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "585dc2a6-8044-42df-a1f0-10134164c7e0",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-23T14:49:33.293078Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "reconcile_records",
+        "reason": "Local deterministic policy: compare source and processed records for a data signal"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "42f72e5e-a9f5-4d75-b045-e178f9e1fe61",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool reconcile_records.",
+      "created_at": "2026-12-23T14:49:33.294126Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "reconcile_records",
+        "arguments": {
+          "service": "analytics-pipeline",
+          "start": "2026-12-23T14:49:33.147476Z"
+        },
+        "reason": "Local deterministic policy: compare source and processed records for a data signal"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "97c510c3-98eb-4570-8227-b2323b621e36",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from reconcile_records.",
+      "created_at": "2026-12-23T14:49:33.310118Z",
+      "evidence_id": "ev-c2e9032f5b8b1fc5",
+      "data": {
+        "tool_name": "reconcile_records",
+        "evidence_ids": [
+          "ev-c2e9032f5b8b1fc5"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "dcaf54cc-66dd-40fe-b7cc-9d5bfcbbb561",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-23T14:49:33.311289Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "read_application_logs",
+        "reason": "Local deterministic policy: check transformation log observations after a record mismatch"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "f0a11b4d-53ad-4990-8b00-e9d54965c368",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool read_application_logs.",
+      "created_at": "2026-12-23T14:49:33.312316Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "read_application_logs",
+        "arguments": {
+          "service": "analytics-pipeline",
+          "start": "2026-12-23T14:49:33.147476Z"
+        },
+        "reason": "Local deterministic policy: check transformation log observations after a record mismatch"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "c7ff9d1d-489c-4b1e-a80f-6f195c7bd340",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from read_application_logs.",
+      "created_at": "2026-12-23T14:49:33.322851Z",
+      "evidence_id": "ev-099abdd1f9b88d7b",
+      "data": {
+        "tool_name": "read_application_logs",
+        "evidence_ids": [
+          "ev-099abdd1f9b88d7b"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "6055ae65-fdc3-4f8c-821a-d15770827ebe",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-23T14:49:33.326396Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_pipeline_status",
+        "reason": "Local deterministic policy: check whether a record mismatch coincides with a pipeline failure"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "23bb235e-321e-4a0c-9137-4a8331a55e15",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool get_pipeline_status.",
+      "created_at": "2026-12-23T14:49:33.327496Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_pipeline_status",
+        "arguments": {
+          "service": "analytics-pipeline"
+        },
+        "reason": "Local deterministic policy: check whether a record mismatch coincides with a pipeline failure"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "d8119cb2-76ac-4599-9fd9-2a6aa9df5c0e",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from get_pipeline_status.",
+      "created_at": "2026-12-23T14:49:33.341014Z",
+      "evidence_id": "ev-d9e94214ef5d193d",
+      "data": {
+        "tool_name": "get_pipeline_status",
+        "evidence_ids": [
+          "ev-d9e94214ef5d193d"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "6a58640e-3e24-4713-8aed-f8102d22c8a7",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-23T14:49:33.342718Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "compare_schema_versions",
+        "reason": "Local deterministic policy: check for a schema change after a record mismatch"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "7b8da499-9b09-4cda-87ca-5de9fad0729b",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool compare_schema_versions.",
+      "created_at": "2026-12-23T14:49:33.343950Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "compare_schema_versions",
+        "arguments": {
+          "service": "analytics-pipeline",
+          "start": "2026-12-23T14:49:33.147476Z"
+        },
+        "reason": "Local deterministic policy: check for a schema change after a record mismatch"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "50c0796c-40fb-4459-b7fa-4f3d781e11ba",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from compare_schema_versions.",
+      "created_at": "2026-12-23T14:49:33.359971Z",
+      "evidence_id": "ev-e5b958500a32ea6e",
+      "data": {
+        "tool_name": "compare_schema_versions",
+        "evidence_ids": [
+          "ev-e5b958500a32ea6e"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "f5e2b8ae-887a-4c90-93df-ee4d918b67e6",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-23T14:49:33.360845Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "check_data_freshness",
+        "reason": "Local deterministic policy: check freshness after source and processed records were compared"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "59810faf-e6eb-467f-ac58-f232c752bd02",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool check_data_freshness.",
+      "created_at": "2026-12-23T14:49:33.362406Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "check_data_freshness",
+        "arguments": {
+          "service": "analytics-pipeline"
+        },
+        "reason": "Local deterministic policy: check freshness after source and processed records were compared"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "38868985-e720-4b55-930f-4d57073de525",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from check_data_freshness.",
+      "created_at": "2026-12-23T14:49:33.372157Z",
+      "evidence_id": "ev-9263bd75829d785c",
+      "data": {
+        "tool_name": "check_data_freshness",
+        "evidence_ids": [
+          "ev-9263bd75829d785c"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "f5c02c89-1877-4fcf-a15c-07125cf46f8a",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-23T14:49:33.373128Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "inspect_data_quality",
+        "reason": "Local deterministic policy: check completeness after the primary data observations"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "e970a227-1f8f-4994-a5ba-11ac91bd727f",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool inspect_data_quality.",
+      "created_at": "2026-12-23T14:49:33.374202Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "inspect_data_quality",
+        "arguments": {
+          "service": "analytics-pipeline",
+          "start": "2026-12-23T14:49:33.147476Z"
+        },
+        "reason": "Local deterministic policy: check completeness after the primary data observations"
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "ef99fafa-0265-4eba-a177-ae6d3d3b7427",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from inspect_data_quality.",
+      "created_at": "2026-12-23T14:49:33.382099Z",
+      "evidence_id": "ev-37fc9151a1c099b9",
+      "data": {
+        "tool_name": "inspect_data_quality",
+        "evidence_ids": [
+          "ev-37fc9151a1c099b9"
+        ]
+      },
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "8eacf31a-bcd2-4c38-a427-f34a38cdfd0b",
+      "stage": "diagnose",
+      "kind": "diagnosis_started",
+      "message": "Evaluating causal claims against retrieved evidence.",
+      "created_at": "2026-12-23T14:49:33.383999Z",
+      "evidence_id": null,
+      "data": {},
+      "investigation_id": "inv-c213ffae"
+    },
+    {
+      "id": "951320c5-d52e-4f5a-b83e-f67dd9ddd531",
+      "stage": "completed",
+      "kind": "report_ready",
+      "message": "Investigation report is ready with evidence references and explicit uncertainty.",
+      "created_at": "2026-12-23T14:49:33.388433Z",
+      "evidence_id": null,
+      "data": {
+        "status": "completed",
+        "mode": "local_diagnostic"
+      },
+      "investigation_id": "inv-c213ffae"
+    }
+  ],
+  "retrieved_evidence": [
+    {
+      "id": "ev-4ade2264c89ef47f",
+      "source": "http://reference-platform:8100/api/v1/services",
+      "tool": "get_service_health",
+      "kind": "get_service_health",
+      "summary": "Retrieved get service health (service=analytics-pipeline).",
+      "retrieved_at": "2026-12-23T14:49:33.194696+00:00",
+      "supports": [],
+      "raw": {
+        "items": [
+          {
+            "id": "analytics-pipeline",
+            "name": "Analytics Pipeline",
+            "status": "healthy",
+            "availability": 99.95,
+            "latency_ms": 184,
+            "error_rate": 0.002,
+            "updated_at": "2026-12-23T14:49:33.193855Z"
+          }
+        ]
+      },
+      "reliability": null
+    },
+    {
+      "id": "ev-30fff492a571f598",
+      "source": "http://reference-platform:8100/api/v1/dependencies",
+      "tool": "get_service_dependencies",
+      "kind": "get_service_dependencies",
+      "summary": "Retrieved get service dependencies (service=analytics-pipeline).",
+      "retrieved_at": "2026-12-23T14:49:33.263371+00:00",
+      "supports": [],
+      "raw": {
+        "items": [
+          {
+            "source": "analytics-pipeline",
+            "target": "ingestion-worker",
+            "relationship": "transforms ingested events"
+          },
+          {
+            "source": "analytics-pipeline",
+            "target": "postgres",
+            "relationship": "publishes analytics aggregates"
+          }
+        ]
+      },
+      "reliability": null
+    },
+    {
+      "id": "ev-c2e9032f5b8b1fc5",
+      "source": "http://reference-platform:8100/api/v1/shipments/reconciliation",
+      "tool": "reconcile_records",
+      "kind": "reconcile_records",
+      "summary": "Retrieved reconcile records (start=2026-12-23T14:49:33.147476Z).",
+      "retrieved_at": "2026-12-23T14:49:33.302851+00:00",
+      "supports": [
+        "local-source-path",
+        "local-processing-path"
+      ],
+      "raw": {
+        "service": "analytics-pipeline",
+        "source_records": 10,
+        "analytics_records": 8,
+        "source_count": 10,
+        "analytics_count": 8,
+        "difference": 2,
+        "missing": 2,
+        "missing_count": 2,
+        "duplicates": 0,
+        "duplicate_count": 0,
+        "match": false,
+        "window_start": "2026-12-23T14:49:33.147476Z",
+        "window_end": "2026-12-23T14:49:33.301686Z",
+        "checked_at": "2026-12-23T14:49:33.301688Z"
+      },
+      "reliability": null
+    },
+    {
+      "id": "ev-099abdd1f9b88d7b",
+      "source": "http://reference-platform:8100/api/v1/logs",
+      "tool": "read_application_logs",
+      "kind": "read_application_logs",
+      "summary": "Retrieved read application logs (limit=100, service=analytics-pipeline, start=2026-12-23T14:49:33.147476Z).",
+      "retrieved_at": "2026-12-23T14:49:33.322766+00:00",
+      "supports": [],
+      "raw": {
+        "items": [],
+        "next_cursor": null
+      },
+      "reliability": null
+    },
+    {
+      "id": "ev-d9e94214ef5d193d",
+      "source": "http://reference-platform:8100/api/v1/pipelines",
+      "tool": "get_pipeline_status",
+      "kind": "get_pipeline_status",
+      "summary": "Retrieved get pipeline status (service=analytics-pipeline).",
+      "retrieved_at": "2026-12-23T14:49:33.337823+00:00",
+      "supports": [],
+      "raw": {
+        "items": [
+          {
+            "id": "shipment-analytics",
+            "name": "Shipment Analytics Aggregation",
+            "service": "analytics-pipeline",
+            "status": "healthy",
+            "last_run_at": "2026-12-23T14:49:33.120755Z",
+            "last_success_at": "2026-12-23T14:49:33.120755Z"
+          }
+        ]
+      },
+      "reliability": null
+    },
+    {
+      "id": "ev-e5b958500a32ea6e",
+      "source": "http://reference-platform:8100/api/v1/schema/history",
+      "tool": "compare_schema_versions",
+      "kind": "compare_schema_versions",
+      "summary": "Retrieved compare schema versions (limit=100, service=analytics-pipeline, start=2026-12-23T14:49:33.147476Z).",
+      "retrieved_at": "2026-12-23T14:49:33.354903+00:00",
+      "supports": [],
+      "raw": {
+        "items": [],
+        "next_cursor": null
+      },
+      "reliability": null
+    },
+    {
+      "id": "ev-9263bd75829d785c",
+      "source": "http://reference-platform:8100/api/v1/data-quality",
+      "tool": "check_data_freshness",
+      "kind": "check_data_freshness",
+      "summary": "Retrieved check data freshness (service=analytics-pipeline).",
+      "retrieved_at": "2026-12-23T14:49:33.366760+00:00",
+      "supports": [
+        "local-source-path"
+      ],
+      "raw": {
+        "service": "analytics-pipeline",
+        "observed_at": "2026-12-23T14:49:33.366330Z",
+        "freshness_seconds": 6,
+        "freshness_status": "current",
+        "source_records": 124,
+        "analytics_records": 93,
+        "source_count": 124,
+        "analytics_count": 93,
+        "duplicate_count": 0,
+        "missing_count": 31,
+        "completeness_ratio": 0.75,
+        "reconciliation_match": false,
+        "pipeline_status": "healthy",
+        "checked_at": "2026-12-23T14:49:33.366335Z"
+      },
+      "reliability": null
+    },
+    {
+      "id": "ev-37fc9151a1c099b9",
+      "source": "http://reference-platform:8100/api/v1/data-quality",
+      "tool": "inspect_data_quality",
+      "kind": "inspect_data_quality",
+      "summary": "Retrieved inspect data quality (limit=100, service=analytics-pipeline, start=2026-12-23T14:49:33.147476Z).",
+      "retrieved_at": "2026-12-23T14:49:33.380275+00:00",
+      "supports": [
+        "local-source-path"
+      ],
+      "raw": {
+        "service": "analytics-pipeline",
+        "observed_at": "2026-12-23T14:49:33.379404Z",
+        "freshness_seconds": 6,
+        "freshness_status": "current",
+        "source_records": 10,
+        "analytics_records": 8,
+        "source_count": 10,
+        "analytics_count": 8,
+        "duplicate_count": 0,
+        "missing_count": 2,
+        "completeness_ratio": 0.8,
+        "reconciliation_match": false,
+        "pipeline_status": "healthy",
+        "checked_at": "2026-12-23T14:49:33.379409Z"
+      },
+      "reliability": null
+    }
+  ],
+  "diagnosis": {
+    "status": "completed",
+    "symptom": "Record reconciliation reports 31 missing, 0 duplicates, and a count difference of 31.",
+    "root_cause": "Missing shipment records were detected in reconciliation (2 missing).",
+    "confidence": null,
+    "confidence_band": "medium",
+    "confidence_score": null,
+    "affected_services": [
+      "analytics-pipeline"
+    ],
+    "supporting_evidence_ids": [
+      "ev-c2e9032f5b8b1fc5",
+      "ev-37fc9151a1c099b9"
+    ],
+    "contradicting_evidence_ids": [],
+    "missing_information": [
+      "Local diagnostic mode uses deterministic rules and does not call a language model.",
+      "Retrieved observations did not expose an explicit failure mechanism."
+    ],
+    "causal_chain": [
+      {
+        "step": "initiating_event",
+        "claim": "Unknown from currently retrieved evidence.",
+        "evidence_ids": [],
+        "status": "uncertain"
+      },
+      {
+        "step": "failure_mechanism",
+        "claim": "Missing shipment records were detected in reconciliation (2 missing).",
+        "evidence_ids": [
+          "ev-c2e9032f5b8b1fc5"
+        ],
+        "status": "supported"
+      },
+      {
+        "step": "affected_component",
+        "claim": "Retrieved telemetry identifies analytics-pipeline as an observed component.",
+        "evidence_ids": [
+          "ev-c2e9032f5b8b1fc5"
+        ],
+        "status": "supported"
+      },
+      {
+        "step": "downstream_impact",
+        "claim": "Unknown from currently retrieved evidence.",
+        "evidence_ids": [],
+        "status": "uncertain"
+      },
+      {
+        "step": "observed_signal",
+        "claim": "Retrieved inspect data quality telemetry provides an observation relevant to the reported signal.",
+        "evidence_ids": [
+          "ev-37fc9151a1c099b9"
+        ],
+        "status": "supported"
+      }
+    ],
+    "explanation": ""
+  },
+  "citation_validation": {
+    "supporting_evidence_ids": [
+      "ev-37fc9151a1c099b9",
+      "ev-c2e9032f5b8b1fc5"
+    ],
+    "returned_evidence_ids": [
+      "ev-099abdd1f9b88d7b",
+      "ev-30fff492a571f598",
+      "ev-37fc9151a1c099b9",
+      "ev-4ade2264c89ef47f",
+      "ev-9263bd75829d785c",
+      "ev-c2e9032f5b8b1fc5",
+      "ev-d9e94214ef5d193d",
+      "ev-e5b958500a32ea6e"
+    ],
+    "all_supporting_ids_resolve": true
+  }
+}
