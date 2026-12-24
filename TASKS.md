@@ -27,6 +27,8 @@
 - [x] Added Playwright smoke coverage and verified local SwiftShip contract route inventory.
 - [x] Built and started all Compose services with safe alternate loopback ports; verified health checks, frontend API proxy, autonomous local-mode diagnosis, evidence citations, recovery, backend persistence, and reference-fixture restart behavior.
 - [x] Updated Docker startup/shutdown instructions and recorded the live Compose results and persistence limitation in TEST_REPORT.md.
+- [x] Audited submission README, test report, design summary, limitations, and release audit against saved evaluations and live Docker evidence.
+- [x] Added the actual AI/third-party usage declaration and Level 1 submission checklist; verified persisted sanitized trace routes and evidence citations.
 
 ## Remaining
 - [ ] Implement full connected-system configuration and validation workflows.

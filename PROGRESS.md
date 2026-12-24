@@ -16,7 +16,7 @@ Earlier local-process verification on 2026-12-23 covered the reference platform,
 
 A real HTTP blind evaluation executed 15 scenarios: 12 training and 3 held-out, all in deterministic `local_diagnostic` mode. Training incident-detection accuracy was 100% (11/11 scoreable cases), failure-domain match was 87.5%, citation validity was 100%, and source shape was 100%. Held-out incident-detection accuracy was 100% (3/3), failure-domain match was 66.7%, citation validity was 100%, and source shape was 100%. Text phrase coverage and tool coverage are heuristics, not evidence of semantic root-cause truth; see `evaluation/reports/latest.json`.
 
-Live provider execution and SwiftShip interoperability remain unverified because credentials and an authorised external SwiftShip endpoint were unavailable. Full Docker Compose startup remains blocked by the Docker daemon.
+Gemini `gemini-3.5-flash-lite` was live-validated and used in the saved Gemini/hybrid evaluation runs. OpenAI and Ollama live execution remain unverified. SwiftShip interoperability remains unverified because no authorised external SwiftShip endpoint was connected.
 
 An independent 8-scenario frozen-engine suite was executed on 2026-12-23. The frozen baseline at `484e226` measured 100% detection accuracy, 50% mechanism accuracy, zero false positives, 75% evidence validity, and 0.214-second mean latency. Targeted fixes discovered by that run improved the rerun to 100% detection, 62.5% mechanism accuracy, zero false positives, 100% evidence validity, and 0.219-second mean latency. These are finite local synthetic results, not production generalization estimates.
 
@@ -25,3 +25,9 @@ The live autonomous monitor opened multiple investigations for a live `failed_pi
 The frozen hybrid architecture (`a69542e`) was evaluated against one fresh 12-case suite. Local mode: 100% detection, 50% root-cause accuracy, 100% evidence validity, 0.231s mean latency. Gemini mode: 100% detection, 33.3% root-cause accuracy, 58.3% evidence validity, 18.953s mean latency, 381,859 input and 18,858 output tokens. Five incident investigations were provider-unavailable. Hybrid mode: 100% detection, 58.3% root-cause accuracy, 100% evidence validity, 25.642s mean latency, 415,659 input and 26,028 output tokens. One investigation persisted explicit degraded fallback. These values are finite synthetic observations, not production generalization estimates.
 
 The frontend now exposes saved evaluation reports and real reference-platform data quality through backend APIs. The local SwiftShip contract parses as OpenAPI 3.1.0 with 16 paths, and 13 core inventory/telemetry routes were live-checked against the local reference platform. External SwiftShip interoperability remains unverified because no authorized external endpoint is configured.
+
+## Level 1 submission documentation audit (2026-12-24)
+
+Updated README, design summary, test report, limitations, release audit, and usage declaration from the saved 12-scenario comparison and verified Docker results. Added a Level 1 checklist. Design summary is 631 words and targets the four-page limit; final pagination still needs confirmation in the official template.
+
+Restarted the existing Compose services explicitly in local diagnostic mode to verify persisted investigation `inv-c213ffae`: investigation/events/evidence/diagnosis routes all returned HTTP 200; 29 events and 8 evidence records were accessible, and both supporting citations resolved. Common credential-pattern scan found no matches. No model calls were made. Services remain available on loopback ports 5180, 8001, 8102, and 8103.

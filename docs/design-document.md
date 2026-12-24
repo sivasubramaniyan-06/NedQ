@@ -1,53 +1,36 @@
-# NEDQ Design Summary
+# NEDQ — Level 1 Design Summary
 
-## Problem and solution
+## Purpose
 
-Data platform failures can first appear as a latency, pipeline, data freshness or record-reconciliation anomaly while their cause spans dependencies, schemas and processing stages. NEDQ is an advisory framework that reads authorised platform telemetry and returns an incident explanation linked to retrieved observations. It never performs remediation.
+Data-platform incidents often appear first as stale data, failed pipelines, latency, or record-count discrepancies, while their cause crosses service and processing boundaries. NEDQ is a read-only investigation workspace: it polls authorised telemetry, tests explanations using registered observations, and presents a diagnosis with traceable evidence and uncertainty. It is an advisory demo, not an automated repair system.
 
-## Architecture and investigation
+## System design
 
-The FastAPI backend starts a telemetry monitor and exposes an investigation API to the React UI. NEDQ uses one configured target base URL and a static connector map. At investigation start it discovers target capabilities from `GET /api/v1/health`, validates the signal, reads initial service/dependency context, and creates competing hypotheses. It then repeats a bounded plan → select → read → verify → update loop until evidence is sufficient, no useful registered observation remains, a budget ends, a provider fails, or an operator cancels.
+The React/TypeScript dashboard calls a FastAPI backend. The backend connects to one explicitly configured telemetry base URL through a fixed connector and typed tool registry. A separate synthetic logistics platform publishes service health, metrics, pipeline state, logs, schema history, and reconciliation data. Its fault controller is isolated from NEDQ and exists only to drive local demonstrations and evaluation.
 
-```mermaid
-flowchart TD
-  S[Signal] --> V[Validate and classify]
-  V --> C[Read initial service and dependency context]
-  C --> H[Create competing hypotheses]
-  H --> P{Plan next evidence query}
-  P --> A[Validate tool name and arguments]
-  A --> R[Execute fixed read-only connector tool]
-  R --> E[Sanitise, bound and register evidence]
-  E --> U[Update hypotheses and timeline]
-  U --> Q{Enough evidence or stop condition?}
-  Q -->|No| P
-  Q -->|Yes / budget / unavailable| D[Diagnose with citations and missing information]
+An investigation validates its signal and reads service/dependency context before building competing hypotheses. It repeatedly selects an approved observation, validates its typed arguments and capability, executes a fixed HTTP GET, sanitises and stores the result, and updates hypotheses. The process stops when evidence is sufficient, the remaining registered tools are unhelpful, a budget or timeout is reached, or an operator cancels.
+
+```text
+Signal → context and hypotheses → bounded registered GET tools
+       → sanitised evidence → citation verification → diagnosis or uncertainty
 ```
 
-Every external tool is a typed `ToolSpec` mapped to a fixed HTTP GET route. Pydantic rejects extra or invalid arguments. The registry requires `target.read`, checks advertised capabilities, limits time and output, redacts sensitive text, and records evidence metadata. Providers receive only registered tool schemas. The engine validates evidence IDs after provider output and reports insufficient evidence if a causal claim has no supporting retrieved reference.
+Evidence is persisted with investigation events, tool history, diagnosis, and timestamps. The dashboard exposes the investigation timeline and an Evidence Explorer; the API serves the investigation, events, evidence, and diagnosis separately. A diagnosis citation is accepted only when its identifier belongs to evidence returned in that investigation.
 
-## Runtime modes
+## Modes and monitoring
 
-`local_diagnostic` is the default and uses deterministic rules for hypotheses and tool selection. It is not a language model. `openai` and `gemini` providers support structured outputs and dynamic selection among registered read-only tools. Missing credentials or provider errors produce `provider_unavailable`; there is no quiet fallback. Provider code is present, but there is no live key or real provider run verified in the current workspace.
+`local_diagnostic` is deterministic rule-based reasoning, not an LLM. `gemini` uses the configured Google Gemini API for investigation. `hybrid` first establishes local evidence and hypotheses, then asks Gemini to consider alternatives or missing evidence; unsupported conclusions and citations are rejected. Gemini errors remain visible as `provider_unavailable` or explicit degraded hybrid results. There is no silent relabelling of local results as AI. OpenAI and Ollama adapters exist but were not live-verified for this submission.
 
-## Monitoring
+The backend monitor runs independently of the browser. In autonomous mode, repeated signals start a single investigation per active signal, and the monitor clears its active state after observed recovery. Manual mode reports signals without automatically investigating.
 
-The monitor polls platform signals independently of the browser. The default mode is `manual`, which detects and lists signals without auto-starting investigations. `autonomous` mode starts one investigation per signal activation after a sample gate, with critical, pipeline and reconciliation signals allowed to bypass the gate. It removes active deduplication when the signal clears. NEDQ also watches rolling source-count growth and schema version changes.
+## Safety and boundaries
 
-## Safety
+The registry exposes only fixed read-only telemetry routes with validated inputs, capability checks, time/output limits, and duplicate-call and investigation budgets. NEDQ does not offer arbitrary SQL, shell execution, filesystem access, target-selected URLs, or remediation tools. The demo controller is not configured as a NEDQ tool. Logs and source text are treated as untrusted and sanitised before persistence/display. Provider credentials remain server-side in a git-ignored local environment file.
 
-```mermaid
-flowchart LR
-  OP[Operator / NEDQ monitor] --> N[NEDQ]
-  N -->|only registered GET calls| T[Configured telemetry target]
-  MODEL[OpenAI / Gemini or local rules] -->|tool proposal from registry only| N
-  CTRL[Isolated reference controller] -.->|demo faults only| REF[Local reference platform]
-  N -. no route or credential .-> CTRL
-```
+## Verification and limitations
 
-No arbitrary SQL, shell execution, file access or user-supplied destination is exposed as an investigation tool. The separate reference controller is not in NEDQ's connector routes and is not given to the provider. Logs and source text are untrusted data. The application is read-only with respect to investigated systems and has no remediation executor.
+The final 12-scenario synthetic comparison used frozen engine `a69542e`. Detection was 100% in local, Gemini, and hybrid modes. Heuristic root-cause accuracy was 50.0%, 33.3%, and 58.3%; evidence validity was 100%, 58.3%, and 100%. Gemini recorded five provider-unavailable incident cases and hybrid one degraded fallback. These small results use mechanism-term scoring rather than expert semantic review and do not estimate production performance.
 
-## Evaluation and current limits
+Docker Compose was built and run locally using deterministic mode. All three application containers passed health checks; an autonomous missing-record investigation cited retrieved evidence and the simulated system recovered after the fault was cleared. The backend investigation persisted across restart, while the synthetic reference fixture reseeds on restart. Three Playwright smoke tests and 61 regression tests passed; lint, TypeScript, and production build checks passed.
 
-The evaluator stores expected conditions separately in 12 core and 3 held-out JSON scenarios. It controls only the isolated reference fixture, invokes NEDQ through HTTP, and scores signal detection, evidence references, tool coverage, source shape, uncertainty and runtime. The latest report is `not_run` with 0 executed HTTP scenarios; mock tests are not counted as diagnostic results. It cannot independently observe NEDQ's outbound telemetry HTTP verbs.
-
-The workspace has not been tested against a live SwiftShip system, no live OpenAI/Gemini request has been made, and Docker validation remains pending. Local persistence is SQLite; external auth uses an optional server-side bearer token. This document is concise enough for a four-page submission layout.
+No external SwiftShip endpoint or real enterprise system was connected. API contract checks against the local simulator do not establish external interoperability. OpenAI and Ollama live execution, production security controls, and durable reference-fixture recovery remain unverified. See [TEST_REPORT.md](../TEST_REPORT.md), [limitations](limitations.md), and [usage declaration](usage-declaration.md). This concise document is intended to fit within the four-page submission limit, subject to the submission template's typography and margins.

@@ -19,18 +19,18 @@ backend APIs and does not expose provider credentials or execute writes against 
 platform.
 - **PROVIDER UNAVAILABLE** is reported when the selected live provider is unconfigured or returns an unusable response. NEDQ does not relabel that result as live AI or silently fall back to local mode.
 
-Gemini live connection validation and a live hybrid investigation have been executed in this local environment when authorised credentials were configured. Provider failures remain separately visible and do not silently relabel results as local. OpenAI and Ollama live integration are not verified. Use `/api/v1/provider` for configuration state and `POST /api/v1/provider/validate` for a real provider connection check.
+Gemini `gemini-3.5-flash-lite` was live-validated and exercised in the saved Gemini and hybrid evaluations. Those runs also recorded provider failures; see `evaluation/reports/hybrid-fresh-comparison.md` and `docs/usage-declaration.md`. OpenAI and Ollama live integrations are unverified. Use `/api/v1/provider` for configuration state and `POST /api/v1/provider/validate` for an authorised provider connection check.
 
 ## Start
 
 With Docker Compose:
 
 ```sh
-cp .env.example .env
+[ -f .env ] || cp .env.example .env
 docker compose up --build
 ```
 
-The dashboard is at `http://localhost:5173`, backend API at `http://localhost:8000`, reference telemetry at `http://localhost:8100`, and the separate local demo controller at `http://localhost:8101`. See [QUICKSTART.md](QUICKSTART.md) for native startup, provider configuration, and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for common issues.
+By default, the dashboard is at `http://localhost:5173`, backend API at `http://localhost:8000`, reference telemetry at `http://localhost:8100`, and separate local demo controller at `http://localhost:8101`. The final Docker verification used alternate loopback ports because those defaults were occupied; port selection and shutdown commands are in [QUICKSTART.md](QUICKSTART.md). See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for common issues.
 
 ## Investigation architecture
 
@@ -55,7 +55,9 @@ Backend monitoring is independent of page refreshes. It polls configured telemet
 
 The reference logistics service generates synthetic data and publishes ordinary telemetry. Its fault controller is a separate local process; NEDQ only receives the read-only telemetry API. Follow [DEMO_GUIDE.md](DEMO_GUIDE.md) for silent incorrect-filter, low-demand, blind random, and insufficient-telemetry workflows.
 
-`evaluation/runner/evaluate.py` keeps fault labels in the test harness and separates training from held-out parameter variations. The current checked-in report is marked **not run** until the harness is executed against running local services. Mocked test results are not benchmark results.
+`evaluation/runner/evaluate.py` keeps expected fault labels in the test harness and separates training from held-out parameter variations. The latest independent 12-scenario comparison, run against frozen engine `a69542e`, is saved under `evaluation/reports/hybrid-fresh-*`. Detection was 100% in all three modes; heuristic root-cause accuracy was 50.0% local, 33.3% Gemini, and 58.3% hybrid. Evidence validity was 100%, 58.3%, and 100%, respectively. Gemini had five provider-unavailable incident cases; hybrid recorded one degraded fallback. These are small synthetic results, not production estimates or expert semantic grading. The local run used zero model tokens. See the report for latency, token totals, and scoring caveats.
+
+Sanitized investigation traces are available from `/api/v1/investigations/{id}`, `/events`, `/evidence`, and `/diagnosis`, and through the dashboard's Investigation and Evidence Explorer views. Trace responses are redacted and citations refer to evidence returned for that investigation.
 
 ## Integrations and persistence
 
@@ -63,13 +65,13 @@ SwiftShip's read-only contract is in [contracts/openapi.yaml](contracts/openapi.
 
 ## Verification
 
-Run the available project checks from the repository root:
+Run the project checks from the repository root:
 
 ```sh
 ./scripts/test
 ```
 
-This runs backend, reference-platform, and mocked evaluation tests; Ruff; frontend lint and TypeScript checks; and the production frontend build. `docker compose config` validates Compose syntax. A Compose configuration check does not prove that the Docker daemon can start the stack.
+The latest regression run passed 61 tests, Ruff, ESLint, TypeScript checks, and the production frontend build. Three Playwright browser smoke tests passed in the enterprise UI validation. Docker Compose was also built and started; all three containers passed health checks, and autonomous local-mode detection, investigation, evidence citations, recovery, and backend persistence were verified. See [TEST_REPORT.md](TEST_REPORT.md) for exact run details and limitations.
 
 ## Project map
 
