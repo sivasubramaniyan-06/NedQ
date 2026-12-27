@@ -1,6 +1,8 @@
+from datetime import datetime
+
 from fastapi.testclient import TestClient
 from reference_platform.main import CONTROLLER_FAULTS, controller_app, telemetry_app
-from reference_platform.state import ReferenceState
+from reference_platform.state import ReferenceState, now_utc
 
 
 def test_snapshot_is_bounded_and_uses_the_same_window():
@@ -14,6 +16,16 @@ def test_snapshot_is_bounded_and_uses_the_same_window():
         for row in snapshot["source_records"] + snapshot["processed_records"]:
             assert snapshot["window_start"] <= row["updated_at"] < snapshot["window_end"]
         assert client.get("/api/v1/shipments/snapshot", params={"limit": 1001}).status_code == 422
+
+
+def test_synthetic_records_do_not_have_future_update_timestamps(monkeypatch, tmp_path):
+    monkeypatch.setenv("REFERENCE_DATABASE_PATH", str(tmp_path / "timestamps.sqlite3"))
+    fixture = ReferenceState()
+    try:
+        observed = now_utc()
+        assert all(datetime.fromisoformat(str(r["updated_at"])) <= observed for r in fixture.source_records)
+    finally:
+        fixture.db.close()
 
 
 def test_incomplete_evidence_has_loss_but_no_log_access(monkeypatch, tmp_path):

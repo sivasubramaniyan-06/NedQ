@@ -26,6 +26,7 @@ from app.agent.state import (
     Stage,
     ToolExecution,
 )
+from app.providers.budget import reserve_model_request
 
 
 class ToolRegistryProtocol(Protocol):
@@ -217,9 +218,9 @@ class InvestigationEngine:
             state.stop_reason = "operator_cancelled"
             await self._emit(state, "cancelled", "Investigation was cancelled.")
         except BudgetExhausted as exc:
-            state.stop_reason = "llm_call_budget_exhausted"
+            state.stop_reason = "model_budget_exhausted"
             state.missing_information.append(
-                "The model-call budget ended before a verified diagnosis was available."
+                "The model budget ended before a verified diagnosis was available."
             )
             await self._emit(state, "budget", str(exc))
         except TimeoutError:
@@ -885,6 +886,13 @@ class InvestigationEngine:
         if self._time_remaining(state) <= 0:
             raise TimeoutError
         if is_live:
+            reservation = state.budget.model_dump()
+            try:
+                reserve_model_request(reservation, args)
+            except ValueError as exc:
+                raise BudgetExhausted(str(exc)) from exc
+            state.budget.reserved_model_tokens = reservation["reserved_model_tokens"]
+            state.budget.reserved_model_cost_usd = reservation.get("reserved_model_cost_usd")
             state.budget.llm_calls += 1
         try:
             return await self._await_with_control(fn(*args), timeout=self._time_remaining(state))

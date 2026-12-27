@@ -135,6 +135,7 @@ class OpenAIProvider:
             response = await client.chat.completions.create(
                 model=self.model,
                 temperature=0,
+                max_completion_tokens=settings.max_model_output_tokens,
                 messages=[
                     {
                         "role": "system",
@@ -237,6 +238,7 @@ class OpenAIProvider:
             response = await client.chat.completions.create(
                 model=self.model,
                 temperature=0,
+                max_completion_tokens=settings.max_model_output_tokens,
                 messages=[
                     {
                         "role": "system",

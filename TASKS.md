@@ -1,5 +1,17 @@
 # Tasks
 
+## Level 2
+
+- [x] Audit the existing engine and proposed patch; establish the regression baseline.
+- [x] Add evidence scope review and isolated DuckDB simulation operations.
+- [x] Add evidence-linked advisory options, versioned decisions and export routes.
+- [x] Add specialist execution state, impact analysis and independent review.
+- [x] Add Agent Control Room, Simulation Lab, Impact Intelligence and Approval Center.
+- [ ] Record the final integrated regression and browser results.
+- [ ] Record held-out evaluation results and their limitations.
+- [ ] Capture actual Level 2 advisory and trace artifacts; review before submission.
+- [ ] Verify live model criticism with an authorized provider if configured.
+
 ## Completed
 - [x] Confirmed repository is empty and connected `origin` to the requested GitHub URL.
 - [x] Confirmed Python, Node, npm, Docker, and Docker Compose are available.
@@ -36,3 +48,14 @@
 - [ ] Implement full connected-system configuration and validation workflows.
 - [ ] Add remaining auth hardening and stronger persistence/job recovery.
 - [ ] Verify the real OpenAI path with credentials and verify SwiftShip interoperability in an authorised environment.
+
+## Level 2
+
+- [x] Add typed specialist state, evidence scope review and read-only snapshot retrieval.
+- [x] Implement isolated DuckDB operations, impact analysis and advisory planning.
+- [x] Enforce versioned human approval and export JSON and HTML.
+- [x] Add the four Level 2 workspace pages and verify responsive navigation.
+- [x] Run the three local demonstration scenarios and the synthetic evaluation.
+- [x] Record test results, limitations and submission artifacts.
+- [ ] Reach the 85% mechanism accuracy target; the recorded result is 66.67%.
+- [ ] Verify live model criticism with an authorized provider and Compose startup with a running Docker daemon.

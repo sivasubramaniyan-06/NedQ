@@ -16,6 +16,7 @@ from app.intelligence.workflow import (
     transition,
 )
 from app.monitoring import RollingCountBaseline
+from app.providers.budget import reserve_model_request
 from app.providers.openai import strict_schema
 
 
@@ -168,3 +169,22 @@ def test_openai_strict_schema_requires_nested_properties():
     finding = schema["$defs"]["CriticFinding"]
     assert finding["additionalProperties"] is False
     assert set(finding["required"]) == set(finding["properties"])
+
+
+def test_model_budget_reserves_tokens_and_enforces_configured_prices():
+    budget = {
+        "max_model_tokens": 100_000,
+        "max_model_output_tokens": 100,
+        "max_model_cost_usd": 1,
+        "model_input_usd_per_million": 2,
+        "model_output_usd_per_million": 4,
+    }
+    reserve_model_request(budget, {"signal": "example"})
+    assert 0 < budget["reserved_model_tokens"] <= 100_000
+    assert 0 < budget["reserved_model_cost_usd"] <= 1
+    with pytest.raises(ValueError, match="token reservation"):
+        reserve_model_request({"max_model_tokens": 1}, {})
+    with pytest.raises(ValueError, match="explicit input and output prices"):
+        reserve_model_request({"max_model_cost_usd": 1}, {})
+    with pytest.raises(ValueError, match="cost reservation"):
+        reserve_model_request({**budget, "max_model_cost_usd": 0.000001}, {})

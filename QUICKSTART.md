@@ -1,87 +1,74 @@
 # Quickstart
 
-## Start with Docker
+## Docker Compose
 
-From the repository root, with Docker Desktop or Docker Engine and the Compose plugin running:
+From the repository root with Docker Engine or Desktop and Compose running:
 
-```sh
-# Create local configuration only when it does not already exist.
+~~~sh
 [ -f .env ] || cp .env.example .env
-
-# Use local diagnostics and autonomous monitoring for a no-quota demo.
 export NEDQ_LLM_PROVIDER=local_diagnostic
 export NEDQ_MONITORING_MODE=autonomous
 export NEDQ_MONITORING_INTERVAL_SECONDS=4
 export NEDQ_MONITORING_MINIMUM_SAMPLES=1
+docker compose up --build -d
+docker compose ps
+~~~
 
-# Optional alternate loopback ports if the defaults are already in use.
+Open http://localhost:5173. The API is at http://localhost:8000 (interactive schema at /docs), reference telemetry at http://localhost:8100, and the separate local controller at http://localhost:8101.
+
+If the ports are occupied, set these before starting Compose:
+
+~~~sh
 export NEDQ_FRONTEND_PORT=5180
 export NEDQ_API_PORT=8001
 export REFERENCE_API_PORT=8102
 export REFERENCE_CONTROL_PORT=8103
+~~~
 
-docker compose up --build -d
-docker compose ps
-```
+Use the corresponding alternate URLs throughout the demo. To stop without deleting persisted volumes:
 
-With the alternate ports above, open the dashboard at `http://localhost:5180`, the API at `http://localhost:8001` (`/api/v1/health` and `/docs`), reference telemetry at `http://localhost:8102`, and the separate demo controller at `http://localhost:8103`. If those ports are free, omit the four port exports to use 5173, 8000, 8100, and 8101.
-
-Stop the stack without deleting its named volumes:
-
-```sh
+~~~sh
 docker compose stop
-# Or remove this project's containers and network while retaining volumes:
-docker compose down
-```
+~~~
 
-Do not add `--volumes`/`-v` when retaining local data. Compose publishes the UI, API, telemetry, and controller on loopback only. The reference platform recreates its synthetic fixture when its process starts; its named volume is not a guarantee that the in-memory demo state survives a restart.
+`docker compose down` removes the containers and network while retaining named volumes. The reference fixture reseeds on process restart; NEDQ history is stored separately in its SQLite volume.
 
-Default mode is `local_diagnostic`. To use a live provider, edit `.env` on the backend host, choose exactly one provider, supply its key and model, then restart the backend:
+## Native development
 
-```dotenv
-NEDQ_LLM_PROVIDER=openai
-NEDQ_OPENAI_API_KEY=your-key
-NEDQ_OPENAI_MODEL=your-approved-model
-```
+Use Python 3.11 or newer (Python 3.12 is recommended for DuckDB wheels) and Node.js. Run the setup helper from the repository root:
 
-For Gemini, use `NEDQ_LLM_PROVIDER=gemini`, `NEDQ_GEMINI_API_KEY`, and `NEDQ_GEMINI_MODEL`. The UI and `/api/v1/provider` report whether the selected provider is local, configured for live AI, or unavailable. A configured key is not proof of a successful live investigation; use the connection validation action and run an investigation.
+~~~sh
+./scripts/setup
+~~~
 
-## Start without Docker
+In separate terminals, activate the virtual environment in each Python terminal:
 
-Use Python 3.11 or newer and Node.js. In separate terminals from the repository root:
-
-```sh
-python3 -m venv .venv
+~~~sh
 . .venv/bin/activate
-python -m pip install -e './backend[dev]' -e './reference-platform[test]'
-```
-
-Terminal 1:
-
-```sh
 python -m reference_platform.main
-```
+~~~
 
-Terminal 2:
+~~~sh
+. .venv/bin/activate
+NEDQ_LLM_PROVIDER=local_diagnostic NEDQ_REFERENCE_URL=http://127.0.0.1:8100 uvicorn app.main:app --app-dir backend --port 8000
+~~~
 
-```sh
-NEDQ_REFERENCE_URL=http://127.0.0.1:8100 uvicorn app.main:app --app-dir backend --reload --port 8000
-```
-
-Terminal 3:
-
-```sh
-npm --prefix frontend ci
+~~~sh
 npm --prefix frontend run dev -- --port 5173
-```
+~~~
 
-Use `./scripts/setup` for the project setup helper. To run the checks present in the repository, use `./scripts/test`.
+For regression checks run `./scripts/test`. Browser checks can be run from `frontend/` using the Playwright configuration in that directory.
 
-## First investigation
+## Provider configuration
 
-1. Confirm `/api/v1/health` reports the reference platform connected.
-2. Open **Incidents** and select an observed signal, or use the manual signal button.
-3. Open the investigation workspace and review tool events, evidence IDs, hypothesis updates, and uncertainty.
-4. For a controlled demonstration, follow [DEMO_GUIDE.md](DEMO_GUIDE.md). Do not point NEDQ at the fault controller.
+Local diagnostics makes no model calls. To use a live provider, set the provider and its model and credentials on the backend host in the ignored local `.env`. For example:
 
-See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for startup and provider issues.
+~~~dotenv
+NEDQ_LLM_PROVIDER=gemini
+NEDQ_GEMINI_API_KEY=your-key
+NEDQ_GEMINI_MODEL=your-approved-model
+~~~
+
+OpenAI uses `NEDQ_OPENAI_API_KEY` and `NEDQ_OPENAI_MODEL`; Ollama uses `NEDQ_OLLAMA_URL` and `NEDQ_OLLAMA_MODEL`. Hybrid mode uses the configured Gemini adapter after local evidence collection. Restart the backend after changing configuration. `GET /api/v1/provider` reports configuration; `POST /api/v1/provider/validate` makes an actual provider request and should only be used with an authorized service.
+
+See [DEMO_GUIDE.md](DEMO_GUIDE.md) for the separate controller and review workflow.

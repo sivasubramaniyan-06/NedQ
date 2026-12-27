@@ -126,13 +126,14 @@ class ReferenceState:
     def _ingest_record(self, emit_log: bool = True) -> None:
         statuses = ["booked", "in_transit", "at_warehouse", "delivered"]
         weights = [0.1, 0.47, 0.2, 0.23]
-        created = now_utc() - timedelta(minutes=self.random.randint(0, 180))
+        observed = now_utc()
+        created = observed - timedelta(minutes=self.random.randint(0, 180))
         record = {
             "shipment_id": f"SHP-{self.random.randint(100000, 999999)}-{uuid.uuid4().hex[:4].upper()}",
             "region": self.random.choice(["north", "south", "east", "west"]),
             "status": self.random.choices(statuses, weights=weights, k=1)[0],
             "created_at": iso(created),
-            "updated_at": iso(created + timedelta(minutes=self.random.randint(0, 25))),
+            "updated_at": iso(min(observed, created + timedelta(minutes=self.random.randint(0, 25)))),
         }
         self.source_records.append(record)
         self.db.execute(

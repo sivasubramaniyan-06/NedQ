@@ -1,36 +1,41 @@
-# NEDQ — Level 1 Design Summary
+# NEDQ 2.0 — Design summary
 
-## Purpose
+## Problem
 
-Data-platform incidents often appear first as stale data, failed pipelines, latency, or record-count discrepancies, while their cause crosses service and processing boundaries. NEDQ is a read-only investigation workspace: it polls authorised telemetry, tests explanations using registered observations, and presents a diagnosis with traceable evidence and uncertainty. It is an advisory demo, not an automated repair system.
+A data platform can report healthy services while a transformation silently drops valid records. Service status alone cannot explain which records were affected, whether an apparent drop reflects real demand, or what intervention is justified.
 
-## System design
+## Solution
 
-The React/TypeScript dashboard calls a FastAPI backend. The backend connects to one explicitly configured telemetry base URL through a fixed connector and typed tool registry. A separate synthetic logistics platform publishes service health, metrics, pipeline state, logs, schema history, and reconciliation data. Its fault controller is isolated from NEDQ and exists only to drive local demonstrations and evaluation.
+NEDQ is a read-only investigation and advisory workspace. It observes signals, gathers evidence through typed tools, compares hypotheses and reports uncertainty. Its Level 2 workflow reviews supporting and opposing observations, measures the potential scope, evaluates supported options in an isolated digital twin and stops at human approval.
 
-An investigation validates its signal and reads service/dependency context before building competing hypotheses. It repeatedly selects an approved observation, validates its typed arguments and capability, executes a fixed HTTP GET, sanitises and stores the result, and updates hypotheses. The process stops when evidence is sufficient, the remaining registered tools are unhelpful, a budget or timeout is reached, or an operator cancels.
+~~~mermaid
+flowchart LR
+  Signal --> Engine[Investigation engine]
+  Engine --> Registry[Read-only registry]
+  Registry --> Reference[Reference telemetry]
+  Engine --> Evidence[Evidence and scope review]
+  Evidence --> Plan[Advisory planning]
+  Plan --> Twin[Ephemeral DuckDB]
+  Twin --> Critic[Independent review]
+  Critic --> Gate[Human decision]
+  Gate --> History[(NEDQ SQLite)]
+  Controller[Separate demo controller] --> Reference
+~~~
 
-```text
-Signal → context and hypotheses → bounded registered GET tools
-       → sanitised evidence → citation verification → diagnosis or uncertainty
-```
+## Workflow and evidence
 
-Evidence is persisted with investigation events, tool history, diagnosis, and timestamps. The dashboard exposes the investigation timeline and an Evidence Explorer; the API serves the investigation, events, evidence, and diagnosis separately. A diagnosis citation is accepted only when its identifier belongs to evidence returned in that investigation.
+The existing Python engine coordinates detection, tool selection, hypothesis evaluation and diagnosis. Level 2 specialists review logs, data quality and dependency reachability using shared retrieved evidence. Events record actual state transitions and concise decisions. Each tool validates arguments, capability, access and budget. Evidence carries provenance and is sanitized before use.
 
-## Modes and monitoring
+The evidence review compares source, stage, unit, aggregation, sampling, eligibility and time window. Different scopes are incomparable; matching scopes with conflicting values or complete record identities require further investigation. Citation membership alone cannot establish causality.
 
-`local_diagnostic` is deterministic rule-based reasoning, not an LLM. `gemini` uses the configured Google Gemini API for investigation. `hybrid` first establishes local evidence and hypotheses, then asks Gemini to consider alternatives or missing evidence; unsupported conclusions and citations are rejected. Gemini errors remain visible as `provider_unavailable` or explicit degraded hybrid results. There is no silent relabelling of local results as AI. OpenAI and Ollama adapters exist but were not live-verified for this submission.
+## Digital twin and advisory gate
 
-The backend monitor runs independently of the browser. In autonomous mode, repeated signals start a single investigation per active signal, and the monitor clears its active state after observed recovery. Manual mode reports signals without automatically investigating.
+A bounded source and processed snapshot feeds registered operations in an in-memory DuckDB database with external access disabled. Fixed operations measure recovery, remaining missing records, duplicates, correctness and contract violations. The result includes assumptions and coverage. Missing representative data produces an unavailable result; success in the twin does not guarantee production recovery.
 
-## Safety and boundaries
+The planner produces evidence-linked options with prerequisites, risks, validation, success criteria and rollback considerations. A separate model critique is used when a supported live provider is configured; deterministic checks also enforce policy. A versioned package captures evidence, alternatives, impact and the critic's findings. Human decisions are stored in NEDQ only. No approval executes a monitored-system change.
 
-The registry exposes only fixed read-only telemetry routes with validated inputs, capability checks, time/output limits, and duplicate-call and investigation budgets. NEDQ does not offer arbitrary SQL, shell execution, filesystem access, target-selected URLs, or remediation tools. The demo controller is not configured as a NEDQ tool. Logs and source text are treated as untrusted and sanitised before persistence/display. Provider credentials remain server-side in a git-ignored local environment file.
+## Innovation and limits
 
-## Verification and limitations
+The combination of silent data detection, scope-aware contradiction checks and measured isolated simulations makes the recommendation reviewable. Impact distinguishes confirmed differences from potentially affected dependencies and unknown financial exposure.
 
-The final 12-scenario synthetic comparison used frozen engine `a69542e`. Detection was 100% in local, Gemini, and hybrid modes. Heuristic root-cause accuracy was 50.0%, 33.3%, and 58.3%; evidence validity was 100%, 58.3%, and 100%. Gemini recorded five provider-unavailable incident cases and hybrid one degraded fallback. These small results use mechanism-term scoring rather than expert semantic review and do not estimate production performance.
-
-Docker Compose was built and run locally using deterministic mode. All three application containers passed health checks; an autonomous missing-record investigation cited retrieved evidence and the simulated system recovered after the fault was cleared. The backend investigation persisted across restart, while the synthetic reference fixture reseeds on restart. Three Playwright smoke tests and 61 regression tests passed; lint, TypeScript, and production build checks passed.
-
-No external SwiftShip endpoint or real enterprise system was connected. API contract checks against the local simulator do not establish external interoperability. OpenAI and Ollama live execution, production security controls, and durable reference-fixture recovery remain unverified. See [TEST_REPORT.md](../TEST_REPORT.md), [limitations](limitations.md), and [usage declaration](usage-declaration.md). This concise document is intended to fit within the four-page submission limit, subject to the submission template's typography and margins.
+The platform is synthetic. Snapshots are bounded, recommendation templates cover a limited set of mechanisms, and provider reliability and semantic causality remain limitations. See [evaluation](../EVALUATION_REPORT.md), [test results](../TEST_RESULTS.md) and [known limitations](../KNOWN_LIMITATIONS.md) for actual verification. This summary is designed for a four page layout; final pagination depends on the submission template.

@@ -91,6 +91,11 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
     budget = AgentBudget(
         max_tool_calls=settings.max_tool_calls,
         max_llm_calls=settings.max_llm_calls,
+        max_model_tokens=settings.max_model_tokens,
+        max_model_output_tokens=settings.max_model_output_tokens,
+        max_model_cost_usd=settings.max_model_cost_usd,
+        model_input_usd_per_million=settings.model_input_usd_per_million,
+        model_output_usd_per_million=settings.model_output_usd_per_million,
         max_duration_seconds=settings.max_investigation_seconds,
         max_identical_tool_calls=settings.max_repeated_tool_calls,
     )

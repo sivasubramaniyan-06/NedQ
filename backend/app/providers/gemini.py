@@ -83,7 +83,7 @@ class GeminiProvider:
             http_options=types.HttpOptions(
                 timeout=int(self.timeout_seconds * 1000),
                 retry_options=types.HttpRetryOptions(
-                    attempts=3,
+                    attempts=1,
                     initial_delay=0.2,
                     max_delay=1.0,
                     jitter=0.2,
@@ -171,6 +171,7 @@ class GeminiProvider:
                     contents=content_prompt(task, state),
                     config=types.GenerateContentConfig(
                         temperature=0,
+                        max_output_tokens=settings.max_model_output_tokens,
                         response_mime_type="application/json",
                         response_schema=self._gemini_schema(model),
                     ),
@@ -272,6 +273,7 @@ class GeminiProvider:
                     ),
                     config=types.GenerateContentConfig(
                         temperature=0,
+                        max_output_tokens=settings.max_model_output_tokens,
                         tools=[types.Tool(function_declarations=declarations)],
                         tool_config=types.ToolConfig(
                             function_calling_config=types.FunctionCallingConfig(mode="AUTO")

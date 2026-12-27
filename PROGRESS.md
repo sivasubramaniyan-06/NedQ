@@ -37,3 +37,8 @@ Restarted the existing Compose services explicitly in local diagnostic mode to v
 Exported actual sanitized API responses for `inv-c213ffae` to `docs/submission/investigation-trace-inv-c213ffae.json` and a human-readable trace. The export contains 8 tool actions, 3 hypotheses, 29 events, 8 evidence records, and the diagnosis (medium confidence band; numeric score unavailable). Its evidence snapshots include both 2-missing windowed results and a 31-missing unwindowed observation, which are disclosed as non-comparable rather than collapsed into a fabricated count.
 
 Added a static sample advisory approval package in JSON and Markdown, cited to returned evidence. It labels approval pending, identifies unresolved mechanism/count uncertainty, and has no execution path; no remediation was performed. README links these artifacts. No Gemini/API quota was used for export or documentation.
+## Level 2 development
+
+The Level 2 branch extends the read-only investigation engine with shared specialist state, deterministic evidence review, an isolated DuckDB digital twin, impact analysis, a critic and versioned human advisory decisions. The new workspace pages display recorded state and allow advisory export. The controller remains separate from the investigation registry.
+
+Baseline regression passed 61 tests plus lint, typecheck and build. The integrated suite passed 97 tests and five Playwright checks. All three local synthetic demonstrations passed. The held-out evaluation reached 95.83% detection and 66.67% mechanism classification; the mechanism target remains unmet. See [TEST_RESULTS.md](TEST_RESULTS.md), [EVALUATION_REPORT.md](EVALUATION_REPORT.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for details.

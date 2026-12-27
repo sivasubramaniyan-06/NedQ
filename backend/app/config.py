@@ -1,8 +1,11 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="NEDQ_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="NEDQ_", env_file=".env", extra="ignore", env_ignore_empty=True
+    )
 
     reference_url: str = "http://127.0.0.1:8100"
     reference_read_only_token: str | None = None
@@ -16,6 +19,11 @@ class Settings(BaseSettings):
     ollama_model: str | None = None
     provider_timeout_seconds: int = 20
     max_llm_calls: int = 10
+    max_model_tokens: int = Field(default=1_000_000, ge=1)
+    max_model_output_tokens: int = Field(default=4096, ge=1, le=32768)
+    max_model_cost_usd: float | None = Field(default=None, gt=0)
+    model_input_usd_per_million: float | None = Field(default=None, ge=0)
+    model_output_usd_per_million: float | None = Field(default=None, ge=0)
     max_investigation_seconds: int = 120
     max_tool_calls: int = 20
     max_repeated_tool_calls: int = 2

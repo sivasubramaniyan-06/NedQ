@@ -89,7 +89,7 @@ class OllamaProvider:
                     "prompt": content_prompt(prompt, state),
                     "stream": False,
                     "format": model.model_json_schema(),
-                    "options": {"temperature": 0},
+                    "options": {"temperature": 0, "num_predict": settings.max_model_output_tokens},
                 },
             )
             response.raise_for_status()
