@@ -9,8 +9,16 @@ from typing import Any
 
 from app.agent.engine import InvestigationEngine
 from app.agent.state import AgentBudget, InvestigationState
+from app.approval.service import build_package
+from app.approval.store import save_new
 from app.config import settings
-from app.connectors.reference import ReferenceConnector
+from app.connectors.reference import ReferenceConnector, redact
+from app.intelligence.workflow import (
+    analyze_investigation,
+    initial_state,
+    observe_event,
+    prepare_intelligence,
+)
 from app.providers.factory import get_provider
 from app.storage import get_investigation, list_investigations, save_investigation
 from app.tools import registry as tool_registry
@@ -75,6 +83,7 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
         row = item.model_dump(mode="json") if hasattr(item, "model_dump") else dict(item)
         row["investigation_id"] = identifier
         inv["events"].append(row)
+        observe_event(inv["intelligence"], row)
         inv["status"] = "investigating"
         inv["current_stage"] = row.get("stage")
         save_investigation(inv)
@@ -95,9 +104,19 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
     try:
         state: InvestigationState = await engine.run(inv["signal"], cancel_event)
         _complete_record(identifier, inv, state, provider)
+        await analyze_investigation(inv)
+        if inv.get("status") in {"completed", "insufficient_evidence"}:
+            await prepare_intelligence(inv)
+            save_new(build_package(inv))
     except asyncio.CancelledError:
         inv["status"] = "cancelled"
         inv["completed_at"] = now()
+        intelligence = inv.get("intelligence") or {}
+        intelligence["status"] = "blocked"
+        for agent in intelligence.get("agents", []):
+            if agent["status"] in {"waiting", "running", "collecting_evidence"}:
+                agent["status"] = "cancelled"
+                agent["summary"] = "Investigation cancelled."
         save_investigation(inv)
         raise
     except Exception as exc:  # noqa: BLE001 - a failed run is persisted for inspection
@@ -212,7 +231,8 @@ def _complete_record(
 
 async def start(signal: dict[str, Any]) -> dict[str, Any]:
     identifier = "inv-" + uuid.uuid4().hex[:8]
-    inv = _initial(identifier, signal)
+    inv = _initial(identifier, redact(signal))
+    inv["intelligence"] = initial_state(identifier)
     ACTIVE[identifier] = inv
     save_investigation(inv)
     event = {
@@ -234,13 +254,17 @@ async def start(signal: dict[str, Any]) -> dict[str, Any]:
 
 
 def fetch(identifier: str) -> dict[str, Any] | None:
-    return ACTIVE.get(identifier) or get_investigation(identifier)
+    active = ACTIVE.get(identifier)
+    if active and active.get("status") in {"queued", "investigating", "cancelling"}:
+        return active
+    return get_investigation(identifier) or active
 
 
 def recent() -> list[dict[str, Any]]:
     persisted = list_investigations()
     by_id = {item.get("id"): item for item in persisted}
-    by_id.update(ACTIVE)
+    by_id.update({key: value for key, value in ACTIVE.items()
+                  if value.get("status") in {"queued", "investigating", "cancelling"}})
     return sorted(by_id.values(), key=lambda item: item.get("created_at", ""), reverse=True)
 
 
@@ -252,6 +276,12 @@ def cancel(identifier: str) -> str | None:
         cancellation = CANCEL_EVENTS.get(identifier)
         if cancellation is not None:
             cancellation.set()
+        inv["status"] = "cancelling"
+        save_investigation(inv)
+    elif identifier in TASKS and (inv.get("intelligence") or {}).get("status") in {
+        "running", "investigated", "reviewing"
+    }:
+        TASKS[identifier].cancel()
         inv["status"] = "cancelling"
         save_investigation(inv)
     return str(inv.get("status", "unknown"))

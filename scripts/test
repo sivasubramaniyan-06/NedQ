@@ -1,8 +1,12 @@
 #!/usr/bin/env sh
 set -eu
-. .venv/bin/activate
+if [ -x .venv-level2/bin/python ]; then
+  . .venv-level2/bin/activate
+else
+  . .venv/bin/activate
+fi
 python -m pytest backend/tests reference-platform/tests evaluation/runner -q
-.venv/bin/ruff check backend/app backend/tests evaluation/runner
+ruff check backend/app backend/tests evaluation/runner scripts/verify_level2_e2e.py scripts/verify_level2_abstention.py
 npm --prefix frontend run lint
 npm --prefix frontend run typecheck
 npm --prefix frontend run build

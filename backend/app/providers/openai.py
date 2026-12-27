@@ -34,6 +34,23 @@ class LiveDiagnosisError(ProviderResponseError):
 DIAGNOSIS_SCHEMA = DiagnosisOutput.model_json_schema()
 
 
+def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
+    """OpenAI strict outputs require every object property to be required."""
+
+    def normalize(node: Any) -> Any:
+        if isinstance(node, list):
+            return [normalize(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        result = {key: normalize(value) for key, value in node.items() if key != "default"}
+        if result.get("type") == "object" and isinstance(result.get("properties"), dict):
+            result["additionalProperties"] = False
+            result["required"] = list(result["properties"])
+        return result
+
+    return normalize(model.model_json_schema())
+
+
 class OpenAIProvider:
     provider_name = "openai"
     mode = "live_ai"
@@ -133,7 +150,7 @@ class OpenAIProvider:
                     "json_schema": {
                         "name": model.__name__.lower(),
                         "strict": True,
-                        "schema": model.model_json_schema(),
+                        "schema": strict_schema(model),
                     },
                 },
             )

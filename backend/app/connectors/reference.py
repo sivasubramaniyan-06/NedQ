@@ -20,9 +20,13 @@ def redact(value: Any) -> Any:
             value = pattern.sub(replacement, value)
         return value[:12000]
     if isinstance(value, list):
-        return [redact(v) for v in value[:100]]
+        return [redact(v) for v in value[:1000]]
     if isinstance(value, dict):
-        return {str(k)[:100]: redact(v) for k, v in list(value.items())[:100]}
+        sensitive = {"api_key", "apikey", "password", "secret", "authorization", "access_token", "refresh_token", "private_key", "email", "phone"}
+        return {
+            str(k)[:100]: "[REDACTED]" if str(k).lower().replace("-", "_") in sensitive else redact(v)
+            for k, v in list(value.items())[:100]
+        }
     return value
 
 

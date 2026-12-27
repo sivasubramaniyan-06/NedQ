@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from collections import defaultdict, deque
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -16,13 +17,30 @@ Investigator = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 class RollingCountBaseline:
     """Track count deltas and flag sustained drops against recent normal windows."""
 
-    def __init__(self, window_size: int = 8, minimum_samples: int = 3, drop_ratio: float = 0.5):
+    def __init__(
+        self,
+        window_size: int = 8,
+        minimum_samples: int = 3,
+        drop_ratio: float = 0.5,
+        minimum_interval_seconds: float = 0,
+    ):
         self.samples: deque[int] = deque(maxlen=window_size)
         self.minimum_samples = minimum_samples
         self.drop_ratio = drop_ratio
         self._last_count: int | None = None
+        self.minimum_interval_seconds = minimum_interval_seconds
+        self._last_sample_at: float | None = None
+        self._anomaly: dict[str, Any] | None = None
 
     def observe(self, count: int) -> dict[str, Any] | None:
+        sampled_at = time.monotonic()
+        if (
+            self._last_sample_at is not None
+            and sampled_at - self._last_sample_at < self.minimum_interval_seconds
+        ):
+            return self._anomaly
+        self._last_sample_at = sampled_at
+        self._anomaly = None
         if self._last_count is None:
             self._last_count = count
             return None
@@ -35,7 +53,8 @@ class RollingCountBaseline:
         self.samples.append(delta)
         if expected < 2 or delta >= expected * self.drop_ratio:
             return None
-        return {"observed_delta": delta, "baseline_delta": round(expected, 1)}
+        self._anomaly = {"observed_delta": delta, "baseline_delta": round(expected, 1)}
+        return self._anomaly
 
 
 class AutonomousMonitor:

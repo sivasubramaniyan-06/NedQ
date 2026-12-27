@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import httpx
+from pydantic import BaseModel
 
 from app.config import settings
 from app.providers.base import (
@@ -12,6 +13,7 @@ from app.providers.base import (
     ProviderUsage,
     allowed_evidence_ids,
     content_prompt,
+    validate_model,
     validate_references,
 )
 from app.providers.contracts import (
@@ -73,7 +75,10 @@ class OllamaProvider:
             reachable=True,
         )
 
-    async def _generate(self, prompt: str) -> dict[str, Any]:
+    async def _structured(self, model: type[BaseModel], task: str, state: Any) -> Any:
+        return validate_model(model, await self._generate(task, state, model))
+
+    async def _generate(self, prompt: str, state: Any, model: type[BaseModel]) -> dict[str, Any]:
         if not self.configured:
             raise ProviderUnavailable(self.health().reason or "Ollama is unavailable")
         async with httpx.AsyncClient(timeout=30) as client:
@@ -81,15 +86,21 @@ class OllamaProvider:
                 f"{self.base_url}/api/generate",
                 json={
                     "model": self.model,
-                    "prompt": content_prompt(prompt, {"mode": "offline"}),
+                    "prompt": content_prompt(prompt, state),
                     "stream": False,
-                    "format": "json",
+                    "format": model.model_json_schema(),
                     "options": {"temperature": 0},
                 },
             )
             response.raise_for_status()
             payload = response.json()
         self.usage.requests += 1
+        self.usage.input_tokens = (self.usage.input_tokens or 0) + (
+            payload.get("prompt_eval_count") or 0
+        )
+        self.usage.output_tokens = (self.usage.output_tokens or 0) + (
+            payload.get("eval_count") or 0
+        )
         import json
 
         parsed = payload.get("response")
@@ -101,7 +112,9 @@ class OllamaProvider:
         return parsed
 
     async def generate_hypotheses(self, context: dict[str, Any]) -> list[dict[str, Any]]:
-        payload = await self._generate("Generate competing hypotheses from the evidence.")
+        payload = await self._generate(
+            "Generate competing hypotheses from the evidence.", context, HypothesisBatch
+        )
         batch = HypothesisBatch.model_validate(payload)
         known = allowed_evidence_ids(context)
         values = [item.model_dump() for item in batch.hypotheses]
@@ -122,7 +135,11 @@ class OllamaProvider:
     async def evaluate_evidence(
         self, state_dict: dict[str, Any], new_evidence: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:
-        payload = await self._generate("Evaluate new evidence against existing hypotheses.")
+        payload = await self._generate(
+            "Evaluate new evidence against existing hypotheses.",
+            {"state": state_dict, "new_evidence": new_evidence},
+            EvidenceEvaluation,
+        )
         batch = EvidenceEvaluation.model_validate(payload)
         known = allowed_evidence_ids(state_dict)
         updates = [item.model_dump() for item in batch.updates]
@@ -135,7 +152,9 @@ class OllamaProvider:
         return updates
 
     async def generate_diagnosis(self, state_dict: dict[str, Any]) -> dict[str, Any]:
-        payload = await self._generate("Produce an evidence-backed diagnosis.")
+        payload = await self._generate(
+            "Produce an evidence-backed diagnosis.", state_dict, DiagnosisOutput
+        )
         diagnosis = DiagnosisOutput.model_validate(payload).model_dump()
         known = allowed_evidence_ids(state_dict)
         validate_references(

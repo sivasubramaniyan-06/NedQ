@@ -3,13 +3,14 @@ import {
   Activity, AlertCircle, AlertTriangle, ArrowRight,
   Bell, Check, ChevronDown, CircleHelp, Clock3, Database, FileSearch, GitBranch,
   Layers3, LayoutDashboard, ListFilter, LoaderCircle, Network, Pause, Plus,
-  Radio, RefreshCw, Search, Server, Settings2, ShieldCheck, Sparkles, X,
+  Radio, RefreshCw, Search, Server, Settings2, ShieldCheck, Sparkles, X, Boxes, FlaskConical, Target, ClipboardCheck,
 } from 'lucide-react';
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { api, isRunning, readableError } from './api';
 import type { DataQuality, Dependencies, Diagnosis, EvaluationSummary, Evidence, Incident, Investigation, InvestigationSummary, MonitorSnapshot, Overview, Page, ProviderHealth, ProviderInventoryItem, Service, Signal, Usage } from './types';
+import { Level2Workspace } from './Level2Workspace';
 
 const navigation: { label: Page; icon: typeof LayoutDashboard; group: 'observe' | 'investigate' | 'manage' }[] = [
   { label: 'Overview', icon: LayoutDashboard, group: 'observe' },
@@ -18,6 +19,10 @@ const navigation: { label: Page; icon: typeof LayoutDashboard; group: 'observe' 
   { label: 'Investigations', icon: Sparkles, group: 'investigate' },
   { label: 'Evidence explorer', icon: FileSearch, group: 'investigate' },
   { label: 'Dependency map', icon: Network, group: 'investigate' },
+  { label: 'Agent Control Room', icon: Boxes, group: 'investigate' },
+  { label: 'Simulation Lab', icon: FlaskConical, group: 'investigate' },
+  { label: 'Impact Intelligence', icon: Target, group: 'investigate' },
+  { label: 'Approval Center', icon: ClipboardCheck, group: 'investigate' },
   { label: 'Evaluation', icon: Activity, group: 'investigate' },
   { label: 'Demo mode', icon: Radio, group: 'observe' },
   { label: 'Connected systems', icon: Layers3, group: 'manage' },
@@ -246,7 +251,7 @@ function App() {
         <div><div className="brand-name">NEDQ</div><div className="brand-caption">INCIDENT INTELLIGENCE</div></div>
         <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={() => setMobileNav(false)}><X size={17} /></button>
       </div>
-      <div className="workspace-switcher"><div className="workspace-icon">N</div><div className="workspace-label"><strong>Northstar Logistics</strong><span>Production environment</span></div><ChevronDown size={15} /></div>
+      <div className="workspace-switcher"><div className="workspace-icon">N</div><div className="workspace-label"><strong>NEDQ workspace</strong><span>Connected environment</span></div></div>
       <nav className="side-nav" aria-label="Main navigation">
         <span className="nav-caption">OBSERVE</span>
         {navigation.filter((item) => item.group === 'observe').map((item) => <NavItem key={item.label} {...item} active={page === item.label} onClick={() => { setPage(item.label); setMobileNav(false); }} count={item.label === 'Incidents' ? overview.active_incidents : undefined} />)}
@@ -270,12 +275,13 @@ function App() {
       {apiError && <div className="connection-alert"><AlertCircle size={16} /><div><strong>Unable to load live platform data</strong><span>{apiError}. Check that the NEDQ API is running, then retry.</span></div><button className="text-button" onClick={() => void refresh()}>Retry <RefreshCw size={14} /></button></div>}
       {actionError && <div className="action-error"><AlertCircle size={16} /><span>{actionError}</span><button aria-label="Dismiss error" className="icon-button" onClick={() => setActionError(null)}><X size={15} /></button></div>}
       <div className="page-content">
-        {page === 'Overview' && <OverviewPage overview={overview} services={services} incidents={incidents} dataQuality={dataQuality} loading={loading} onNavigate={setPage} onInvestigate={openSignal} onSelectInvestigation={selectInvestigation} />}
+        {page === 'Overview' && <OverviewPage overview={overview} services={services} incidents={incidents} dataQuality={dataQuality} monitor={monitor} loading={loading} onNavigate={setPage} onInvestigate={openSignal} onSelectInvestigation={selectInvestigation} />}
         {page === 'Live monitor' && <MonitorPage services={services} signals={signals} metrics={overview.metric_series} monitor={monitor} providerHealth={providerHealth} modeChanging={modeChanging} loading={loading} onInvestigate={openSignal} onRefresh={() => void refresh()} onSetMode={changeMonitorMode} refreshing={refreshing} />}
         {page === 'Incidents' && <IncidentsPage incidents={filteredIncidents} search={search} setSearch={setSearch} severityFilter={severityFilter} setSeverityFilter={setSeverityFilter} loading={loading} onInvestigate={openSignal} />}
         {page === 'Investigations' && <InvestigationPage summaries={overview.investigations} investigation={investigation} selectedId={selectedId} detailError={detailError} onSelect={selectInvestigation} onCancel={cancelInvestigation} onStart={() => setManualOpen(true)} onEvidence={() => setPage('Evidence explorer')} onDownloadReport={downloadReport} />}
         {page === 'Evidence explorer' && <EvidencePage summaries={overview.investigations} investigation={investigation} selectedId={selectedId} onSelect={selectInvestigation} />}
         {page === 'Dependency map' && <DependencyPage dependencies={dependencies} loading={loading} />}
+        {(page === 'Agent Control Room' || page === 'Simulation Lab' || page === 'Impact Intelligence' || page === 'Approval Center') && <Level2Workspace page={page} investigations={overview.investigations} dependencies={dependencies} selectedId={selectedId} onSelect={setSelectedId} onNavigate={setPage} />}
         {page === 'Evaluation' && <EvaluationPage reports={evaluations} loading={loading} />}
         {page === 'Demo mode' && <DemoPage monitor={monitor} overview={overview} onRefresh={() => void refresh()} onSetMode={changeMonitorMode} modeChanging={modeChanging} />}
         {page === 'Connected systems' && <SystemsPage overview={overview} services={services} loading={loading} />}
@@ -300,12 +306,12 @@ function PrimaryButton({ children, onClick, icon: Icon = ArrowRight }: { childre
   return <button className="primary-button" onClick={onClick}>{children}<Icon size={16} /></button>;
 }
 
-function OverviewPage({ overview, services, incidents, dataQuality, loading, onNavigate, onInvestigate, onSelectInvestigation }: { overview: Overview; services: Service[]; incidents: Incident[]; dataQuality: DataQuality | null; loading: boolean; onNavigate: (page: Page) => void; onInvestigate: (signal: Signal | Incident) => void; onSelectInvestigation: (item: InvestigationSummary) => void }) {
+function OverviewPage({ overview, services, incidents, dataQuality, monitor, loading, onNavigate, onInvestigate, onSelectInvestigation }: { overview: Overview; services: Service[]; incidents: Incident[]; dataQuality: DataQuality | null; monitor: MonitorSnapshot | null; loading: boolean; onNavigate: (page: Page) => void; onInvestigate: (signal: Signal | Incident) => void; onSelectInvestigation: (item: InvestigationSummary) => void }) {
   const recent = [...(incidents.length ? incidents : overview.signals)].slice(0, 4);
   const metric = overview.metric_series ?? [];
   return <>
-    <PageHeading eyebrow="PLATFORM HEALTH · LIVE SNAPSHOT" title="Good morning, operator" description="A clear view of your platform signals, service health, and active investigations." action={<PrimaryButton icon={Plus} onClick={() => onNavigate('Incidents')}>Review incidents</PrimaryButton>} />
-    <div className="welcome-strip"><div className="welcome-icon"><Activity size={19} /></div><div><strong>Your platform is being observed</strong><span>Telemetry is read through approved connectors. Diagnosis stays grounded in retrieved evidence.</span></div><span className="welcome-live"><span className="live-pulse" />Monitoring active</span></div>
+    <PageHeading eyebrow="PLATFORM HEALTH · LIVE SNAPSHOT" title="Platform overview" description="A clear view of your platform signals, service health, and active investigations." action={<PrimaryButton icon={Plus} onClick={() => onNavigate('Incidents')}>Review incidents</PrimaryButton>} />
+    <div className="welcome-strip"><div className="welcome-icon"><Activity size={19} /></div><div><strong>{monitor?.running ? 'Your platform is being observed' : 'Platform observation status'}</strong><span>Telemetry is read through approved connectors. Diagnosis stays grounded in retrieved evidence.</span></div><span className="welcome-live">{monitor?.running && <span className="live-pulse" />}{monitor ? monitor.running ? 'Monitoring active' : 'Monitoring stopped' : 'Monitoring status unavailable'}</span></div>
     <section className="stat-grid" aria-label="Platform summary">
       <StatCard label="Connected systems" value={overview.connected_systems} icon={Layers3} note="Configured targets" accent="blue" loading={loading} />
       <StatCard label="Healthy services" value={overview.healthy_services} icon={Check} note={`of ${services.length} observed`} accent="green" loading={loading} />
@@ -316,10 +322,10 @@ function OverviewPage({ overview, services, incidents, dataQuality, loading, onN
         value={
           typeof dataQuality?.reconciliation?.difference === 'number'
             ? Math.abs(dataQuality.reconciliation.difference as number)
-            : 0
+            : '—'
         }
         icon={Database}
-        note={dataQuality?.reconciliation?.match === false ? 'Mismatch detected' : 'No mismatch observed'}
+        note={dataQuality?.reconciliation?.match === false ? 'Mismatch detected' : dataQuality?.reconciliation?.match === true ? 'Counts match' : 'Status unavailable'}
         accent={dataQuality?.reconciliation?.match === false ? 'red' : 'green'}
         loading={loading}
       />
@@ -327,7 +333,7 @@ function OverviewPage({ overview, services, incidents, dataQuality, loading, onN
     <section className="overview-grid">
       <div className="panel metric-panel">
         <PanelHeader title="Service performance" subtitle="Latency and error rate from current telemetry" tag="LIVE" />
-        {metric.length ? <div className="chart-wrap"><div className="chart-legend"><span><i className="legend-line latency-line" />Latency (ms)</span><span><i className="legend-line error-line" />Error rate</span></div><ResponsiveContainer width="100%" height={220}><LineChart data={metric} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}><CartesianGrid stroke="#edf0f4" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#8490a1', fontSize: 11 }} minTickGap={18} /><YAxis yAxisId="latency" tickLine={false} axisLine={false} tick={{ fill: '#8490a1', fontSize: 11 }} /><YAxis yAxisId="error" orientation="right" hide /><Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e7ebf0', boxShadow: '0 8px 24px #23344a12', fontSize: 12 }} /><Line yAxisId="latency" type="monotone" dataKey="latency_ms" name="Latency (ms)" stroke="#356bea" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} /><Line yAxisId="error" type="monotone" dataKey="error_rate" name="Error rate" stroke="#f19c45" strokeWidth={2} dot={false} activeDot={{ r: 4 }} /></LineChart></ResponsiveContainer></div> : <EmptyState icon={Activity} title="No performance history yet" text="Metrics will appear here when the connected platform returns samples." compact />}
+        {metric.length ? <div className="chart-wrap"><div className="chart-legend"><span><i className="legend-line latency-line" />Latency (ms)</span><span><i className="legend-line error-line" />Error rate</span></div><ResponsiveContainer width="100%" height={220}><LineChart data={metric.map((point) => ({ ...point, error_rate_percent: point.error_rate * 100 }))} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}><CartesianGrid stroke="#edf0f4" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#8490a1', fontSize: 11 }} minTickGap={18} /><YAxis yAxisId="latency" tickLine={false} axisLine={false} tick={{ fill: '#8490a1', fontSize: 11 }} /><YAxis yAxisId="error" orientation="right" tickLine={false} axisLine={false} tick={{ fill: '#8490a1', fontSize: 11 }} tickFormatter={(value: number) => `${value}%`} /><Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e7ebf0', boxShadow: '0 8px 24px #23344a12', fontSize: 12 }} /><Line yAxisId="latency" type="monotone" dataKey="latency_ms" name="Latency (ms)" stroke="#356bea" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} /><Line yAxisId="error" type="monotone" dataKey="error_rate_percent" name="Error rate (%)" stroke="#f19c45" strokeWidth={2} dot={false} activeDot={{ r: 4 }} /></LineChart></ResponsiveContainer></div> : <EmptyState icon={Activity} title="No performance history yet" text="Metrics will appear here when the connected platform returns samples." compact />}
       </div>
       <div className="panel health-panel"><PanelHeader title="Service health" subtitle="Latest known status" action={<button className="inline-link" onClick={() => onNavigate('Live monitor')}>View all <ArrowRight size={13} /></button>} />
         {services.length ? <div className="health-list">{services.slice(0, 5).map((service) => <ServiceRow key={service.id} service={service} />)}</div> : <EmptyState icon={Server} title="No services connected" text="Connect a platform to start receiving service health data." compact />}
@@ -342,7 +348,7 @@ function OverviewPage({ overview, services, incidents, dataQuality, loading, onN
   </>;
 }
 
-function StatCard({ label, value, icon: Icon, note, accent, loading }: { label: string; value: number; icon: typeof Activity; note: string; accent: string; loading: boolean }) {
+function StatCard({ label, value, icon: Icon, note, accent, loading }: { label: string; value: number | string; icon: typeof Activity; note: string; accent: string; loading: boolean }) {
   return <div className={`stat-card stat-${accent}`}><div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={17} /></span></div><div className="stat-value">{loading ? <span className="skeleton skeleton-number" /> : value}</div><div className="stat-note">{note}</div></div>;
 }
 
@@ -351,7 +357,7 @@ function PanelHeader({ title, subtitle, action, tag }: { title: string; subtitle
 }
 
 function ServiceRow({ service }: { service: Service }) {
-  return <div className="health-row"><span className={`service-state ${service.status.toLowerCase() === 'healthy' ? 'is-healthy' : 'is-unhealthy'}`}><Server size={15} /></span><span className="service-name"><strong>{service.name}</strong><small>{service.error_rate.toFixed(2)}% error rate</small></span><span className="health-latency">{Math.round(service.latency_ms)} <small>ms</small></span><StatusPill value={service.status} /></div>;
+  return <div className="health-row"><span className={`service-state ${service.status.toLowerCase() === 'healthy' ? 'is-healthy' : 'is-unhealthy'}`}><Server size={15} /></span><span className="service-name"><strong>{service.name}</strong><small>{(service.error_rate * 100).toFixed(2)}% error rate</small></span><span className="health-latency">{Math.round(service.latency_ms)} <small>ms</small></span><StatusPill value={service.status} /></div>;
 }
 
 function SignalRow({ signal, onInvestigate }: { signal: Signal | Incident; onInvestigate: () => void }) {
@@ -367,7 +373,7 @@ function MonitorPage({ services, signals, metrics, monitor, providerHealth, mode
     <PageHeading eyebrow="OBSERVABILITY · LIVE" title="Live monitor" description="Read-only signals gathered from connected platform services." action={<div className="monitor-heading-actions"><MonitorModeSwitch mode={monitor?.mode ?? 'manual'} changing={modeChanging} onChange={onSetMode} /><button className="secondary-button" onClick={onRefresh} disabled={refreshing}><RefreshCw size={15} className={refreshing ? 'spin' : ''} />Refresh data</button></div>} />
     <div className={`runtime-status-strip ${providerHealth?.state === 'provider_unavailable' ? 'runtime-unavailable' : ''}`}><div className="runtime-status-icon"><Sparkles size={16} /></div><div className="runtime-status-copy"><span>AI provider status</span><strong>{providerLabel(providerHealth)}</strong><small>{providerHealth?.reason ?? (providerHealth?.state === 'live_ai' ? 'Configured provider is available for live investigations.' : 'No language model request is made in local diagnostic mode.')}</small></div><div className="runtime-status-meta"><span>Monitoring mode</span><strong>{monitor?.mode === 'autonomous' ? 'Autonomous investigation' : 'Manual review'}</strong><small>{monitor?.mode === 'autonomous' ? 'Repeated signals may start bounded investigations.' : 'Signals are observed; an operator starts investigations.'}</small></div><div className="runtime-provider-model">{providerHealth?.provider ?? 'Unknown provider'}{providerHealth?.model ? ` · ${providerHealth.model}` : ''}</div></div>
     <div className="monitor-summary"><div><Radio size={18} /><span><strong>Monitoring stream</strong><small>Latest connector snapshots</small></span></div><div className="monitor-summary-right"><span className="live-pulse" />{signals.length} signals received</div></div>
-    <div className="monitor-grid"><section className="panel monitor-services"><PanelHeader title="Service availability" subtitle="Health, latency, and recent error rate" />{loading ? <div className="loading-block"><span className="spinner" />Retrieving service state…</div> : services.length ? <div className="service-table"><div className="service-table-head"><span>Service</span><span>Status</span><span>Latency</span><span>Error rate</span><span>Last updated</span></div>{services.map((service) => <div className="service-table-row" key={service.id}><span className="table-service"><span className={`tiny-state ${service.status.toLowerCase() === 'healthy' ? 'is-healthy' : 'is-unhealthy'}`} /><strong>{service.name}</strong></span><StatusPill value={service.status} /><span>{Math.round(service.latency_ms)} ms</span><span>{service.error_rate.toFixed(2)}%</span><span className="muted">{formatTime(service.updated_at, 'full')}</span></div>)}</div> : <EmptyState icon={Server} title="No service telemetry" text="A connected source has not returned service health data." />}</section>
+    <div className="monitor-grid"><section className="panel monitor-services"><PanelHeader title="Service availability" subtitle="Health, latency, and recent error rate" />{loading ? <div className="loading-block"><span className="spinner" />Retrieving service state…</div> : services.length ? <div className="service-table"><div className="service-table-head"><span>Service</span><span>Status</span><span>Latency</span><span>Error rate</span><span>Last updated</span></div>{services.map((service) => <div className="service-table-row" key={service.id}><span className="table-service"><span className={`tiny-state ${service.status.toLowerCase() === 'healthy' ? 'is-healthy' : 'is-unhealthy'}`} /><strong>{service.name}</strong></span><StatusPill value={service.status} /><span>{Math.round(service.latency_ms)} ms</span><span>{(service.error_rate * 100).toFixed(2)}%</span><span className="muted">{formatTime(service.updated_at, 'full')}</span></div>)}</div> : <EmptyState icon={Server} title="No service telemetry" text="A connected source has not returned service health data." />}</section>
       <section className="panel monitor-metrics"><PanelHeader title="Latency trend" subtitle="Observed service response time" />{metrics.length ? <div className="chart-wrap monitor-chart"><ResponsiveContainer width="100%" height={260}><LineChart data={metrics} margin={{ top: 10, right: 10, left: -18, bottom: 0 }}><CartesianGrid stroke="#edf0f4" vertical={false} /><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#8490a1', fontSize: 11 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: '#8490a1', fontSize: 11 }} /><Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e7ebf0', fontSize: 12 }} /><Line type="monotone" dataKey="latency_ms" name="Latency (ms)" stroke="#356bea" strokeWidth={2.4} dot={false} /></LineChart></ResponsiveContainer></div> : <EmptyState icon={Activity} title="Metrics unavailable" text="The connected platform has not supplied latency samples." compact />}</section>
       <section className="panel monitor-signals"><PanelHeader title="Incoming signals" subtitle="Investigate observations with a clear next step" />{signals.length ? <div className="signal-list">{signals.map((signal) => <SignalRow key={signal.id} signal={signal} onInvestigate={() => onInvestigate(signal)} />)}</div> : <EmptyState icon={Check} title="No abnormal signals" text="No signal has been reported by the connector." compact />}</section>
     </div>

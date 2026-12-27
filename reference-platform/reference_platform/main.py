@@ -10,7 +10,7 @@ import sqlite3
 import sys
 import uuid
 from contextlib import asynccontextmanager, suppress
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -108,6 +108,7 @@ CONTROLLER_FAULTS = {
     "low_demand",
     "stale_analytics",
     "telemetry_unavailable",
+    "incomplete_evidence",
 }
 CONTROLLER_CONSOLE = Path(__file__).with_name("console.html")
 
@@ -176,6 +177,7 @@ def health() -> dict[str, Any]:
             "data_quality",
             "deployments",
             "analytics_summary",
+            "record_snapshot",
         ],
     }
 
@@ -257,7 +259,7 @@ def logs(
     limit: int = Query(100, ge=1, le=500),
     cursor: str | None = None,
 ) -> dict[str, Any]:
-    if state.fault_name == "telemetry_unavailable":
+    if state.fault_name in {"telemetry_unavailable", "incomplete_evidence"}:
         raise HTTPException(503, "structured log source is temporarily unavailable")
     items = list(reversed(state.logs))
     if service:
@@ -434,6 +436,52 @@ def shipment_reconciliation(
     start: datetime | None = None, end: datetime | None = None
 ) -> dict[str, Any]:
     return state.reconciliation(start, end)
+
+
+@telemetry_app.get("/api/v1/shipments/snapshot")
+def shipment_snapshot(
+    start: datetime | None = None,
+    end: datetime | None = None,
+    limit: int = Query(100, ge=1, le=1000),
+) -> dict[str, Any]:
+    """Read a bounded, synthetic snapshot using identical eligibility on both sides."""
+    lower, upper = parse_time(start), parse_time(end)
+    if lower and upper and lower >= upper:
+        raise HTTPException(422, "start must precede end")
+    observed_times = [
+        datetime.fromisoformat(str(row["updated_at"]))
+        for row in (*state.source_records, *state.analytics_records)
+    ]
+    if lower is None:
+        # Keep the default snapshot representative of a recent, complete window
+        # even when the reference platform has been running for a long time.
+        unique_times = sorted(set(observed_times))
+        lower = unique_times[-limit] if len(unique_times) > limit else min(
+            observed_times, default=now_utc()
+        )
+    upper = upper or (max(observed_times, default=now_utc()) + timedelta(microseconds=1))
+
+    def eligible(record: dict[str, Any]) -> bool:
+        at = datetime.fromisoformat(str(record["updated_at"]))
+        return (lower is None or at >= lower) and (upper is None or at < upper)
+
+    def project(record: dict[str, Any]) -> dict[str, Any]:
+        return {key: record.get(key) for key in ("shipment_id", "region", "status", "updated_at")}
+
+    source = [project(row) for row in state.source_records if eligible(row)]
+    processed = [project(row) for row in state.analytics_records if eligible(row)]
+    return {
+        "window_start": iso(lower) if lower else None,
+        "window_end": iso(upper) if upper else None,
+        "eligibility": "updated_at in [start,end); all shipments",
+        "source_records": source[:limit],
+        "processed_records": processed[:limit],
+        "source_total": len(source),
+        "processed_total": len(processed),
+        "complete": len(source) <= limit and len(processed) <= limit,
+        "observed_at": iso(now_utc()),
+        "provenance": "synthetic_reference_platform",
+    }
 
 
 @telemetry_app.get("/api/v1/database/health")

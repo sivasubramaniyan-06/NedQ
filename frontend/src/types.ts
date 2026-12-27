@@ -104,6 +104,7 @@ export interface InvestigationEvent {
 
 export interface Evidence {
   id: string;
+  tool?: string;
   source: string;
   kind: string;
   summary: string;
@@ -178,4 +179,4 @@ export interface MonitorSnapshot {
   active_signals: { signal_id: string; investigation_id?: string; service?: string; domain?: string; started_at: string; status: string }[];
 }
 
-export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Evaluation' | 'Demo mode' | 'Connected systems' | 'Usage' | 'Settings';
+export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Evaluation' | 'Demo mode' | 'Connected systems' | 'Usage' | 'Settings' | 'Agent Control Room' | 'Simulation Lab' | 'Impact Intelligence' | 'Approval Center';

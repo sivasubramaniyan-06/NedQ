@@ -265,8 +265,8 @@ async def test_local_mode_uses_transparent_deterministic_policy_and_stays_conser
     assert state.budget.llm_calls == 0
     assert any(event.kind == "local_action_selected" for event in state.events)
     assert state.diagnosis is not None
-    assert state.diagnosis.confidence_band.value == "medium"
-    assert "Missing shipment records" in state.diagnosis.root_cause
+    assert state.diagnosis.confidence_band.value == "insufficient_evidence"
+    assert "Insufficient evidence" in state.diagnosis.root_cause
     assert state.diagnosis.causal_chain[-1]["status"] == "supported"
 
 

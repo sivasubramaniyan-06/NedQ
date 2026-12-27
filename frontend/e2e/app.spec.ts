@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('dashboard loads real backend data', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Good morning, operator' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Platform summary' }).getByText('Connected systems', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Platform summary' }).getByText('Record reconciliation', { exact: true })).toBeVisible();
 });

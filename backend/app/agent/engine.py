@@ -972,7 +972,7 @@ class InvestigationEngine:
         if any(
             word in signal_text
             for word in ("pipeline", "ingestion", "transform", "etl", "run")
-        ) and not any(
+        ) and str(state.signal.get("domain", "")) != "shipment_volume" and not any(
             word in signal_text
             for word in ("reconcil", "record mismatch", "missing records", "duplicate records")
         ):
@@ -1110,7 +1110,9 @@ class InvestigationEngine:
             if name in fields:
                 arguments[name] = state.signal["service"]
                 break
-        start = state.signal.get("start") or state.signal.get("observed_at")
+        # An alert timestamp is not the start of the incident. Without an
+        # explicit window use the connector's bounded latest observations.
+        start = state.signal.get("start")
         end = state.signal.get("end")
         for key, value in (("start", start), ("end", end)):
             if key in fields and value is not None:
@@ -1169,6 +1171,9 @@ class InvestigationEngine:
         all_rows = self._rows_for_tools(state, {evidence.tool for evidence in state.evidence})
         explicit_causes: list[tuple[EvidenceRecord, str]] = []
         for evidence, row in all_rows:
+            # Free-form logs are untrusted observations, never authoritative causes.
+            if evidence.tool not in {"get_pipeline_errors", "get_pipeline_runs", "compare_schema_versions"}:
+                continue
             for key in (
                 "failure_mechanism",
                 "root_cause",
@@ -1176,9 +1181,6 @@ class InvestigationEngine:
                 "cause",
                 "error",
                 "error_summary",
-                "message",
-                "log_message",
-                "description",
                 "validation_error",
                 "compatibility_error",
             ):
@@ -1266,6 +1268,7 @@ class InvestigationEngine:
                         "get_service_metrics",
                         "get_service_health",
                     }
+                    and self._row_has_freshness_problem(row)
                 ),
                 None,
             )
@@ -1281,7 +1284,9 @@ class InvestigationEngine:
                     "status": "supported",
                 }
         elif all_rows:
-            for evidence, row in all_rows:
+            # Evaluate specific mechanism observations before aggregate symptoms.
+            prioritized = sorted(all_rows, key=lambda pair: 0 if pair[0].tool == "read_application_logs" else 1)
+            for evidence, row in prioritized:
                 tool = evidence.tool
                 if tool == "read_application_logs":
                     text = " ".join(
@@ -1289,7 +1294,11 @@ class InvestigationEngine:
                         for key, value in row.items()
                         if key in {"message", "log_message", "description", "error"}
                     ).lower()
-                    if "filter" in text and ("excluded" in text or "eligible" in text):
+                    attributes = row.get("attributes") or {}
+                    if (("filter" in text and "excluded" in text)
+                            and isinstance(attributes, dict)
+                            and type(attributes.get("excluded_records")) is int
+                            and attributes["excluded_records"] > 0):
                         root_cause = "A transformation filter excluded eligible records from analytics processing."
                         cause_support = [evidence.id]
                         confidence = ConfidenceBand.MEDIUM
@@ -1316,24 +1325,8 @@ class InvestigationEngine:
                         }
                         break
                 if tool in {"reconcile_records", "get_record_counts"}:
-                    missing = row.get("missing", row.get("missing_count", 0)) or 0
-                    duplicates = row.get("duplicates", row.get("duplicate_count", 0)) or 0
-                    if isinstance(missing, (int, float)) and missing > 0:
-                        root_cause = f"Missing shipment records were detected in reconciliation ({int(missing)} missing)."
-                    elif isinstance(duplicates, (int, float)) and duplicates > 0:
-                        root_cause = f"Duplicate shipment records were detected in reconciliation ({int(duplicates)} duplicates)."
-                    elif self._row_has_reconciliation_problem(row):
-                        root_cause = "Source and processed shipment record reconciliation is inconsistent."
-                    if root_cause != "Insufficient evidence to establish a root cause.":
-                        cause_support = [evidence.id]
-                        confidence = ConfidenceBand.MEDIUM
-                        causal_chain[1] = {
-                            "step": "failure_mechanism",
-                            "claim": root_cause,
-                            "evidence_ids": [evidence.id],
-                            "status": "supported",
-                        }
-                        break
+                    # Reconciliation establishes a symptom, not a failure mechanism.
+                    continue
                 if (
                     tool in {"check_data_freshness", "inspect_data_quality", "get_service_metrics"}
                     and self._row_has_freshness_problem(row)
@@ -1391,6 +1384,13 @@ class InvestigationEngine:
                 "evidence_ids": [evidence.id],
                 "status": "supported",
             }
+        if cause_support:
+            cause_support.extend(
+                evidence.id for evidence, row in all_rows
+                if evidence.tool in {"reconcile_records", "get_record_counts"}
+                and self._row_has_reconciliation_problem(row)
+                and evidence.id not in cause_support
+            )
         component = next(
             (
                 (evidence, row)
@@ -1459,14 +1459,11 @@ class InvestigationEngine:
 
     @staticmethod
     def _row_has_freshness_problem(row: dict[str, Any]) -> bool:
-        status = str(row.get("status", row.get("freshness_status", ""))).lower()
-        if status in {"stale", "delayed", "degraded", "failed", "critical"}:
+        status = str(row.get("freshness_status", row.get("status", ""))).lower()
+        if status in {"stale", "delayed"}:
             return True
         freshness = row.get("freshness_seconds", row.get("data_freshness_seconds"))
-        if isinstance(freshness, (int, float)) and freshness > 900:
-            return True
-        completeness = row.get("completeness_ratio")
-        return isinstance(completeness, (int, float)) and completeness < 0.99
+        return isinstance(freshness, (int, float)) and freshness > 900
 
     @staticmethod
     def _row_has_service_degradation(row: dict[str, Any]) -> bool:

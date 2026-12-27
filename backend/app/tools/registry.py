@@ -48,6 +48,18 @@ class WindowArgs(ServiceArgs):
         return self
 
 
+class SnapshotArgs(ToolInput):
+    start: datetime | None = None
+    end: datetime | None = None
+    limit: int = Field(default=500, ge=1, le=1000)
+
+    @model_validator(mode="after")
+    def check_window(self) -> SnapshotArgs:
+        if self.start and self.end and self.start >= self.end:
+            raise ValueError("start must precede end")
+        return self
+
+
 class PipelineArgs(ToolInput):
     pipeline_id: str = Field(default="shipment-analytics", min_length=1, max_length=128)
     start: datetime | None = None
@@ -140,6 +152,14 @@ class ToolSpec:
 
 
 SPECS: dict[str, ToolSpec] = {
+    "get_record_snapshot": ToolSpec(
+        "get_record_snapshot",
+        "Read a bounded authorised synthetic source and processed record snapshot with identical eligibility.",
+        SnapshotArgs,
+        ToolResult,
+        ("record_snapshot",),
+        max_output_bytes=1_048_576,
+    ),
     "get_service_health": ToolSpec(
         "get_service_health",
         "Read health for the configured service or all services.",
@@ -505,7 +525,10 @@ async def execute(name: str, arguments: dict[str, Any], context: dict[str, Any])
             message="The target connector was not an approved ReferenceConnector.",
         )
 
-    if name == "get_service_health":
+    if name == "get_record_snapshot":
+        query = _params(args)
+        path = "/api/v1/shipments/snapshot"
+    elif name == "get_service_health":
         query = _params(args)
         path = "/api/v1/services"
     elif name == "get_service_dependencies":

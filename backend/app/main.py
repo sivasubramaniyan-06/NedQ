@@ -11,11 +11,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from app.approval.api import router as approval_router
 from app.config import settings
 from app.connectors.reference import ReferenceConnector, redact
+from app.intelligence.workflow import run_simulation
 from app.monitoring import AutonomousMonitor, RollingCountBaseline
 from app.providers.factory import provider_health, validate_provider_connection
 from app.runtime import cancel, fetch, recent, start
+from app.simulation import SimulationRequest
 from app.storage import connection
 
 
@@ -40,6 +43,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+app.include_router(approval_router)
 
 
 class SignalInput(BaseModel):
@@ -196,7 +200,9 @@ async def current_signals() -> list[dict[str, Any]]:
     return sorted(found, key=lambda signal: priority.get(str(signal.get("domain", "")), 99))
 
 
-volume_baseline = RollingCountBaseline(window_size=8, minimum_samples=3, drop_ratio=0.5)
+volume_baseline = RollingCountBaseline(
+    window_size=8, minimum_samples=3, drop_ratio=0.5, minimum_interval_seconds=8
+)
 known_schema_version: str | None = None
 
 
@@ -455,6 +461,56 @@ async def investigation_diagnosis(identifier: str) -> dict[str, Any] | None:
     if not inv:
         raise HTTPException(404, "Investigation not found")
     return inv.get("diagnosis")
+
+
+@app.get("/api/v1/intelligence")
+async def intelligence_runs() -> list[dict[str, Any]]:
+    return [inv["intelligence"] for inv in recent() if inv.get("intelligence")]
+
+
+@app.get("/api/v1/intelligence/{identifier}")
+async def intelligence_run(identifier: str) -> dict[str, Any]:
+    inv = fetch(identifier)
+    if not inv or not inv.get("intelligence"):
+        raise HTTPException(404, "Intelligence record not found")
+    return inv["intelligence"]
+
+
+@app.get("/api/v1/intelligence/{identifier}/stream")
+async def intelligence_stream(identifier: str) -> StreamingResponse:
+    if not fetch(identifier):
+        raise HTTPException(404, "Investigation not found")
+
+    async def stream():
+        sent = 0
+        while True:
+            inv = fetch(identifier)
+            if not inv:
+                break
+            state = inv.get("intelligence") or {}
+            events = state.get("events") or []
+            for event in events[sent:]:
+                yield f"data: {json.dumps(event)}\n\n"
+            sent = len(events)
+            if state.get("status") in {"review_ready", "blocked"} or inv.get("status") in {
+                "failed", "cancelled", "provider_unavailable"
+            } or not state:
+                yield "event: done\ndata: {}\n\n"
+                break
+            await asyncio.sleep(0.5)
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/v1/investigations/{identifier}/simulate")
+async def simulate_investigation(identifier: str, body: SimulationRequest) -> dict[str, Any]:
+    inv = fetch(identifier)
+    if not inv:
+        raise HTTPException(404, "Investigation not found")
+    if inv.get("status") not in {"completed", "insufficient_evidence"}:
+        raise HTTPException(409, "Wait for the investigation to finish.")
+    return await run_simulation(inv, body)
 
 
 @app.post("/api/v1/investigations/{identifier}/cancel")

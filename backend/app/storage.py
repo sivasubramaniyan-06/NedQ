@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from app.config import settings
+from app.connectors.reference import redact
 
 
 def connection() -> sqlite3.Connection:
@@ -33,7 +34,7 @@ def save_investigation(item: dict[str, Any]) -> None:
         db.execute(
             "INSERT INTO investigations(id, created_at, payload) VALUES(?, ?, ?) "
             "ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
-            (item["id"], item["created_at"], json.dumps(item)),
+            (item["id"], item["created_at"], json.dumps(redact(item))),
         )
 
 

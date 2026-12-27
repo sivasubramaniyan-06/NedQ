@@ -177,7 +177,7 @@ class ReferenceState:
         else:
             source = self.source_records
             filtered_out = 0
-            if self.fault_name == "missing_records":
+            if self.fault_name in {"missing_records", "incomplete_evidence"}:
                 ratio = float(self.fault_options.get("ratio", 0.2))
                 source = source[: max(0, int(len(source) * (1 - ratio)))]
             for record in source:
@@ -299,6 +299,7 @@ class ReferenceState:
             "low_demand",
             "stale_analytics",
             "telemetry_unavailable",
+            "incomplete_evidence",
         }
         if name not in allowed:
             raise ValueError("Unsupported fault type")
@@ -503,6 +504,9 @@ class ReferenceState:
         duplicates = sum(max(0, count - 1) for count in output_ids.values())
         return {
             "service": "analytics-pipeline",
+            "eligibility": "updated_at in [start,end); all shipments",
+            "aggregation": "record_identity_count",
+            "sampling": "complete",
             "source_records": source_count,
             "analytics_records": output_count,
             "source_count": source_count,

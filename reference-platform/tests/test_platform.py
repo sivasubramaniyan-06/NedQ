@@ -3,6 +3,30 @@ from reference_platform.main import CONTROLLER_FAULTS, controller_app, telemetry
 from reference_platform.state import ReferenceState
 
 
+def test_snapshot_is_bounded_and_uses_the_same_window():
+    with TestClient(telemetry_app) as client:
+        response = client.get("/api/v1/shipments/snapshot", params={"limit": 5})
+        response.raise_for_status()
+        snapshot = response.json()
+        assert snapshot["provenance"] == "synthetic_reference_platform"
+        assert len(snapshot["source_records"]) <= 5
+        assert len(snapshot["processed_records"]) <= 5
+        for row in snapshot["source_records"] + snapshot["processed_records"]:
+            assert snapshot["window_start"] <= row["updated_at"] < snapshot["window_end"]
+        assert client.get("/api/v1/shipments/snapshot", params={"limit": 1001}).status_code == 422
+
+
+def test_incomplete_evidence_has_loss_but_no_log_access(monkeypatch, tmp_path):
+    monkeypatch.setenv("REFERENCE_DATABASE_PATH", str(tmp_path / "incomplete.sqlite3"))
+    fixture = ReferenceState()
+    try:
+        fixture.apply_fault("incomplete_evidence")
+        assert not fixture.reconciliation()["match"]
+        assert fixture.pipeline_status == "healthy"
+    finally:
+        fixture.db.close()
+
+
 def test_live_telemetry_and_read_only_route_surface():
     with TestClient(telemetry_app) as client:
         health = client.get("/api/v1/health")

@@ -2,16 +2,21 @@ import type { Dependencies, EvaluationSummary, Incident, Investigation, MonitorS
 
 const API_ROOT = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_ROOT}/api/v1${path}`, {
+export function apiUrl(path: string): string {
+  return `${API_ROOT}/api/v1${path}`;
+}
+
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
     try {
-      const body = await response.json() as { detail?: string; message?: string };
-      detail = body.detail ?? body.message ?? detail;
+      const body = await response.json() as { detail?: unknown; message?: unknown };
+      const value = body.detail ?? body.message;
+      if (value != null) detail = typeof value === 'string' ? value : JSON.stringify(value);
     } catch { /* The server returned no JSON error body. */ }
     throw new Error(detail);
   }

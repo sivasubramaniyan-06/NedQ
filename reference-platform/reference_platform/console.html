@@ -51,6 +51,7 @@
     </main>
     <div class="toast" id="toast" role="status"></div>
     <script>
+      document.querySelector('#fault').add(new Option('Incomplete evidence', 'incomplete_evidence'));
       const tokenInput = document.getElementById("token");
       const $ = (id) => document.getElementById(id);
       let revealAvailable = false;
