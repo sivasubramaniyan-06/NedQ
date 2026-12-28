@@ -1,0 +1,14 @@
+{
+  "fresh-healthy-evening": {"incident": false, "mechanism": "healthy", "domains": []},
+  "fresh-low-demand-delivered-heavy": {"incident": false, "mechanism": "business_volume", "domains": []},
+  "fresh-missing-east-41": {"incident": true, "mechanism": "missing_records", "domains": ["reconciliation"]},
+  "fresh-duplicate-north-27": {"incident": true, "mechanism": "duplicate_records", "domains": ["reconciliation"]},
+  "fresh-filter-central-window": {"incident": true, "mechanism": "incorrect_filter", "domains": ["reconciliation", "data_quality"]},
+  "fresh-filter-west-short-window": {"incident": true, "mechanism": "incorrect_filter", "domains": ["reconciliation", "data_quality"]},
+  "fresh-pipeline-worker-recovery": {"incident": true, "mechanism": "pipeline_failure", "domains": ["pipeline"]},
+  "fresh-schema-required-status": {"incident": true, "mechanism": "schema_mismatch", "domains": ["pipeline"]},
+  "fresh-ingestion-three-tick": {"incident": true, "mechanism": "delayed_ingestion", "domains": ["freshness", "data_quality"]},
+  "fresh-stale-watermark-lag": {"incident": true, "mechanism": "stale_analytics", "domains": ["freshness", "data_quality"]},
+  "fresh-dependency-postgres-latency": {"incident": true, "mechanism": "dependency_unavailable", "domains": ["availability"]},
+  "fresh-dependency-cache-timeout": {"incident": true, "mechanism": "dependency_unavailable", "domains": ["availability"]}
+}

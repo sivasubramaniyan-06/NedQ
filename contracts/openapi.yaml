@@ -321,7 +321,7 @@ components:
         next_cursor: {type: [string, 'null']}
     Health:
       type: object
-      required: [status]
+      required: [status, capabilities]
       properties:
         status: {type: string, enum: [ok, healthy, degraded, unavailable]}
         timestamp: {type: string, format: date-time}

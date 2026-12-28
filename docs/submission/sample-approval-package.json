@@ -1,0 +1,107 @@
+{
+  "artifact_type": "sample_advisory_approval_package",
+  "schema_version": 1,
+  "label": "SAMPLE ONLY — pending human review; not an implemented Level 2 automation feature",
+  "execution": {
+    "status": "not_executed",
+    "remediation_executed": false,
+    "approval_required_before_any_change": true
+  },
+  "source": {
+    "investigation_id": "inv-c213ffae",
+    "trace_artifact": "investigation-trace-inv-c213ffae.json",
+    "environment": "Local Docker Compose synthetic reference platform",
+    "mode": "local_diagnostic",
+    "completed_at": "2026-12-23T14:49:33.388425+00:00"
+  },
+  "observed_issue": {
+    "service": "analytics-pipeline",
+    "domain": "reconciliation",
+    "severity": "high",
+    "diagnosis_text": "Missing shipment records were detected in reconciliation (2 missing).",
+    "confidence_band": "medium",
+    "numeric_confidence": null,
+    "confirmed_failure_mechanism": false,
+    "supporting_evidence_ids": [
+      "ev-c2e9032f5b8b1fc5",
+      "ev-37fc9151a1c099b9"
+    ],
+    "uncertainties": [
+      "The initial signal reported 31 missing records; windowed reconciliation and quality evidence reported 2, while a non-windowed freshness response reported 31.",
+      "Pipeline status was healthy; matching logs and schema-history entries were not returned.",
+      "The recorded hypotheses did not isolate an upstream versus transformation mechanism.",
+      "No downstream consumer impact was established."
+    ]
+  },
+  "proposed_remediation": {
+    "summary": "First establish a consistent, read-only reconciliation snapshot and identify the exact missing record IDs. Only if the platform owner confirms the cause and approves a change, use the platform's existing idempotent replay procedure for those confirmed IDs; do not perform a full rebuild or broad replay.",
+    "steps": [
+      {
+        "step": 1,
+        "action": "Select and record one fixed time window, then rerun source-to-analytics reconciliation and compare unique record IDs.",
+        "execution_type": "read_only_validation",
+        "evidence_basis": [
+          "ev-c2e9032f5b8b1fc5",
+          "ev-37fc9151a1c099b9",
+          "ev-9263bd75829d785c"
+        ]
+      },
+      {
+        "step": 2,
+        "action": "Have the analytics-pipeline owner inspect the corresponding transformation/filter configuration and run history for the confirmed missing IDs.",
+        "execution_type": "human_investigation",
+        "evidence_basis": [
+          "ev-c2e9032f5b8b1fc5",
+          "ev-d9e94214ef5d193d",
+          "ev-099abdd1f9b88d7b"
+        ]
+      },
+      {
+        "step": 3,
+        "action": "If a correctable cause is confirmed, request separate approval to replay only the verified missing IDs using the platform owner's idempotent recovery runbook.",
+        "execution_type": "conditional_human_action",
+        "evidence_basis": [
+          "ev-c2e9032f5b8b1fc5",
+          "ev-37fc9151a1c099b9"
+        ]
+      }
+    ]
+  },
+  "potential_impact": {
+    "directly_observed_scope": [
+      "analytics-pipeline reconciliation mismatch"
+    ],
+    "unquantified": [
+      "Downstream analytics or consumer impact",
+      "The final affected-record count across a consistent full window"
+    ]
+  },
+  "risks": [
+    "Replaying an incorrect or broad record set could create duplicates or overwrite correct aggregates.",
+    "Comparing different time windows could target the wrong records or mask the mismatch.",
+    "The underlying failure mechanism is not established by this investigation.",
+    "A replay could affect downstream consumers; no measured downstream impact is included in the source trace."
+  ],
+  "validation_plan": [
+    "Before any approved change, save the selected time window and source/destination ID sets.",
+    "After an owner-approved replay, verify the same-window missing count is zero and duplicate count remains zero.",
+    "Recheck data-quality completeness, pipeline status, and relevant downstream outputs.",
+    "Observe the monitor through a recovery interval and retain the post-change evidence."
+  ],
+  "rollback_plan": [
+    "No action has been taken; this package itself requires no rollback.",
+    "Before any future approved replay, the platform owner must identify its supported checkpoint/rollback or compensating procedure.",
+    "If validation fails, stop further replay and follow that owner-approved procedure; do not delete or overwrite data through NEDQ."
+  ],
+  "human_approval": {
+    "status": "pending",
+    "approver": null,
+    "approved_at": null,
+    "required_approvals": [
+      "Analytics-pipeline owner",
+      "Data/platform change approver"
+    ],
+    "approval_scope": "Review the proposed read-only validation and, only if justified, separately approve any platform-executed replay."
+  },
+  "feature_disclosure": "This is a static sample advisory document for the Level 1 submission. NEDQ has no approval-package workflow or remediation executor implemented here. No action is dispatched or executed by NEDQ."
+}

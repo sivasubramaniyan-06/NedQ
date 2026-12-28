@@ -1,27 +1,41 @@
-# NEDQ Design Summary
+# NEDQ 2.0 — Design summary
 
 ## Problem
 
-Data platform incidents often appear first as an abnormal signal while their cause is hidden across services, pipelines, schemas, and data quality. Operators need to know what failed, where the failure began, which evidence supports that explanation, and what remains uncertain.
+A data platform can report healthy services while a transformation silently drops valid records. Service status alone cannot explain which records were affected, whether an apparent drop reflects real demand, or what intervention is justified.
 
-## Proposed solution
+## Solution
 
-NEDQ accepts a signal and reads approved telemetry from an external platform. It compares observations, gathers additional relevant evidence, evaluates plausible failure domains, and returns an advisory diagnosis with supporting and contradicting evidence references. A local reference logistics platform provides a reproducible demonstration target.
+NEDQ is a read-only investigation and advisory workspace. It observes signals, gathers evidence through typed tools, compares hypotheses and reports uncertainty. Its Level 2 workflow reviews supporting and opposing observations, measures the potential scope, evaluates supported options in an isolated digital twin and stops at human approval.
 
-## Architecture and workflow
+~~~mermaid
+flowchart LR
+  Signal --> Engine[Investigation engine]
+  Engine --> Registry[Read-only registry]
+  Registry --> Reference[Reference telemetry]
+  Engine --> Evidence[Evidence and scope review]
+  Evidence --> Plan[Advisory planning]
+  Plan --> Twin[Ephemeral DuckDB]
+  Twin --> Critic[Independent review]
+  Critic --> Gate[Human decision]
+  Gate --> History[(NEDQ SQLite)]
+  Controller[Separate demo controller] --> Reference
+~~~
 
-The connector uses an explicit base URL, scoped read-only identity, request timeout, and bounded responses. A signal starts a time- and tool-budgeted investigation. Tool outputs are sanitised and assigned evidence IDs with source and retrieval timestamps. The diagnostic workflow assesses service health, pipeline state, logs, schema and data reconciliation where available. It reports uncertainty when observations do not distinguish causes.
+## Workflow and evidence
 
-The local mode is deterministic diagnostic logic, not a language model. A structured OpenAI adapter is implemented for diagnosis synthesis; live execution remains unverified. Provider output must be schema validated and every diagnosis claim checked against retrieved evidence IDs.
+The existing Python engine coordinates detection, tool selection, hypothesis evaluation and diagnosis. Level 2 specialists review logs, data quality and dependency reachability using shared retrieved evidence. Events record actual state transitions and concise decisions. Each tool validates arguments, capability, access and budget. Evidence carries provenance and is sanitized before use.
 
-## Safety and privacy
+The evidence review compares source, stage, unit, aggregation, sampling, eligibility and time window. Different scopes are incomparable; matching scopes with conflicting values or complete record identities require further investigation. Citation membership alone cannot establish causality.
 
-NEDQ is read-only and advisory. It has no remediation tools, arbitrary SQL, shell, or unrestricted file access. The model cannot choose unregistered tools or arbitrary destinations. Logs are untrusted content, secrets and personal information are redacted, and the reference platform testing controller is separate from investigation telemetry.
+## Digital twin and advisory gate
 
-## Evaluation
+A bounded source and processed snapshot feeds registered operations in an in-memory DuckDB database with external access disabled. Fixed operations measure recovery, remaining missing records, duplicates, correctness and contract violations. The result includes assumptions and coverage. Missing representative data produces an unavailable result; success in the twin does not guarantee production recovery.
 
-Controlled reference-platform faults can be introduced through an isolated controller. Ground truth belongs in the evaluation harness, outside the agent connector surface. Reported metrics must come from executed cases with sample counts; no benchmark result is claimed here unless the runner has produced it.
+The planner produces evidence-linked options with prerequisites, risks, validation, success criteria and rollback considerations. A separate model critique is used when a supported live provider is configured; deterministic checks also enforce policy. A versioned package captures evidence, alternatives, impact and the critic's findings. Human decisions are stored in NEDQ only. No approval executes a monitored-system change.
 
-## Limitations
+## Innovation and limits
 
-Diagnosis quality depends on the signal and available telemetry. The demo is not a production incident response system and does not repair infrastructure. Live AI behavior, external SwiftShip interoperability, and accuracy on held-out conditions must be validated with a configured provider and evaluation data.
+The combination of silent data detection, scope-aware contradiction checks and measured isolated simulations makes the recommendation reviewable. Impact distinguishes confirmed differences from potentially affected dependencies and unknown financial exposure.
+
+The platform is synthetic. Snapshots are bounded, recommendation templates cover a limited set of mechanisms, and provider reliability and semantic causality remain limitations. See [evaluation](../EVALUATION_REPORT.md), [test results](../TEST_RESULTS.md) and [known limitations](../KNOWN_LIMITATIONS.md) for actual verification. This summary is designed for a four page layout; final pagination depends on the submission template.

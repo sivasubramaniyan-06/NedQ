@@ -1,105 +1,55 @@
-# NEDQ
+# NEDQ 2.0
 
-**From abnormal signal to evidence-backed diagnosis.**
+NEDQ is a read-only incident intelligence workspace for data platforms. It investigates observed signals using registered telemetry tools, compares evidence, proposes supported remediation options and prepares a versioned advisory for human review.
 
-NEDQ is an advisory incident investigation demo for data platforms. It reads approved telemetry, records the observations it retrieves, and reports a diagnosis with evidence references and uncertainty. The local logistics reference platform is isolated from NEDQ's investigation surface; its fault controller is used only to create demo conditions.
+**NEDQ is advisory only. Approval does not execute changes.** The included logistics platform and fault controller are synthetic local demonstration services.
 
-## Current mode and scope
+## Start locally
 
-The application defaults to `local_diagnostic`, a deterministic evidence-based workflow. A structured OpenAI provider adapter is implemented, but live execution has not been verified with real credentials. To configure it, set `NEDQ_LLM_PROVIDER=openai`, `NEDQ_OPENAI_API_KEY`, and `NEDQ_OPENAI_MODEL` on the backend server. Without credentials, the backend uses deterministic rules. Do not interpret confidence as a calibrated probability. Check [`docs/limitations.md`](docs/limitations.md) and [`TEST_REPORT.md`](TEST_REPORT.md) for current verification status.
+With Docker and Compose installed:
 
-## Quick start
+~~~sh
+[ -f .env ] || cp .env.example .env
+docker compose up --build -d
+docker compose ps
+~~~
 
-With Docker and Docker Compose installed, start the stack from the repository root:
+Open the dashboard at http://localhost:5173. The backend is at http://localhost:8000, reference telemetry at http://localhost:8100, and the separate demo controller at http://localhost:8101. Defaults use deterministic diagnostics and require no model key. See [QUICKSTART.md](QUICKSTART.md) for alternate ports, native setup and shutdown.
 
-```sh
-docker compose up --build
-```
+## What to explore
 
-The local services are expected on these host ports:
+- **Live Monitor and Incidents:** inspect observed signals and start an investigation.
+- **Investigations and Evidence Explorer:** review retrieved evidence, hypotheses and uncertainty.
+- **Agent Control Room:** inspect real specialist transitions, tool usage and decision events.
+- **Simulation Lab:** compare supported operations on bounded isolated snapshots.
+- **Impact Intelligence:** distinguish observed, potential and unknown impact.
+- **Approval Center:** prepare an advisory, inspect blockers, record a decision and export JSON or HTML.
 
-- Frontend: `http://localhost:5173`
-- NEDQ API and interactive OpenAPI docs: `http://localhost:8000` and `http://localhost:8000/docs`
-- Reference telemetry API: `http://localhost:8100`
-- Separate reference test controller: `http://localhost:8101`
+Follow [DEMO_GUIDE.md](DEMO_GUIDE.md) for the silent data failure, low demand and insufficient telemetry demonstrations. The controller is for local synthetic faults only and is never a NEDQ tool.
 
-The host ports can be changed through `.env` if a port is already in use. Keep the reference controller on localhost and never add its token to NEDQ.
+## Architecture and verification
 
-Verify readiness through the backend health endpoint and the frontend before starting an investigation. The test controller is for the isolated reference platform only; it is not an NEDQ investigation tool.
+The React workspace calls FastAPI. A typed registry exposes fixed read-only telemetry routes; the coordinator shares sanitized evidence with specialist reviews. DuckDB runs fixed operations in an ephemeral database. SQLite stores NEDQ's investigations and approval versions.
 
-For local development, use Python 3.11+ and Node.js. In separate terminals:
+~~~mermaid
+flowchart LR
+  UI[Workspace] --> API[FastAPI]
+  API --> ORCH[Orchestrator]
+  ORCH --> REG[Read-only registry]
+  REG --> REF[Reference telemetry]
+  ORCH --> EV[Evidence review]
+  EV --> PLAN[Advisory options]
+  PLAN --> SIM[Isolated DuckDB]
+  SIM --> CRIT[Critic and policy]
+  CRIT --> GATE[Human decision]
+  GATE --> DB[(NEDQ SQLite)]
+  CTRL[Separate demo controller] --> REF
+~~~
 
-```sh
-cd reference-platform
-python -m pip install -e .
-python -m reference_platform.main
-```
+Run project checks with `./scripts/setup` then `./scripts/test`. See [TEST_RESULTS.md](TEST_RESULTS.md) for actual results and unverified paths, and [EVALUATION_REPORT.md](EVALUATION_REPORT.md) for scoring limitations.
 
-```sh
-cd backend
-python -m pip install -e '.[dev]'
-uvicorn app.main:app --reload --port 8000
-```
+## Engineering guides
 
-```sh
-cd frontend
-npm install
-npm run dev
-```
+[Architecture](ARCHITECTURE.md) · [Orchestration](AGENT_ORCHESTRATION.md) · [Tools](TOOLS_AND_CONNECTORS.md) · [Simulation](SIMULATION_DESIGN.md) · [Remediation](REMEDIATION_WORKFLOW.md) · [Safety](SECURITY_AND_SAFETY.md) · [Model usage](MODEL_USAGE_DECLARATION.md) · [Limitations](KNOWN_LIMITATIONS.md) · [Submission checklist](SUBMISSION_CHECKLIST.md)
 
-The bundled setup helper installs both Python packages and the locked frontend dependencies with `./scripts/setup`.
-
-When the backend runs outside Compose, set `NEDQ_REFERENCE_URL=http://127.0.0.1:8100`. If the telemetry service requires authentication, set `NEDQ_REFERENCE_READ_ONLY_TOKEN` on the backend. Keep provider credentials in server-side environment variables only. See `.env.example` and the package manifests for current settings.
-
-## Using the demo
-
-1. Open Overview and confirm the reference platform is connected.
-2. Check service, pipeline, and data-quality telemetry.
-3. Use the reference platform's separate test controller to introduce an isolated failure. In local demo mode, it listens at `http://localhost:8101` and expects `X-Control-Token`; configure `REFERENCE_CONTROL_TOKEN` for that controller only. Never configure or pass this controller token to NEDQ.
-4. Start an investigation from the observed signal.
-5. Review the actual read-only tool results, evidence references, diagnosis, and missing information.
-6. Compare with reference ground truth only after the investigation has completed, then reset the reference platform independently.
-
-Do not direct the NEDQ investigation tools to the test controller or provide scenario expected answers as input.
-
-Example isolated fault request (use the `.env.example` default or export your override in the shell):
-
-```sh
-curl -X POST http://localhost:8101/control/fault \
-  -H "X-Control-Token: ${REFERENCE_CONTROL_TOKEN:-local-demo-control-token}" \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"failed_pipeline","options":{}}'
-```
-
-Reset the separate reference fixture through `POST /control/reset` with `{"confirm":true}` and the same header.
-
-## SwiftShip integration
-
-Implement the read-only routes in [`contracts/swiftship-integration.md`](contracts/swiftship-integration.md). The OpenAPI contract is [`contracts/openapi.yaml`](contracts/openapi.yaml); a sample connection mapping is [`contracts/connection.example.json`](contracts/connection.example.json). Use a server-side, least-privilege read-only token and an explicit approved base URL. The connector accepts an optional token through `NEDQ_REFERENCE_READ_ONLY_TOKEN`, but no live SwiftShip connection has been tested. Never put secrets in source control or browser state.
-
-## Project map
-
-- `backend/` — API, connector, investigation workflow, persistence, and backend checks.
-- `frontend/` — React and TypeScript dashboard.
-- `reference-platform/` — isolated logistics telemetry service and demo fault controller.
-- `contracts/` — common data schemas and SwiftShip-compatible API contract.
-- `evaluation/` — blind evaluation harness and reports, when implemented.
-- `docs/` — architecture, integration, demo, and usage documentation.
-
-## Development checks
-
-The root task requested backend tests, frontend typecheck/lint/build, integration and Compose checks. Run only checks that are present in this checkout and record exact results in [`TEST_REPORT.md`](TEST_REPORT.md). Do not claim success for skipped or unavailable checks. Useful commands from project directories include `pytest`, `npm run typecheck`, `npm run lint`, and `npm run build`.
-
-## Security boundary
-
-NEDQ is read-only and does not remediate monitored systems. It must not execute model-generated SQL, shell, arbitrary URLs, or write operations. Logs and source text are untrusted evidence. Mask secrets and personal information before persistence or display.
-
-## Hackathon materials
-
-- [Design summary](docs/design-document.md)
-- [Three-minute demo](docs/demo-script.md)
-- [Integration guide](docs/integration-guide.md)
-- [AI usage declaration](docs/usage-declaration.md)
-- [Limitations](docs/limitations.md)
-- [Evaluation](docs/evaluation.md)
-- [Presentation outline](docs/presentation-outline.md)
+The [engineering report](ENGINEERING_REPORT.md) summarizes the audit, implementation and verification. The [design summary](docs/design-document.md) is the concise presentation document. [Implementation status](IMPLEMENTATION_STATUS.md) and [development plan](DEVELOPMENT_PLAN.md) track work. Evaluation and audit artifacts are in [evaluation/reports](evaluation/reports/) and [docs/submission](docs/submission/).

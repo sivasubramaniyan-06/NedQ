@@ -1,0 +1,36 @@
+[
+  {
+    "id": "heldout-filter-north-region",
+    "fault": "incorrect_filter",
+    "options": {"excluded_region": "north"},
+    "expected_incident": true,
+    "investigation": "automatic",
+    "expected_domains": ["reconciliation", "data_quality"],
+    "expected_evidence_tools": ["reconcile_records", "read_application_logs"],
+    "expected_uncertainty": false,
+    "causal_chain_steps": ["transformation filter", "eligible records excluded", "analytics record mismatch"],
+    "cause_terms": ["filter", "excluded", "region"]
+  },
+  {
+    "id": "heldout-missing-record-ratio-037",
+    "fault": "missing_records",
+    "options": {"ratio": 0.37},
+    "expected_incident": true,
+    "investigation": "automatic",
+    "expected_domains": ["reconciliation"],
+    "expected_evidence_tools": ["reconcile_records", "get_record_counts"],
+    "expected_uncertainty": false,
+    "cause_terms": ["missing", "reconciliation"]
+  },
+  {
+    "id": "heldout-delayed-ingestion",
+    "fault": "delayed_ingestion",
+    "options": {"records_per_tick": 1},
+    "expected_incident": true,
+    "investigation": "automatic",
+    "expected_domains": ["freshness", "data_quality"],
+    "expected_evidence_tools": ["check_data_freshness", "inspect_data_quality"],
+    "expected_uncertainty": false,
+    "cause_terms": ["delayed", "ingestion", "freshness"]
+  }
+]

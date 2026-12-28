@@ -1,0 +1,10 @@
+[
+  {"id": "hb-healthy-south-east", "fault": null, "options": {}, "investigation": "automatic"},
+  {"id": "hb-low-demand-window", "fault": "low_demand", "options": {}, "investigation": "automatic"},
+  {"id": "hb-missing-31-percent", "fault": "missing_records", "options": {"ratio": 0.31}, "investigation": "automatic"},
+  {"id": "hb-duplicate-23-percent", "fault": "duplicate_records", "options": {"ratio": 0.23}, "investigation": "automatic"},
+  {"id": "hb-filter-south-region", "fault": "incorrect_filter", "options": {"excluded_region": "south"}, "investigation": "automatic"},
+  {"id": "hb-failed-pipeline-check", "fault": "failed_pipeline", "options": {}, "investigation": "automatic"},
+  {"id": "hb-slow-ingestion-one-tick", "fault": "delayed_ingestion", "options": {"records_per_tick": 1}, "investigation": "automatic"},
+  {"id": "hb-schema-status-fields", "fault": "schema_mismatch", "options": {}, "investigation": "automatic"}
+]

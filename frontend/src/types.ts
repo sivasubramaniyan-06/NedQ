@@ -1,4 +1,4 @@
-export type Mode = 'local_diagnostic' | 'live_ai' | string;
+export type Mode = 'local_diagnostic' | 'live_ai' | 'hybrid' | 'provider_unavailable' | string;
 
 export interface Service {
   id: string;
@@ -21,7 +21,7 @@ export interface Signal {
 }
 
 export interface Incident extends Signal {
-  confidence?: number;
+  confidence?: number | null;
   duration_seconds?: number;
 }
 
@@ -32,6 +32,8 @@ export interface InvestigationSummary {
   created_at: string;
   signal?: Signal;
   diagnosis?: Investigation['diagnosis'];
+  service?: string;
+  root_cause?: string;
 }
 
 export interface MetricPoint {
@@ -50,26 +52,59 @@ export interface Overview {
   signals: Signal[];
   investigations: InvestigationSummary[];
   metric_series: MetricPoint[];
+  data_quality?: DataQuality;
+}
+
+export interface DataQuality {
+  quality: Record<string, unknown>;
+  reconciliation: Record<string, unknown>;
+  reference_connected: boolean;
+}
+
+export interface EvaluationSummary {
+  name: string;
+  status: string;
+  generated_at?: string | null;
+  scenario_count?: number | null;
+  metrics: Record<string, unknown>;
+  engine_commit?: string | null;
+  engine_tag?: string | null;
+}
+
+export interface ProviderInventoryItem {
+  mode: string;
+  label: string;
+  provider: string;
+  model?: string | null;
+  configured: boolean;
+  reachable?: boolean | null;
+  reason?: string | null;
+  active: boolean;
 }
 
 export interface Hypothesis {
   id: string;
   claim: string;
   status: string;
-  confidence: number;
+  confidence?: number | null;
   evidence_ids: string[];
+  supporting_evidence_ids?: string[];
+  contradicting_evidence_ids?: string[];
 }
 
 export interface InvestigationEvent {
   id: string;
   kind: string;
+  stage?: string;
   message: string;
   created_at: string;
   evidence_id?: string;
+  data?: Record<string, unknown>;
 }
 
 export interface Evidence {
   id: string;
+  tool?: string;
   source: string;
   kind: string;
   summary: string;
@@ -80,11 +115,14 @@ export interface Evidence {
 
 export interface Diagnosis {
   root_cause: string;
-  confidence: number;
+  confidence?: number | null;
+  confidence_band?: string;
   affected_services: string[];
   supporting_evidence_ids: string[];
   contradicting_evidence_ids: string[];
   missing_information: string[];
+  causal_chain?: { step?: string; claim: string; status: string; evidence_ids: string[] }[];
+  explanation?: string;
 }
 
 export interface Investigation {
@@ -98,7 +136,11 @@ export interface Investigation {
   evidence: Evidence[];
   diagnosis?: Diagnosis;
   tool_calls: number;
-  token_usage: { input?: number; output?: number };
+  llm_calls?: number;
+  token_usage: { input?: number | null; output?: number | null; requests?: number };
+  fallback_status?: 'active' | 'degraded' | 'inactive';
+  fallback_reason?: string | null;
+  duration_seconds?: number | null;
 }
 
 export interface Dependencies {
@@ -113,6 +155,28 @@ export interface Usage {
   input_tokens?: number;
   output_tokens?: number;
   tool_calls?: number;
+  fallback_status?: 'active' | 'degraded' | 'inactive';
+  mean_latency_seconds?: number | null;
 }
 
-export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Connected systems' | 'Usage' | 'Settings';
+export interface ProviderHealth {
+  state: 'live_ai' | 'local_diagnostic' | 'hybrid' | 'provider_unavailable' | string;
+  provider: string;
+  model?: string | null;
+  configured: boolean;
+  reachable?: boolean | null;
+  reason?: string | null;
+}
+
+export interface MonitorSnapshot {
+  mode: 'manual' | 'autonomous';
+  running: boolean;
+  interval_seconds: number;
+  minimum_samples: number;
+  last_check_at?: string | null;
+  last_error?: string | null;
+  check_count: number;
+  active_signals: { signal_id: string; investigation_id?: string; service?: string; domain?: string; started_at: string; status: string }[];
+}
+
+export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Evaluation' | 'Demo mode' | 'Connected systems' | 'Usage' | 'Settings' | 'Agent Control Room' | 'Simulation Lab' | 'Impact Intelligence' | 'Approval Center';

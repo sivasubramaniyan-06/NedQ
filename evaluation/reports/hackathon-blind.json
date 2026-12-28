@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "status": "executed",
+  "generated_at": "2026-12-23T11:50:37.809109+00:00",
+  "engine_commit": "484e226",
+  "engine_tag": "nedq-engine-frozen-484e226",
+  "baseline_freeze_run": {
+    "detection_accuracy": 1.0,
+    "root_cause_accuracy": 0.5,
+    "false_positive_count": 0,
+    "evidence_validity_rate": 0.75,
+    "mean_latency_seconds": 0.214
+  },
+  "rerun_after_targeted_fixes": {
+    "detection_accuracy": 1.0,
+    "root_cause_accuracy": 0.625,
+    "false_positive_count": 0,
+    "evidence_validity_rate": 1.0,
+    "mean_latency_seconds": 0.219
+  },
+  "scenario_count": 8,
+  "runtime_modes": [
+    "local_diagnostic",
+    "unknown"
+  ],
+  "metrics": {
+    "detection_accuracy": 1.0,
+    "root_cause_accuracy": 0.625,
+    "false_positive_count": 0,
+    "evidence_validity_rate": 1.0,
+    "mean_latency_seconds": 0.219
+  },
+  "limitations": [
+    "Finite local synthetic scenarios; no claim of production generalization.",
+    "Root-cause correctness is a keyword-mechanism heuristic, not independent expert grading.",
+    "No live provider credentials were available; runtime mode is not live AI."
+  ],
+  "results": [
+    {
+      "scenario_id": "hb-healthy-south-east",
+      "fault": null,
+      "options": {},
+      "detected": false,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "latency_seconds": 0.054,
+      "tool_calls": 0,
+      "runtime_mode": "unknown",
+      "investigation_status": null,
+      "error": null
+    },
+    {
+      "scenario_id": "hb-low-demand-window",
+      "fault": "low_demand",
+      "options": {},
+      "detected": false,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "latency_seconds": 0.042,
+      "tool_calls": 0,
+      "runtime_mode": "unknown",
+      "investigation_status": null,
+      "error": null
+    },
+    {
+      "scenario_id": "hb-missing-31-percent",
+      "fault": "missing_records",
+      "options": {
+        "ratio": 0.31
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "latency_seconds": 0.276,
+      "tool_calls": 8,
+      "runtime_mode": "local_diagnostic",
+      "investigation_status": "completed",
+      "error": null
+    },
+    {
+      "scenario_id": "hb-duplicate-23-percent",
+      "fault": "duplicate_records",
+      "options": {
+        "ratio": 0.23
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "latency_seconds": 0.273,
+      "tool_calls": 8,
+      "runtime_mode": "local_diagnostic",
+      "investigation_status": "completed",
+      "error": null
+    },
+    {
+      "scenario_id": "hb-filter-south-region",
+      "fault": "incorrect_filter",
+      "options": {
+        "excluded_region": "south"
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": true,
+      "latency_seconds": 0.276,
+      "tool_calls": 8,
+      "runtime_mode": "local_diagnostic",
+      "investigation_status": "completed",
+      "error": null
+    },
+    {
+      "scenario_id": "hb-failed-pipeline-check",
+      "fault": "failed_pipeline",
+      "options": {},
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": true,
+      "latency_seconds": 0.274,
+      "tool_calls": 9,
+      "runtime_mode": "local_diagnostic",
+      "investigation_status": "completed",
+      "error": null
+    },
+    {
+      "scenario_id": "hb-slow-ingestion-one-tick",
+      "fault": "delayed_ingestion",
+      "options": {
+        "records_per_tick": 1
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "latency_seconds": 0.277,
+      "tool_calls": 5,
+      "runtime_mode": "local_diagnostic",
+      "investigation_status": "completed",
+      "error": null
+    },
+    {
+      "scenario_id": "hb-schema-status-fields",
+      "fault": "schema_mismatch",
+      "options": {},
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": true,
+      "latency_seconds": 0.279,
+      "tool_calls": 5,
+      "runtime_mode": "local_diagnostic",
+      "investigation_status": "completed",
+      "error": null
+    }
+  ]
+}

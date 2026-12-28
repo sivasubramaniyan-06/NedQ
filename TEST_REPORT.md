@@ -1,31 +1,41 @@
-# Test Report
+# NEDQ Test Report
 
-# Test Report
+## Latest verification
 
-## Automated checks
+**Regression and browser checks (2026-12-23):**
 
-Run from repository root on the detected Python 3.15.2 / Node 26.15.0 toolchain:
+- `./scripts/test`: **61 passed**; Ruff, ESLint, TypeScript, and frontend production build passed.
+- Playwright: **3/3** browser smoke tests passed for Overview, Evaluation, Demo, and provider/usage views.
+- Docker Compose configuration validated; frontend, backend, and reference-platform containers were built and reached healthy status.
 
-- `./scripts/test` — **passed**. Backend and reference-platform suites: **9 passed** (7 backend, 2 reference-platform); Ruff, ESLint, TypeScript check, and production build passed. Build output: app chunk 59.24 KB, React vendor 143.06 KB, charts 407.21 KB (minified).
-- `.venv/bin/ruff check backend/app backend/tests` — **passed**.
-- `docker compose config --quiet` — **passed**.
-- JSON schema/config parse and OpenAPI YAML parse — **passed** during docs validation (5 JSON files; 16 OpenAPI paths).
-- `NEDQ_API_URL=http://127.0.0.1:18000 REFERENCE_CONTROL_URL=http://127.0.0.1:18101 REFERENCE_CONTROL_TOKEN=local-demo-control-token .venv/bin/python evaluation/runner/evaluate.py` — **passed**, 3 local scenarios. Detection 3/3; root-cause keyword match 2/2 incident cases; valid supporting evidence references 2/2 incident cases. Results are in `evaluation/reports/latest.json`.
+**Docker end-to-end (2026-12-23):** Default host ports were already in use. The test used loopback ports 5180 (frontend), 8001 (API), 8102 (reference telemetry), and 8103 (isolated controller), without interrupting existing processes or unrelated containers. The frontend API proxy returned healthy API data and the backend connected to the reference platform. The provider was explicitly `local_diagnostic`; no hosted model was called.
 
-Pytest emitted two dependency/runtime deprecation warnings about Starlette's `httpx` test client integration and Python 3.15's deprecated asyncio event-loop policy API. No check failed.
+The synthetic platform started healthy with matching reconciliation. Autonomous monitoring detected a `missing_records` fault and opened `inv-c213ffae`. The investigation completed after 8 registered-tool calls, reported two missing records, returned 8 evidence records, and cited two IDs present in that evidence. Clearing the fault restored matching reconciliation and cleared active signals. Backend investigation data persisted across a backend-container restart. The reference database volume remained mounted, but the simulator clears and reseeds its fixture at startup; reported source-record count changed from 136 to 80 after restart, so fixture rows are not durable.
 
-## Manual integration verification
+**Trace-accessibility spot-check (2026-12-24):** With Compose started in local diagnostic mode and Gemini/OpenAI keys explicitly blanked for the check, the investigation, events, evidence, and diagnosis routes each returned HTTP 200 for `inv-c213ffae`. The trace contained 29 events and 8 evidence records; both supporting citation IDs resolved. Common provider-key, GitHub-token, and private-key patterns had no matches in the returned trace. No model requests were made.
 
-Started the reference platform on ports 18100/18101 and NEDQ on 18000 because the default 8100 port was occupied by an unreachable process in the test environment. Confirmed:
+## Frozen-engine comparison
 
-1. Healthy baseline: `/api/v1/overview` returned 4 healthy services and 0 signals.
-2. `failed_pipeline` via the isolated controller: NEDQ detected pipeline and error-rate signals. An investigation completed with 8 GET tool calls and linked `Pipeline execution failure` to a retrieved pipeline evidence ID.
-3. `duplicate_records`: NEDQ reported the nonzero duplicate count from reconciliation. The completed investigation's diagnosis cited a retrieved reconciliation evidence ID.
-4. Browser preview at `http://127.0.0.1:5173/`: Overview rendered live data; starting an investigation navigated to the workspace and displayed its diagnosis, evidence reference, hypotheses, and event timeline.
+The latest independent 12-scenario comparison is `evaluation/reports/hybrid-fresh-comparison.md` and its JSON reports. It used unchanged engine `a69542e` and preserved scoring.
 
-## Not run / not verified
+| Mode | Detection | Root-cause* | False positives | Evidence validity | Mean latency | Input / output tokens | Tool calls | Provider requests |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Local diagnostic | 100.0% | 50.0% | 0 | 100.0% | 0.231s | 0 / 0 | 65 | 0 |
+| Gemini | 100.0% | 33.3% | 0 | 58.3% | 18.953s | 381,859 / 18,858 | 40 | 59 |
+| Hybrid | 100.0% | 58.3% | 0 | 100.0% | 25.642s | 415,659 / 26,028 | 42 | 67 |
 
-- `docker compose up --build` — not run; Docker CLI reported no connection to the local Docker daemon.
-- Real OpenAI request — unverified; no API credential was available. The SDK adapter and structured evidence-reference validation are installed and covered at the validation boundary, but no paid/live provider call was made.
-- SwiftShip interoperability — not run; only the local reference platform was available.
-- Held-out evaluation and broader multi-scenario blind suite — not implemented. Manual browser verification is not a Playwright test.
+Gemini recorded five provider-unavailable incident cases; hybrid recorded one persisted degraded fallback. Tool-call totals sum the scenario `tool_calls` fields; provider requests and token totals are those recorded in report usage metadata. They are distinct counters. Local mode made no model calls. `gemini-3.5-flash-lite` was live-validated and used for the Gemini and hybrid evaluations.
+
+Earlier reports remain preserved: the 15-scenario training/held-out local run, 8-scenario local frozen-engine run, and individual Gemini/hybrid scenario outputs are in `evaluation/reports/`. Do not combine their scores with the 12-scenario comparison.
+
+*\*Root-cause correctness uses mechanism-term heuristics, not independent expert adjudication. All data is synthetic and the sample is small; these figures are not production performance estimates.*
+
+## Other integration checks and limits
+
+- The local OpenAPI contract parses as 3.1.0 with 16 paths; checks against the reference simulator verify local route shape only.
+- No authorised external SwiftShip/FedEx system was available or connected. External interoperability is unverified.
+- OpenAI and Ollama live calls were not verified. Gemini can fail; unavailable cases remain separately reported rather than relabelled as successful local or live-AI results.
+- The reference fixture reseeds on restart. Docker validation demonstrates local Compose behavior, not production deployment readiness.
+- Pytest emitted dependency/runtime deprecation warnings for Starlette/httpx integration and Python 3.15 asyncio event-loop policy APIs; no check failed.
+
+See [the usage declaration](docs/usage-declaration.md), [design summary](docs/design-document.md), and [limitations](docs/limitations.md) for submission context.

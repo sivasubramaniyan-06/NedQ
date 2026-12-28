@@ -1,0 +1,12 @@
+{
+  "unseen-healthy-evening-window": {"incident": false, "mechanism": "healthy", "domains": []},
+  "unseen-low-demand-mixed-status": {"incident": false, "mechanism": "business_volume", "domains": []},
+  "unseen-missing-variable-window": {"incident": true, "mechanism": "missing_records", "domains": ["reconciliation"]},
+  "unseen-duplicate-heavy-window": {"incident": true, "mechanism": "duplicate_records", "domains": ["reconciliation"]},
+  "unseen-filter-east-and-compact-window": {"incident": true, "mechanism": "incorrect_filter", "domains": ["reconciliation", "data_quality"]},
+  "unseen-worker-error-and-recovery-window": {"incident": true, "mechanism": "pipeline_failure", "domains": ["pipeline"]},
+  "unseen-slow-ingestion-region-window": {"incident": true, "mechanism": "delayed_ingestion", "domains": ["freshness", "data_quality"]},
+  "unseen-schema-and-validation-window": {"incident": true, "mechanism": "schema_mismatch", "domains": ["pipeline"]},
+  "unseen-dependency-and-telemetry-window": {"incident": true, "mechanism": "dependency_unavailable", "domains": ["availability"]},
+  "unseen-stale-green-pipeline-window": {"incident": true, "mechanism": "stale_analytics", "domains": ["freshness", "data_quality"]}
+}

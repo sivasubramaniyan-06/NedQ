@@ -1,0 +1,10 @@
+{
+  "hb-healthy-south-east": {"incident": false, "mechanism": "healthy", "domains": []},
+  "hb-low-demand-window": {"incident": false, "mechanism": "business_volume", "domains": []},
+  "hb-missing-31-percent": {"incident": true, "mechanism": "missing_records", "domains": ["reconciliation"]},
+  "hb-duplicate-23-percent": {"incident": true, "mechanism": "duplicate_records", "domains": ["reconciliation"]},
+  "hb-filter-south-region": {"incident": true, "mechanism": "incorrect_filter", "domains": ["reconciliation", "data_quality"]},
+  "hb-failed-pipeline-check": {"incident": true, "mechanism": "pipeline_failure", "domains": ["pipeline"]},
+  "hb-slow-ingestion-one-tick": {"incident": true, "mechanism": "delayed_ingestion", "domains": ["freshness", "data_quality"]},
+  "hb-schema-status-fields": {"incident": true, "mechanism": "schema_mismatch", "domains": ["pipeline"]}
+}

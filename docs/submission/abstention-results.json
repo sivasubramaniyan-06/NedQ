@@ -1,0 +1,34 @@
+[
+  {
+    "scenario": "low_demand",
+    "investigation_id": "inv-445ddf14",
+    "status": "insufficient_evidence",
+    "classification": {
+      "classification": "false_alarm_for_processing_loss",
+      "evidence_ids": [
+        "ev-fe084c47a48d9d11"
+      ],
+      "summary": "Source and processed identities match; a volume drop alone does not establish processing loss."
+    },
+    "critic_status": "needs_evidence",
+    "package_status": "blocked",
+    "options": 0,
+    "reconciliation_match": true
+  },
+  {
+    "scenario": "incomplete_evidence",
+    "investigation_id": "inv-08ef487a",
+    "status": "insufficient_evidence",
+    "classification": {
+      "classification": "observed_data_anomaly",
+      "evidence_ids": [
+        "ev-764e833047f2fd6b"
+      ],
+      "summary": "Reconciliation reports a data difference."
+    },
+    "critic_status": "needs_evidence",
+    "package_status": "blocked",
+    "options": 0,
+    "reconciliation_match": false
+  }
+]

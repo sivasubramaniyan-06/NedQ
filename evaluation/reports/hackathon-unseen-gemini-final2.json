@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "status": "executed",
+  "generated_at": "2026-12-23T12:53:36.378018+00:00",
+  "engine_commit": "1c76508",
+  "engine_tag": "nedq-engine-frozen-gemini-ready",
+  "scenario_count": 10,
+  "runtime_modes": [
+    "live_ai",
+    "provider_unavailable",
+    "unknown"
+  ],
+  "metrics": {
+    "detection_accuracy": 1.0,
+    "root_cause_accuracy": 0.4,
+    "false_positive_count": 0,
+    "evidence_validity_rate": 0.3,
+    "mean_latency_seconds": 6.848,
+    "token_usage": {
+      "input_tokens": 142155,
+      "output_tokens": 6286,
+      "requests": 23
+    }
+  },
+  "limitations": [
+    "Finite local synthetic scenarios; no claim of production generalization.",
+    "Root-cause correctness is a keyword-mechanism heuristic, not independent expert grading.",
+    "Live provider status is reported only for investigations that completed under the configured runtime.",
+    "Health runtime mode: live_ai."
+  ],
+  "results": [
+    {
+      "scenario_id": "unseen-healthy-evening-window",
+      "fault": null,
+      "options": {},
+      "detected": false,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "expected_incident": false,
+      "latency_seconds": 0.037,
+      "tool_calls": 0,
+      "runtime_mode": "unknown",
+      "investigation_status": null,
+      "token_usage": {},
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-low-demand-mixed-status",
+      "fault": "low_demand",
+      "options": {
+        "status_mix": "delivered-heavy"
+      },
+      "detected": false,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "expected_incident": false,
+      "latency_seconds": 0.043,
+      "tool_calls": 0,
+      "runtime_mode": "unknown",
+      "investigation_status": null,
+      "token_usage": {},
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-missing-variable-window",
+      "fault": "missing_records",
+      "options": {
+        "ratio": 0.43,
+        "region": "east"
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": true,
+      "expected_incident": true,
+      "latency_seconds": 20.612,
+      "tool_calls": 4,
+      "runtime_mode": "live_ai",
+      "investigation_status": "completed",
+      "token_usage": {
+        "input": 40512,
+        "output": 2146,
+        "requests": 7
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-duplicate-heavy-window",
+      "fault": "duplicate_records",
+      "options": {
+        "ratio": 0.29,
+        "region": "north"
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": true,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 26.684,
+      "tool_calls": 6,
+      "runtime_mode": "live_ai",
+      "investigation_status": "insufficient_evidence",
+      "token_usage": {
+        "input": 67621,
+        "output": 2148,
+        "requests": 10
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-filter-east-and-compact-window",
+      "fault": "incorrect_filter",
+      "options": {
+        "excluded_region": "east",
+        "window_minutes": 45
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 14.294,
+      "tool_calls": 4,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": 34022,
+        "output": 1992,
+        "requests": 6
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-worker-error-and-recovery-window",
+      "fault": "failed_pipeline",
+      "options": {
+        "worker": "shipment-transform-v2",
+        "retry": false
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 1.287,
+      "tool_calls": 2,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": null,
+        "output": null,
+        "requests": 0
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-slow-ingestion-region-window",
+      "fault": "delayed_ingestion",
+      "options": {
+        "records_per_tick": 2,
+        "region": "west"
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 1.268,
+      "tool_calls": 2,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": null,
+        "output": null,
+        "requests": 0
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-schema-and-validation-window",
+      "fault": "schema_mismatch",
+      "options": {
+        "required_field": "shipment_status",
+        "reject_unknown": true
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 1.284,
+      "tool_calls": 2,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": null,
+        "output": null,
+        "requests": 0
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-dependency-and-telemetry-window",
+      "fault": "dependency_unavailable",
+      "options": {
+        "dependency": "postgres",
+        "latency_ms": 2800
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 1.276,
+      "tool_calls": 2,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": null,
+        "output": null,
+        "requests": 0
+      },
+      "error": null
+    },
+    {
+      "scenario_id": "unseen-stale-green-pipeline-window",
+      "fault": "stale_analytics",
+      "options": {
+        "watermark_lag_seconds": 2400
+      },
+      "detected": true,
+      "detection_correct": true,
+      "root_cause_correct": false,
+      "evidence_valid": false,
+      "expected_incident": true,
+      "latency_seconds": 1.693,
+      "tool_calls": 2,
+      "runtime_mode": "provider_unavailable",
+      "investigation_status": "provider_unavailable",
+      "token_usage": {
+        "input": null,
+        "output": null,
+        "requests": 0
+      },
+      "error": null
+    }
+  ]
+}

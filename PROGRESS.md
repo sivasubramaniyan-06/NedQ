@@ -2,4 +2,43 @@
 
 Repository started empty. Tooling detected: Python 3.15.2, Node 26.15.0, npm 11.21.3, Docker 29.10.1, Docker Compose v5.8.1. The working slice now contains a FastAPI backend, SQLite-backed isolated synthetic platform, separate control process, dashboard, contracts, and run/docs artifacts.
 
-Verified locally: baseline platform returns healthy live telemetry; isolated failed-pipeline and duplicate-record faults generate real NEDQ signals; NEDQ completes investigations with cited retrieved evidence IDs; the UI renders and can start an investigation. Automated checks: 9 Python tests, Ruff, ESLint, TypeScript, production Vite build, and `docker compose config --quiet` pass. The executed three-case evaluator reported detection 3/3, root-cause keyword match 2/2 incident cases, and valid evidence IDs 2/2 incident cases (local diagnostic mode). A full Compose launch is blocked by the Docker daemon not running. Actual OpenAI execution and SwiftShip interoperability remain unverified. The solution does not yet cover all requested Level 1 scope; see TASKS.md and docs/limitations.md.
+## Latest Docker verification (2026-12-23)
+
+Docker Desktop was available. Built and started the reference platform, backend, and frontend with Compose on loopback ports 8102, 8001, and 5180; the separate fault controller is exposed on 8103. Existing host listeners and unrelated containers were not stopped. All three containers reached healthy status, the frontend API proxy worked, and the backend connected to reference telemetry.
+
+Ran the synthetic `missing_records` fault with `local_diagnostic` and autonomous monitoring. NEDQ opened investigation `inv-c213ffae`, completed an 8-tool investigation, and cited two IDs from its returned evidence; after clearing the fault, reconciliation matched and active signals cleared. No hosted LLM was invoked.
+
+The backend's named volume retained the completed investigation across a backend-container restart. The reference database volume remained mounted and healthy, but the simulator resets/reseeds its synthetic fixture at process startup (reported record count 136 before restart, 80 after); this is documented and is not described as durable fixture persistence. Both services reconnected and passed health checks after restart.
+
+`./scripts/test` passes 61 tests, Ruff, ESLint, TypeScript, and the production build. Compose configuration validation passed. The Compose stack remains running. See `TEST_REPORT.md` for observed results and `QUICKSTART.md` for startup/shutdown commands.
+
+Earlier local-process verification on 2026-12-23 covered the reference platform, NEDQ backend, and frontend. Automated checks at that point passed: 54 tests, Ruff, ESLint, TypeScript, and the production frontend build.
+
+A real HTTP blind evaluation executed 15 scenarios: 12 training and 3 held-out, all in deterministic `local_diagnostic` mode. Training incident-detection accuracy was 100% (11/11 scoreable cases), failure-domain match was 87.5%, citation validity was 100%, and source shape was 100%. Held-out incident-detection accuracy was 100% (3/3), failure-domain match was 66.7%, citation validity was 100%, and source shape was 100%. Text phrase coverage and tool coverage are heuristics, not evidence of semantic root-cause truth; see `evaluation/reports/latest.json`.
+
+Gemini `gemini-3.5-flash-lite` was live-validated and used in the saved Gemini/hybrid evaluation runs. OpenAI and Ollama live execution remain unverified. SwiftShip interoperability remains unverified because no authorised external SwiftShip endpoint was connected.
+
+An independent 8-scenario frozen-engine suite was executed on 2026-12-23. The frozen baseline at `484e226` measured 100% detection accuracy, 50% mechanism accuracy, zero false positives, 75% evidence validity, and 0.214-second mean latency. Targeted fixes discovered by that run improved the rerun to 100% detection, 62.5% mechanism accuracy, zero false positives, 100% evidence validity, and 0.219-second mean latency. These are finite local synthetic results, not production generalization estimates.
+
+The live autonomous monitor opened multiple investigations for a live `failed_pipeline` signal and cleared active state after reset. Chromium frontend rendering passed. Gemini `gemini-3.5-flash-lite` was live-validated and used in the final unseen suite; it was not fully reliable across provider calls. SwiftShip interoperability remains unverified.
+
+The frozen hybrid architecture (`a69542e`) was evaluated against one fresh 12-case suite. Local mode: 100% detection, 50% root-cause accuracy, 100% evidence validity, 0.231s mean latency. Gemini mode: 100% detection, 33.3% root-cause accuracy, 58.3% evidence validity, 18.953s mean latency, 381,859 input and 18,858 output tokens. Five incident investigations were provider-unavailable. Hybrid mode: 100% detection, 58.3% root-cause accuracy, 100% evidence validity, 25.642s mean latency, 415,659 input and 26,028 output tokens. One investigation persisted explicit degraded fallback. These values are finite synthetic observations, not production generalization estimates.
+
+The frontend now exposes saved evaluation reports and real reference-platform data quality through backend APIs. The local SwiftShip contract parses as OpenAPI 3.1.0 with 16 paths, and 13 core inventory/telemetry routes were live-checked against the local reference platform. External SwiftShip interoperability remains unverified because no authorized external endpoint is configured.
+
+## Level 1 submission documentation audit (2026-12-24)
+
+Updated README, design summary, test report, limitations, release audit, and usage declaration from the saved 12-scenario comparison and verified Docker results. Added a Level 1 checklist. Design summary is 631 words and targets the four-page limit; final pagination still needs confirmation in the official template.
+
+Restarted the existing Compose services explicitly in local diagnostic mode to verify persisted investigation `inv-c213ffae`: investigation/events/evidence/diagnosis routes all returned HTTP 200; 29 events and 8 evidence records were accessible, and both supporting citations resolved. Common credential-pattern scan found no matches. No model calls were made. Services remain available on loopback ports 5180, 8001, 8102, and 8103.
+
+## Submission trace and advisory sample (2026-12-24)
+
+Exported actual sanitized API responses for `inv-c213ffae` to `docs/submission/investigation-trace-inv-c213ffae.json` and a human-readable trace. The export contains 8 tool actions, 3 hypotheses, 29 events, 8 evidence records, and the diagnosis (medium confidence band; numeric score unavailable). Its evidence snapshots include both 2-missing windowed results and a 31-missing unwindowed observation, which are disclosed as non-comparable rather than collapsed into a fabricated count.
+
+Added a static sample advisory approval package in JSON and Markdown, cited to returned evidence. It labels approval pending, identifies unresolved mechanism/count uncertainty, and has no execution path; no remediation was performed. README links these artifacts. No Gemini/API quota was used for export or documentation.
+## Level 2 development
+
+The Level 2 branch extends the read-only investigation engine with shared specialist state, deterministic evidence review, an isolated DuckDB digital twin, impact analysis, a critic and versioned human advisory decisions. The new workspace pages display recorded state and allow advisory export. The controller remains separate from the investigation registry.
+
+Baseline regression passed 61 tests plus lint, typecheck and build. The integrated suite passed 97 tests and five Playwright checks. All three local synthetic demonstrations passed. The held-out evaluation reached 95.83% detection and 66.67% mechanism classification; the mechanism target remains unmet. See [TEST_RESULTS.md](TEST_RESULTS.md), [EVALUATION_REPORT.md](EVALUATION_REPORT.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for details.
