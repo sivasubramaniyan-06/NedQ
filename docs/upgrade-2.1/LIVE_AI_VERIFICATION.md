@@ -2,6 +2,8 @@
 
 The smoke runner uses only synthetic shipment observations and an in-process connector fixture. It leaves the real investigation engine, registered tools, provider adapters, structured validation, option planner and independent critic in place. No application data or model response text is logged. The runner uses existing settings and does not modify credentials or provider selection.
 
+The adapter matrix below records the initial `verify_ai21.py` smoke run. It predates the later live Ollama blind challenge documented after the matrix.
+
 ```sh
 .venv-level2/bin/python scripts/verify_ai21.py
 .venv-level2/bin/python scripts/verify_ai21.py --live --smoke-only
@@ -23,3 +25,9 @@ Two Gemini validation runs returned unreachable, lasting 2,110.73 ms and 2,058.7
 Local diagnostic mode generated three deterministic hypotheses and retrieved service health, application logs and reconciliation via three registered reads. It completed with two supporting citations and produced filter correction and bounded replay options. The deterministic critic requested more evidence. No fallback, LLM calls or model tokens were recorded in this mode.
 
 These checks do not verify live hypothesis generation, model-selected tools, model interpretation, reasoning or independent LLM criticism. The separately verified [local MiniLM encoder](HUGGINGFACE_SETUP.md) is used solely for historical retrieval.
+
+## Later application-level Ollama verification
+
+A separate seeded blind challenge later used Ollama `qwen3:1.7b` for real structured inference: investigation `inv-19478bac`, 3 provider-reported requests, 8,099 input tokens, and 2,346 output tokens. The backend internal `llm_calls` counter reported 4 and is retained separately from provider usage. The diagnosis cited 20 destination violations under semantic rule R02; isolated simulation recovered all 20 affected records in its snapshot.
+
+The challenge answer was frozen, hidden truth revealed, and a comparison scorecard generated. The independent critic rejected the advisory, so approval remained blocked. This verifies a real local model path, not Gemini generation or a successful human approval.

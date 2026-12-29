@@ -15,6 +15,8 @@
 - **Gemini:** The configured key and model `gemini-3.5-flash-lite` are present, but live model generation returned HTTP 403. The key successfully listed Gemini models, including 2.5 and 3.x identifiers, and generation was also denied for `gemini-2.5-flash-lite` and `gemini-2.5-flash`. This indicates an API-key, project, billing, API enablement or restriction problem rather than a verified unsupported-model name. No key was exposed or changed. Live Gemini inference and model criticism remain unverified.
 - **Ollama:** Installed locally with existing models. `qwen3:1.7b` passed NEDQ provider connectivity and returned a real structured inference result: 5 hypotheses, 125 input tokens, 548 output tokens and one provider request.
 - **Native live AI:** The native application was restarted with `qwen3:1.7b` as Ollama provider. Investigation `inv-6d897d14` completed in live-AI mode with 3 LLM calls, 3 tool calls, 4787 input tokens, 1394 output tokens and 2 provider requests.
+- **Seeded blind challenge (separate later run):** With 100 shipments, 20% affected, incorrect destination mapping, high severity, all regions and replay seed 253, investigation `inv-19478bac` used real Ollama `qwen3:1.7b` structured inference. Provider usage reported 3 requests, 8,099 input tokens and 2,346 output tokens; the backend's `llm_calls` counter separately reported 4. The diagnosis cited 20 R02 destination violations; the isolated simulation recovered all 20 in its snapshot. The answer was frozen, truth revealed and compared. The independent critic rejected the advisory, so approval remained blocked (HTTP 409); no approval or target remediation is claimed.
+- **Separate randomized blind challenge:** Investigation `inv-b4282fae` independently completed answer freeze, reveal, comparison and scorecard generation. It is not part of the seeded challenge result.
 
 ## Evaluation
 
@@ -44,7 +46,7 @@
 
 ## Screenshot evidence
 
-High-resolution 1440-pixel-wide Playwright captures of Overview, Live Monitor, Agent Control Room, Root Cause Investigation, Evidence Explorer, Semantic Integrity, Incident Memory, Digital Twin Simulation Lab, Impact Intelligence, Approval Center, Blind Judge Console and Blind Challenge Results are saved under [docs/submission/screenshots](/Users/sivaailab/Documents/ChatGPT/NedQ/docs/submission/screenshots).
+High-resolution 1440-pixel-wide Playwright captures of Overview, Live Monitor, Agent Control Room, Root Cause Investigation, Evidence Explorer, Semantic Integrity, Incident Memory, Digital Twin Simulation Lab, Impact Intelligence, Approval Center, Blind Judge Console and Blind Challenge Results are saved under [docs/submission/screenshots](screenshots/).
 
 ## Remaining limitations
 
