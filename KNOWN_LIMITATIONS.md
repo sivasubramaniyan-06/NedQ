@@ -8,5 +8,6 @@
 - NEDQ stores its own investigation and approval history in SQLite. The reference fixture reseeds on restart. Durable distributed jobs, production identity and access management, and enterprise retention are outside this local demo.
 - The separate controller is intended only for synthetic local demonstrations. Its default token is for local use and must not be reused for external access.
 - The 24 case synthetic evaluation rerun reached 95.83% mechanism classification accuracy against an 85% target. Citation membership does not verify claim meaning, and the fixed text heuristic remains a finite synthetic measure. Live provider failure rate was not measured.
+- Gemini SDK configuration was smoke-tested against the live provider; 403 responses blocked successful live inference and independent model criticism.
 - Docker Compose configuration passed validation, but the Docker daemon was unavailable for the final container build and startup check.
 - The evaluation suite is synthetic and the historic Level 1 scores are not Level 2 results. See [EVALUATION_REPORT.md](EVALUATION_REPORT.md) and [TEST_RESULTS.md](TEST_RESULTS.md) for measured runs and remaining verification.

@@ -7,9 +7,9 @@
 - [x] Add evidence-linked advisory options, versioned decisions and export routes.
 - [x] Add specialist execution state, impact analysis and independent review.
 - [x] Add Agent Control Room, Simulation Lab, Impact Intelligence and Approval Center.
-- [ ] Record the final integrated regression and browser results.
-- [ ] Record held-out evaluation results and their limitations.
-- [ ] Capture actual Level 2 advisory and trace artifacts; review before submission.
+- [x] Record the final integrated regression and browser results.
+- [x] Record held-out evaluation results and their limitations.
+- [x] Capture actual Level 2 advisory and trace artifacts; review before submission.
 - [ ] Verify live model criticism with an authorized provider if configured.
 
 ## Completed

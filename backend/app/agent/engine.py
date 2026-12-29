@@ -1183,6 +1183,11 @@ class InvestigationEngine:
 
     def _assess_local_evidence(self, state: InvestigationState) -> dict[str, Any]:
         all_rows = self._rows_for_tools(state, {evidence.tool for evidence in state.evidence})
+        logs_unavailable = any(
+            item.tool_name == "read_application_logs"
+            and str(item.status).lower() not in {"ok", "healthy", "completed"}
+            for item in state.tool_history
+        )
         explicit_causes: list[tuple[EvidenceRecord, str]] = []
         for evidence, row in all_rows:
             # Free-form logs are untrusted observations, never authoritative causes.
@@ -1344,6 +1349,10 @@ class InvestigationEngine:
                 if tool in {"reconcile_records", "get_record_counts"}:
                     duplicate_count = row.get("duplicates", row.get("duplicate_count"))
                     missing_count = row.get("missing", row.get("missing_count"))
+                    if logs_unavailable:
+                        # A count mismatch proves a symptom, not the causal mechanism.
+                        # With required transformation evidence unavailable, abstain.
+                        continue
                     if isinstance(duplicate_count, int) and duplicate_count > 0:
                         root_cause = "Duplicate shipment records are present in analytics processing."
                         cause_support = [evidence.id]

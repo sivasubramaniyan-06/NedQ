@@ -21,8 +21,8 @@ Mode: deterministic local diagnostic; in-process synthetic telemetry. No languag
 | critic_invalid_proposal_rejection_rate | 1.0 |
 | invalid_approval_acceptances | 0 |
 | approval_policy_checks | 72 |
-| latency_ms_mean | 1.61 |
-| latency_ms_p95 | 2.88 |
+| latency_ms_mean | 1.34 |
+| latency_ms_p95 | 1.94 |
 | tool_calls_total | 187 |
 | tool_calls_mean | 7.79 |
 | model_calls | 0 |

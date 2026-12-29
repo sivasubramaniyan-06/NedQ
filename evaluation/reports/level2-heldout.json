@@ -37,8 +37,8 @@
     "critic_invalid_proposal_rejection_rate": 1.0,
     "invalid_approval_acceptances": 0,
     "approval_policy_checks": 72,
-    "latency_ms_mean": 1.61,
-    "latency_ms_p95": 2.88,
+    "latency_ms_mean": 1.34,
+    "latency_ms_p95": 1.94,
     "tool_calls_total": 187,
     "tool_calls_mean": 7.79,
     "model_calls": 0,
@@ -111,8 +111,8 @@
       "tool_calls": 11,
       "model_calls": 0,
       "telemetry_reads": 14,
-      "latency_ms": 1.92,
-      "evaluation_ms": 148.83,
+      "latency_ms": 1.94,
+      "evaluation_ms": 135.96,
       "scope_review_blocks": false
     },
     {
@@ -156,8 +156,8 @@
       "tool_calls": 10,
       "model_calls": 0,
       "telemetry_reads": 12,
-      "latency_ms": 2.11,
-      "evaluation_ms": 58.63,
+      "latency_ms": 1.68,
+      "evaluation_ms": 61.22,
       "scope_review_blocks": false
     },
     {
@@ -207,8 +207,8 @@
       "tool_calls": 12,
       "model_calls": 0,
       "telemetry_reads": 15,
-      "latency_ms": 2.49,
-      "evaluation_ms": 51.53,
+      "latency_ms": 1.88,
+      "evaluation_ms": 52.44,
       "scope_review_blocks": false
     },
     {
@@ -258,8 +258,8 @@
       "tool_calls": 12,
       "model_calls": 0,
       "telemetry_reads": 15,
-      "latency_ms": 1.86,
-      "evaluation_ms": 55.94,
+      "latency_ms": 1.89,
+      "evaluation_ms": 54.59,
       "scope_review_blocks": false
     },
     {
@@ -308,8 +308,8 @@
       "tool_calls": 11,
       "model_calls": 0,
       "telemetry_reads": 14,
-      "latency_ms": 2.33,
-      "evaluation_ms": 99.3,
+      "latency_ms": 2.34,
+      "evaluation_ms": 145.3,
       "scope_review_blocks": false
     },
     {
@@ -353,8 +353,8 @@
       "tool_calls": 6,
       "model_calls": 0,
       "telemetry_reads": 9,
-      "latency_ms": 0.91,
-      "evaluation_ms": 94.8,
+      "latency_ms": 1.0,
+      "evaluation_ms": 104.29,
       "scope_review_blocks": true
     },
     {
@@ -398,8 +398,8 @@
       "tool_calls": 6,
       "model_calls": 0,
       "telemetry_reads": 9,
-      "latency_ms": 0.9,
-      "evaluation_ms": 79.46,
+      "latency_ms": 1.09,
+      "evaluation_ms": 92.12,
       "scope_review_blocks": true
     },
     {
@@ -439,8 +439,8 @@
       "tool_calls": 6,
       "model_calls": 0,
       "telemetry_reads": 8,
-      "latency_ms": 1.11,
-      "evaluation_ms": 44.32,
+      "latency_ms": 1.31,
+      "evaluation_ms": 46.0,
       "scope_review_blocks": true
     },
     {
@@ -480,8 +480,8 @@
       "tool_calls": 6,
       "model_calls": 0,
       "telemetry_reads": 8,
-      "latency_ms": 1.1,
-      "evaluation_ms": 41.56,
+      "latency_ms": 1.07,
+      "evaluation_ms": 41.26,
       "scope_review_blocks": true
     },
     {
@@ -520,8 +520,8 @@
       "tool_calls": 5,
       "model_calls": 0,
       "telemetry_reads": 7,
-      "latency_ms": 0.95,
-      "evaluation_ms": 44.21,
+      "latency_ms": 1.0,
+      "evaluation_ms": 45.47,
       "scope_review_blocks": true
     },
     {
@@ -560,8 +560,8 @@
       "tool_calls": 5,
       "model_calls": 0,
       "telemetry_reads": 7,
-      "latency_ms": 0.98,
-      "evaluation_ms": 45.21,
+      "latency_ms": 1.05,
+      "evaluation_ms": 45.88,
       "scope_review_blocks": false
     },
     {
@@ -605,8 +605,8 @@
       "tool_calls": 10,
       "model_calls": 0,
       "telemetry_reads": 12,
-      "latency_ms": 2.08,
-      "evaluation_ms": 62.09,
+      "latency_ms": 1.64,
+      "evaluation_ms": 58.09,
       "scope_review_blocks": false
     },
     {
@@ -645,8 +645,8 @@
       "tool_calls": 5,
       "model_calls": 0,
       "telemetry_reads": 7,
-      "latency_ms": 1.41,
-      "evaluation_ms": 39.18,
+      "latency_ms": 0.91,
+      "evaluation_ms": 31.4,
       "scope_review_blocks": false
     },
     {
@@ -685,8 +685,8 @@
       "tool_calls": 5,
       "model_calls": 0,
       "telemetry_reads": 7,
-      "latency_ms": 2.1,
-      "evaluation_ms": 64.86,
+      "latency_ms": 1.01,
+      "evaluation_ms": 54.95,
       "scope_review_blocks": false
     },
     {
@@ -725,8 +725,8 @@
       "tool_calls": 5,
       "model_calls": 0,
       "telemetry_reads": 6,
-      "latency_ms": 0.87,
-      "evaluation_ms": 12.89,
+      "latency_ms": 0.75,
+      "evaluation_ms": 10.62,
       "scope_review_blocks": true
     },
     {
@@ -765,8 +765,8 @@
       "tool_calls": 5,
       "model_calls": 0,
       "telemetry_reads": 9,
-      "latency_ms": 1.2,
-      "evaluation_ms": 62.44,
+      "latency_ms": 0.86,
+      "evaluation_ms": 58.76,
       "scope_review_blocks": true
     },
     {
@@ -816,8 +816,8 @@
       "tool_calls": 12,
       "model_calls": 0,
       "telemetry_reads": 15,
-      "latency_ms": 2.49,
-      "evaluation_ms": 53.56,
+      "latency_ms": 1.91,
+      "evaluation_ms": 53.2,
       "scope_review_blocks": false
     },
     {
@@ -856,8 +856,8 @@
       "tool_calls": 5,
       "model_calls": 0,
       "telemetry_reads": 7,
-      "latency_ms": 1.1,
-      "evaluation_ms": 43.65,
+      "latency_ms": 0.92,
+      "evaluation_ms": 43.92,
       "scope_review_blocks": false
     },
     {
@@ -890,8 +890,8 @@
       "tool_calls": 0,
       "model_calls": 0,
       "telemetry_reads": 2,
-      "latency_ms": 0.06,
-      "evaluation_ms": 45.26,
+      "latency_ms": 0.05,
+      "evaluation_ms": 44.22,
       "scope_review_blocks": true
     },
     {
@@ -942,8 +942,8 @@
       "tool_calls": 11,
       "model_calls": 0,
       "telemetry_reads": 14,
-      "latency_ms": 1.94,
-      "evaluation_ms": 179.91,
+      "latency_ms": 1.68,
+      "evaluation_ms": 160.29,
       "scope_review_blocks": false
     },
     {
@@ -992,8 +992,8 @@
       "tool_calls": 11,
       "model_calls": 0,
       "telemetry_reads": 14,
-      "latency_ms": 1.72,
-      "evaluation_ms": 66.2,
+      "latency_ms": 1.66,
+      "evaluation_ms": 58.23,
       "scope_review_blocks": false
     },
     {
@@ -1037,8 +1037,8 @@
       "tool_calls": 10,
       "model_calls": 0,
       "telemetry_reads": 12,
-      "latency_ms": 3.19,
-      "evaluation_ms": 97.1,
+      "latency_ms": 1.82,
+      "evaluation_ms": 80.75,
       "scope_review_blocks": false
     },
     {
@@ -1082,8 +1082,8 @@
       "tool_calls": 6,
       "model_calls": 0,
       "telemetry_reads": 9,
-      "latency_ms": 0.92,
-      "evaluation_ms": 119.98,
+      "latency_ms": 0.87,
+      "evaluation_ms": 108.67,
       "scope_review_blocks": true
     },
     {
@@ -1133,8 +1133,8 @@
       "tool_calls": 12,
       "model_calls": 0,
       "telemetry_reads": 15,
-      "latency_ms": 2.88,
-      "evaluation_ms": 86.63,
+      "latency_ms": 1.82,
+      "evaluation_ms": 61.86,
       "scope_review_blocks": false
     }
   ]

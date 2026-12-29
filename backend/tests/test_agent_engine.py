@@ -271,6 +271,44 @@ async def test_local_mode_uses_transparent_deterministic_policy_and_stays_conser
 
 
 @pytest.mark.asyncio
+async def test_incomplete_log_evidence_does_not_promote_reconciliation_mechanism() -> None:
+    class IncompleteRegistry(Registry):
+        async def execute(
+            self, name: str, arguments: dict[str, Any], context: dict[str, Any]
+        ) -> Any:
+            if name == "read_application_logs":
+                return SimpleNamespace(
+                    status="unavailable",
+                    duration_ms=2,
+                    data={"error": "structured log source unavailable"},
+                    evidence=None,
+                )
+            result = await super().execute(name, arguments, context)
+            if name == "reconcile_records":
+                result.evidence.raw = {
+                    "service": "analytics",
+                    "match": False,
+                    "missing": 3,
+                    "duplicates": 0,
+                    "difference": 3,
+                }
+            return result
+
+    registry = IncompleteRegistry(dynamic="reconcile_records")
+    state = await InvestigationEngine(registry, LocalDiagnosticProvider()).run(
+        {
+            "service": "analytics",
+            "domain": "reconciliation",
+            "summary": "Source and processed shipment record counts differ.",
+        }
+    )
+
+    assert state.diagnosis is not None
+    assert state.diagnosis.confidence_band.value == "insufficient_evidence"
+    assert state.diagnosis.root_cause == "Insufficient evidence to establish a root cause."
+
+
+@pytest.mark.asyncio
 async def test_different_signal_domains_take_different_local_investigation_paths() -> None:
     data_registry = Registry(dynamic="reconcile_records")
     data_state = await InvestigationEngine(data_registry, LocalDiagnosticProvider()).run(

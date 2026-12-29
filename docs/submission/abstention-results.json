@@ -1,12 +1,12 @@
 [
   {
     "scenario": "low_demand",
-    "investigation_id": "inv-445ddf14",
+    "investigation_id": "inv-6f008db1",
     "status": "insufficient_evidence",
     "classification": {
       "classification": "false_alarm_for_processing_loss",
       "evidence_ids": [
-        "ev-fe084c47a48d9d11"
+        "ev-7449a756823f8f64"
       ],
       "summary": "Source and processed identities match; a volume drop alone does not establish processing loss."
     },
@@ -17,12 +17,12 @@
   },
   {
     "scenario": "incomplete_evidence",
-    "investigation_id": "inv-08ef487a",
+    "investigation_id": "inv-7beeb552",
     "status": "insufficient_evidence",
     "classification": {
       "classification": "observed_data_anomaly",
       "evidence_ids": [
-        "ev-764e833047f2fd6b"
+        "ev-b3b509a919c371dd"
       ],
       "summary": "Reconciliation reports a data difference."
     },

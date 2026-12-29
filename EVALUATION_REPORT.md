@@ -22,7 +22,7 @@ The harness patches the read-only connector with synthetic telemetry. Only telem
 | Simulation identity checks | 23/23 |
 | Invalid critic proposals blocked | 24/24 |
 | Invalid approvals accepted | 0/72 |
-| Engine latency, mean / p95 | 1.61 ms / 2.88 ms in the recorded run |
+| Engine latency, mean / p95 | 1.34 ms / 1.94 ms in the recorded run |
 | Tool calls / model calls / tokens | 187 / 0 / 0 |
 | Live provider failure rate | Unmeasured |
 

@@ -1,90 +1,110 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NEDQ advisory pkg-1fcf8c25fa2f · version 1</title><style>body{font:16px/1.5 system-ui,sans-serif;color:#17243a;max-width:960px;margin:36px auto;padding:0 20px}header{border-bottom:2px solid #315daa}section{margin:24px 0}h2{font-size:18px;color:#315daa}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;padding:14px;border-radius:6px;font:14px/1.5 system-ui,sans-serif}</style></head><body><header><h1>NEDQ advisory pkg-1fcf8c25fa2f · version 1</h1><p>NEDQ is advisory only. Approval does not execute changes.</p></header><section><h2>Created At</h2><pre>2026-12-27T16:27:41.942204+00:00</pre></section><section><h2>Incident Id</h2><pre>sig-reconciliation-analytics-pipeline</pre></section><section><h2>Investigation Id</h2><pre>inv-05aab7b2</pre></section><section><h2>Source Digest</h2><pre>7f07845e5723aae3a2d840d6507e337c0f3b40796f0ed64bd83baf65b85b327a</pre></section><section><h2>Summary</h2><pre>Record reconciliation reports 18 missing, 0 duplicates, and a count difference of 18.</pre></section><section><h2>Severity</h2><pre>high</pre></section><section><h2>Failure Domain</h2><pre>reconciliation</pre></section><section><h2>Affected Services</h2><pre>[
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NEDQ advisory pkg-796bef4f3853 · version 1</title><style>body{font:16px/1.5 system-ui,sans-serif;color:#17243a;max-width:960px;margin:36px auto;padding:0 20px}header{border-bottom:2px solid #315daa}section{margin:24px 0}h2{font-size:18px;color:#315daa}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;padding:14px;border-radius:6px;font:14px/1.5 system-ui,sans-serif}</style></head><body><header><h1>NEDQ advisory pkg-796bef4f3853 · version 1</h1><p>NEDQ is advisory only. Approval does not execute changes.</p></header><section><h2>Created At</h2><pre>2026-12-29T10:57:59.180711+00:00</pre></section><section><h2>Incident Id</h2><pre>sig-reconciliation-analytics-pipeline</pre></section><section><h2>Investigation Id</h2><pre>inv-1d56e846</pre></section><section><h2>Source Digest</h2><pre>e645e56ee97237e5adbe562697527c3942e6e052d585f8f45771ff53de53a341</pre></section><section><h2>Summary</h2><pre>Record reconciliation reports 29 missing, 0 duplicates, and a count difference of 29.</pre></section><section><h2>Severity</h2><pre>high</pre></section><section><h2>Failure Domain</h2><pre>reconciliation</pre></section><section><h2>Affected Services</h2><pre>[
   &quot;analytics-pipeline&quot;
 ]</pre></section><section><h2>Timeline</h2><pre>[
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.619648+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.447921+00:00&quot;,
     &quot;kind&quot;: &quot;signal&quot;,
-    &quot;summary&quot;: &quot;Record reconciliation reports 18 missing, 0 duplicates, and a count difference of 18.&quot;,
+    &quot;summary&quot;: &quot;Record reconciliation reports 29 missing, 0 duplicates, and a count difference of 29.&quot;,
     &quot;evidence_ids&quot;: [],
     &quot;uncertain&quot;: false
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.654112+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.480181+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved get service health (service=analytics-pipeline).&quot;,
     &quot;tool&quot;: &quot;get_service_health&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-272be3cdec0b16cb&quot;
+      &quot;ev-e7f0f764506452ad&quot;
     ],
     &quot;uncertain&quot;: true
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.664061+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.491376+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved get service dependencies (service=analytics-pipeline).&quot;,
     &quot;tool&quot;: &quot;get_service_dependencies&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-b41e7eb4097c6a26&quot;
+      &quot;ev-197882e66ed07209&quot;
     ],
     &quot;uncertain&quot;: true
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.679836+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.507694+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved reconcile records (unfiltered read).&quot;,
     &quot;tool&quot;: &quot;reconcile_records&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;uncertain&quot;: true
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.693358+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.520699+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved read application logs (limit=100, service=analytics-pipeline).&quot;,
     &quot;tool&quot;: &quot;read_application_logs&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-43bcf37ec6be2951&quot;
+      &quot;ev-52e32a3b1fe1c04e&quot;
     ],
     &quot;uncertain&quot;: true
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.706176+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.534144+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved get pipeline status (service=analytics-pipeline).&quot;,
     &quot;tool&quot;: &quot;get_pipeline_status&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-0c04769d21e9c6df&quot;
+      &quot;ev-3f391f7627dc80b3&quot;
     ],
     &quot;uncertain&quot;: true
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.719819+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.550642+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved compare schema versions (limit=100, service=analytics-pipeline).&quot;,
     &quot;tool&quot;: &quot;compare_schema_versions&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-fcdb7bb562df652b&quot;
+      &quot;ev-d5c4282754e3a043&quot;
     ],
     &quot;uncertain&quot;: true
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.734457+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.565160+00:00&quot;,
+    &quot;kind&quot;: &quot;evidence&quot;,
+    &quot;summary&quot;: &quot;Retrieved get pipeline runs (limit=100).&quot;,
+    &quot;tool&quot;: &quot;get_pipeline_runs&quot;,
+    &quot;evidence_ids&quot;: [
+      &quot;ev-7962920bc6f9052c&quot;
+    ],
+    &quot;uncertain&quot;: true
+  },
+  {
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.584654+00:00&quot;,
+    &quot;kind&quot;: &quot;evidence&quot;,
+    &quot;summary&quot;: &quot;Retrieved get recent deployments (limit=100, service=analytics-pipeline).&quot;,
+    &quot;tool&quot;: &quot;get_recent_deployments&quot;,
+    &quot;evidence_ids&quot;: [
+      &quot;ev-b13a002f2ebaa589&quot;
+    ],
+    &quot;uncertain&quot;: true
+  },
+  {
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.600697+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved check data freshness (service=analytics-pipeline).&quot;,
     &quot;tool&quot;: &quot;check_data_freshness&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-27ee461425cddfec&quot;
+      &quot;ev-a7acd0d57112794d&quot;
     ],
     &quot;uncertain&quot;: true
   },
   {
-    &quot;at&quot;: &quot;2026-12-27T16:27:41.749447+00:00&quot;,
+    &quot;at&quot;: &quot;2026-12-29T10:57:58.615651+00:00&quot;,
     &quot;kind&quot;: &quot;evidence&quot;,
     &quot;summary&quot;: &quot;Retrieved inspect data quality (limit=100, service=analytics-pipeline).&quot;,
     &quot;tool&quot;: &quot;inspect_data_quality&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-f9e883436391ff77&quot;
+      &quot;ev-597237ba24083efe&quot;
     ],
     &quot;uncertain&quot;: true
   }
@@ -99,7 +119,7 @@
     &quot;step&quot;: &quot;failure_mechanism&quot;,
     &quot;claim&quot;: &quot;Retrieved application telemetry reports a transformation filter excluding eligible records.&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-43bcf37ec6be2951&quot;
+      &quot;ev-52e32a3b1fe1c04e&quot;
     ],
     &quot;status&quot;: &quot;supported&quot;
   },
@@ -107,7 +127,7 @@
     &quot;step&quot;: &quot;affected_component&quot;,
     &quot;claim&quot;: &quot;Retrieved telemetry identifies analytics-pipeline as an observed component.&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;status&quot;: &quot;supported&quot;
   },
@@ -121,47 +141,70 @@
     &quot;step&quot;: &quot;observed_signal&quot;,
     &quot;claim&quot;: &quot;Retrieved inspect data quality telemetry provides an observation relevant to the reported signal.&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-f9e883436391ff77&quot;
+      &quot;ev-597237ba24083efe&quot;
     ],
     &quot;status&quot;: &quot;supported&quot;
   }
 ]</pre></section><section><h2>Confidence</h2><pre>medium</pre></section><section><h2>Supporting Evidence</h2><pre>[
   {
-    &quot;id&quot;: &quot;ev-43bcf37ec6be2951&quot;,
-    &quot;source&quot;: &quot;http://127.0.0.1:18100/api/v1/logs&quot;,
+    &quot;id&quot;: &quot;ev-52e32a3b1fe1c04e&quot;,
+    &quot;source&quot;: &quot;http://127.0.0.1:18121/api/v1/logs&quot;,
     &quot;tool&quot;: &quot;read_application_logs&quot;,
     &quot;kind&quot;: &quot;read_application_logs&quot;,
     &quot;summary&quot;: &quot;Retrieved read application logs (limit=100, service=analytics-pipeline).&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-27T16:27:41.693358+00:00&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-29T10:57:58.520699+00:00&quot;,
     &quot;supports&quot;: [],
     &quot;raw&quot;: {
       &quot;items&quot;: [
         {
-          &quot;id&quot;: &quot;log_2be580a747d7&quot;,
-          &quot;timestamp&quot;: &quot;2026-12-27T16:27:41.201530Z&quot;,
+          &quot;id&quot;: &quot;log_663498575218&quot;,
+          &quot;timestamp&quot;: &quot;2026-12-29T10:57:56.947328Z&quot;,
+          &quot;service&quot;: &quot;analytics-pipeline&quot;,
+          &quot;severity&quot;: &quot;INFO&quot;,
+          &quot;message&quot;: &quot;Shipment analytics aggregate completed.&quot;,
+          &quot;attributes&quot;: {
+            &quot;records_in&quot;: 84,
+            &quot;records_out&quot;: 55
+          }
+        },
+        {
+          &quot;id&quot;: &quot;log_1564fb0e93c3&quot;,
+          &quot;timestamp&quot;: &quot;2026-12-29T10:57:56.947000Z&quot;,
+          &quot;service&quot;: &quot;analytics-pipeline&quot;,
+          &quot;severity&quot;: &quot;WARN&quot;,
+          &quot;message&quot;: &quot;Transformation filter excluded eligible shipment records from one region.&quot;,
+          &quot;attributes&quot;: {
+            &quot;excluded_records&quot;: 29,
+            &quot;records_in&quot;: 84,
+            &quot;records_out&quot;: 55
+          }
+        },
+        {
+          &quot;id&quot;: &quot;log_c32ad7602128&quot;,
+          &quot;timestamp&quot;: &quot;2026-12-29T10:57:53.355591Z&quot;,
           &quot;service&quot;: &quot;analytics-pipeline&quot;,
           &quot;severity&quot;: &quot;INFO&quot;,
           &quot;message&quot;: &quot;Shipment analytics aggregate completed.&quot;,
           &quot;attributes&quot;: {
             &quot;records_in&quot;: 80,
-            &quot;records_out&quot;: 62
+            &quot;records_out&quot;: 52
           }
         },
         {
-          &quot;id&quot;: &quot;log_e6d865c0b22d&quot;,
-          &quot;timestamp&quot;: &quot;2026-12-27T16:27:41.201432Z&quot;,
+          &quot;id&quot;: &quot;log_5891d5780f22&quot;,
+          &quot;timestamp&quot;: &quot;2026-12-29T10:57:53.355499Z&quot;,
           &quot;service&quot;: &quot;analytics-pipeline&quot;,
           &quot;severity&quot;: &quot;WARN&quot;,
           &quot;message&quot;: &quot;Transformation filter excluded eligible shipment records from one region.&quot;,
           &quot;attributes&quot;: {
-            &quot;excluded_records&quot;: 18,
+            &quot;excluded_records&quot;: 28,
             &quot;records_in&quot;: 80,
-            &quot;records_out&quot;: 62
+            &quot;records_out&quot;: 52
           }
         },
         {
-          &quot;id&quot;: &quot;log_8d95721e4d8c&quot;,
-          &quot;timestamp&quot;: &quot;2026-12-27T16:27:41.197032Z&quot;,
+          &quot;id&quot;: &quot;log_be5eda29f086&quot;,
+          &quot;timestamp&quot;: &quot;2026-12-29T10:57:53.352000Z&quot;,
           &quot;service&quot;: &quot;analytics-pipeline&quot;,
           &quot;severity&quot;: &quot;INFO&quot;,
           &quot;message&quot;: &quot;Shipment analytics aggregate completed.&quot;,
@@ -176,38 +219,38 @@
     &quot;reliability&quot;: null
   },
   {
-    &quot;id&quot;: &quot;ev-f9e883436391ff77&quot;,
-    &quot;source&quot;: &quot;http://127.0.0.1:18100/api/v1/data-quality&quot;,
+    &quot;id&quot;: &quot;ev-597237ba24083efe&quot;,
+    &quot;source&quot;: &quot;http://127.0.0.1:18121/api/v1/data-quality&quot;,
     &quot;tool&quot;: &quot;inspect_data_quality&quot;,
     &quot;kind&quot;: &quot;inspect_data_quality&quot;,
     &quot;summary&quot;: &quot;Retrieved inspect data quality (limit=100, service=analytics-pipeline).&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-27T16:27:41.749447+00:00&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-29T10:57:58.615651+00:00&quot;,
     &quot;supports&quot;: [],
     &quot;raw&quot;: {
       &quot;service&quot;: &quot;analytics-pipeline&quot;,
-      &quot;observed_at&quot;: &quot;2026-12-27T16:27:41.748771Z&quot;,
-      &quot;freshness_seconds&quot;: 0,
+      &quot;observed_at&quot;: &quot;2026-12-29T10:57:58.615062Z&quot;,
+      &quot;freshness_seconds&quot;: 1,
       &quot;freshness_status&quot;: &quot;current&quot;,
-      &quot;source_records&quot;: 80,
-      &quot;analytics_records&quot;: 62,
-      &quot;source_count&quot;: 80,
-      &quot;analytics_count&quot;: 62,
+      &quot;source_records&quot;: 84,
+      &quot;analytics_records&quot;: 55,
+      &quot;source_count&quot;: 84,
+      &quot;analytics_count&quot;: 55,
       &quot;duplicate_count&quot;: 0,
-      &quot;missing_count&quot;: 18,
-      &quot;completeness_ratio&quot;: 0.775,
+      &quot;missing_count&quot;: 29,
+      &quot;completeness_ratio&quot;: 0.6548,
       &quot;reconciliation_match&quot;: false,
       &quot;pipeline_status&quot;: &quot;healthy&quot;,
-      &quot;checked_at&quot;: &quot;2026-12-27T16:27:41.748777Z&quot;
+      &quot;checked_at&quot;: &quot;2026-12-29T10:57:58.615066Z&quot;
     },
     &quot;reliability&quot;: null
   },
   {
-    &quot;id&quot;: &quot;ev-dee4a9a3d6f0f3dc&quot;,
-    &quot;source&quot;: &quot;http://127.0.0.1:18100/api/v1/shipments/reconciliation&quot;,
+    &quot;id&quot;: &quot;ev-67ba71a9c124fff4&quot;,
+    &quot;source&quot;: &quot;http://127.0.0.1:18121/api/v1/shipments/reconciliation&quot;,
     &quot;tool&quot;: &quot;reconcile_records&quot;,
     &quot;kind&quot;: &quot;reconcile_records&quot;,
     &quot;summary&quot;: &quot;Retrieved reconcile records (unfiltered read).&quot;,
-    &quot;retrieved_at&quot;: &quot;2026-12-27T16:27:41.679836+00:00&quot;,
+    &quot;retrieved_at&quot;: &quot;2026-12-29T10:57:58.507694+00:00&quot;,
     &quot;supports&quot;: [
       &quot;local-source-path&quot;,
       &quot;local-processing-path&quot;
@@ -217,19 +260,19 @@
       &quot;eligibility&quot;: &quot;updated_at in [start,end); all shipments&quot;,
       &quot;aggregation&quot;: &quot;record_identity_count&quot;,
       &quot;sampling&quot;: &quot;complete&quot;,
-      &quot;source_records&quot;: 80,
-      &quot;analytics_records&quot;: 62,
-      &quot;source_count&quot;: 80,
-      &quot;analytics_count&quot;: 62,
-      &quot;difference&quot;: 18,
-      &quot;missing&quot;: 18,
-      &quot;missing_count&quot;: 18,
+      &quot;source_records&quot;: 84,
+      &quot;analytics_records&quot;: 55,
+      &quot;source_count&quot;: 84,
+      &quot;analytics_count&quot;: 55,
+      &quot;difference&quot;: 29,
+      &quot;missing&quot;: 29,
+      &quot;missing_count&quot;: 29,
       &quot;duplicates&quot;: 0,
       &quot;duplicate_count&quot;: 0,
       &quot;match&quot;: false,
-      &quot;window_start&quot;: &quot;2026-12-27T13:35:41.195723Z&quot;,
-      &quot;window_end&quot;: &quot;2026-12-27T16:27:41.679152Z&quot;,
-      &quot;checked_at&quot;: &quot;2026-12-27T16:27:41.679153Z&quot;
+      &quot;window_start&quot;: &quot;2026-12-29T10:00:19.351091Z&quot;,
+      &quot;window_end&quot;: &quot;2026-12-29T10:57:58.506971Z&quot;,
+      &quot;checked_at&quot;: &quot;2026-12-29T10:57:58.506972Z&quot;
     },
     &quot;reliability&quot;: null
   }
@@ -244,10 +287,10 @@
     &quot;status&quot;: &quot;supported&quot;,
     &quot;confidence&quot;: null,
     &quot;evidence_ids&quot;: [
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;supporting_evidence_ids&quot;: [
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;contradicting_evidence_ids&quot;: [],
     &quot;expected_observations&quot;: [
@@ -268,10 +311,10 @@
     &quot;status&quot;: &quot;supported&quot;,
     &quot;confidence&quot;: null,
     &quot;evidence_ids&quot;: [
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;supporting_evidence_ids&quot;: [
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;contradicting_evidence_ids&quot;: [],
     &quot;expected_observations&quot;: [
@@ -311,8 +354,8 @@
     &quot;title&quot;: &quot;Review and correct the transformation filter&quot;,
     &quot;rationale&quot;: &quot;A retrieved transformation log reports excluded eligible records and reconciliation confirms a mismatch.&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-43bcf37ec6be2951&quot;,
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-52e32a3b1fe1c04e&quot;,
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;prerequisites&quot;: [
       &quot;Confirm the intended eligibility policy and affected window.&quot;
@@ -343,7 +386,7 @@
     &quot;title&quot;: &quot;Review a bounded replay after filter correction&quot;,
     &quot;rationale&quot;: &quot;Reconciliation reports missing records. A bounded replay could restore them after the eligibility rule is verified and corrected.&quot;,
     &quot;evidence_ids&quot;: [
-      &quot;ev-dee4a9a3d6f0f3dc&quot;
+      &quot;ev-67ba71a9c124fff4&quot;
     ],
     &quot;prerequisites&quot;: [
       &quot;Correct the filter first and confirm stable record identifiers and replay bounds.&quot;
@@ -373,15 +416,29 @@
     {
       &quot;description&quot;: &quot;Source and processed record count difference in the observed window.&quot;,
       &quot;value&quot;: {
-        &quot;source&quot;: 80,
-        &quot;processed&quot;: 62,
-        &quot;difference&quot;: 18,
-        &quot;percent_of_source&quot;: 22.5,
-        &quot;window_start&quot;: &quot;2026-12-27T13:35:41.195723Z&quot;,
-        &quot;window_end&quot;: &quot;2026-12-27T16:27:41.679152Z&quot;
+        &quot;source&quot;: 84,
+        &quot;processed&quot;: 55,
+        &quot;difference&quot;: 29,
+        &quot;percent_of_source&quot;: 34.52,
+        &quot;window_start&quot;: &quot;2026-12-29T10:00:19.351091Z&quot;,
+        &quot;window_end&quot;: &quot;2026-12-29T10:57:58.506971Z&quot;
       },
       &quot;evidence_ids&quot;: [
-        &quot;ev-dee4a9a3d6f0f3dc&quot;
+        &quot;ev-67ba71a9c124fff4&quot;
+      ]
+    },
+    {
+      &quot;description&quot;: &quot;Source and processed record count difference in the observed window.&quot;,
+      &quot;value&quot;: {
+        &quot;source&quot;: 84,
+        &quot;processed&quot;: 55,
+        &quot;difference&quot;: 29,
+        &quot;percent_of_source&quot;: 34.52,
+        &quot;window_start&quot;: &quot;2026-12-29T10:00:19.351091Z&quot;,
+        &quot;window_end&quot;: &quot;2026-12-29T10:57:58.506971Z&quot;
+      },
+      &quot;evidence_ids&quot;: [
+        &quot;ev-764fa22870959105&quot;
       ]
     }
   ],
@@ -400,9 +457,9 @@
   &quot;regional_distribution&quot;: [
     {
       &quot;region&quot;: &quot;west&quot;,
-      &quot;missing_records&quot;: 18,
+      &quot;missing_records&quot;: 29,
       &quot;evidence_ids&quot;: [
-        &quot;ev-12a823581d57d467&quot;
+        &quot;ev-764fa22870959105&quot;
       ]
     }
   ]
@@ -411,39 +468,54 @@
     &quot;status&quot;: &quot;completed&quot;,
     &quot;operation&quot;: &quot;transformation_filter_correction&quot;,
     &quot;baseline&quot;: {
-      &quot;expected_records&quot;: 80,
-      &quot;output_records&quot;: 62,
+      &quot;expected_records&quot;: 84,
+      &quot;output_records&quot;: 55,
       &quot;recovered_records&quot;: 0,
-      &quot;remaining_missing&quot;: 18,
+      &quot;remaining_missing&quot;: 29,
       &quot;duplicate_records&quot;: 0,
       &quot;unexpected_records&quot;: 0,
       &quot;invalid_records&quot;: 0,
       &quot;contract_violations&quot;: 0,
-      &quot;correctness_ratio&quot;: 0.775,
-      &quot;latest_updated_at&quot;: &quot;2026-12-27T16:27:41.196854+00:00&quot;,
-      &quot;freshness_seconds&quot;: 0.618115
+      &quot;correctness_ratio&quot;: 0.6547619047619048,
+      &quot;corrupted_records&quot;: 0,
+      &quot;incorrect_field_values&quot;: 0,
+      &quot;business_rule_violations&quot;: 0,
+      &quot;error_rate&quot;: 0.34523809523809523,
+      &quot;field_recoveries&quot;: 0,
+      &quot;introduced_corruption&quot;: 0,
+      &quot;unverified_records&quot;: 0,
+      &quot;latest_updated_at&quot;: &quot;2026-12-29T10:57:14.349314+00:00&quot;,
+      &quot;freshness_seconds&quot;: 44.295634
     },
     &quot;simulated&quot;: {
-      &quot;expected_records&quot;: 80,
-      &quot;output_records&quot;: 80,
-      &quot;recovered_records&quot;: 18,
+      &quot;expected_records&quot;: 84,
+      &quot;output_records&quot;: 84,
+      &quot;recovered_records&quot;: 29,
       &quot;remaining_missing&quot;: 0,
       &quot;duplicate_records&quot;: 0,
       &quot;unexpected_records&quot;: 0,
       &quot;invalid_records&quot;: 0,
       &quot;contract_violations&quot;: 0,
       &quot;correctness_ratio&quot;: 1.0,
-      &quot;latest_updated_at&quot;: &quot;2026-12-27T16:27:41.196854+00:00&quot;,
-      &quot;freshness_seconds&quot;: 0.618115
+      &quot;corrupted_records&quot;: 0,
+      &quot;incorrect_field_values&quot;: 0,
+      &quot;business_rule_violations&quot;: 0,
+      &quot;error_rate&quot;: 0.0,
+      &quot;field_recoveries&quot;: 0,
+      &quot;introduced_corruption&quot;: 0,
+      &quot;unverified_records&quot;: 0,
+      &quot;latest_updated_at&quot;: &quot;2026-12-29T10:57:14.349314+00:00&quot;,
+      &quot;freshness_seconds&quot;: 44.295634
     },
     &quot;validation_passed&quot;: true,
-    &quot;duration_ms&quot;: 58.541,
+    &quot;duration_ms&quot;: 140.374,
     &quot;evidence_ids&quot;: [
-      &quot;ev-12a823581d57d467&quot;
+      &quot;ev-764fa22870959105&quot;
     ],
     &quot;assumptions&quot;: [
       &quot;Eligibility: updated_at in [start,end); all shipments&quot;,
       &quot;Shipment ID is the comparison key.&quot;,
+      &quot;Business contract logistics-v1.&quot;,
       &quot;Only the supplied snapshot window is evaluated.&quot;
     ],
     &quot;limitations&quot;: [
@@ -459,39 +531,54 @@
     &quot;status&quot;: &quot;completed&quot;,
     &quot;operation&quot;: &quot;idempotent_replay&quot;,
     &quot;baseline&quot;: {
-      &quot;expected_records&quot;: 80,
-      &quot;output_records&quot;: 62,
+      &quot;expected_records&quot;: 84,
+      &quot;output_records&quot;: 55,
       &quot;recovered_records&quot;: 0,
-      &quot;remaining_missing&quot;: 18,
+      &quot;remaining_missing&quot;: 29,
       &quot;duplicate_records&quot;: 0,
       &quot;unexpected_records&quot;: 0,
       &quot;invalid_records&quot;: 0,
       &quot;contract_violations&quot;: 0,
-      &quot;correctness_ratio&quot;: 0.775,
-      &quot;latest_updated_at&quot;: &quot;2026-12-27T16:27:41.196854+00:00&quot;,
-      &quot;freshness_seconds&quot;: 0.618115
+      &quot;correctness_ratio&quot;: 0.6547619047619048,
+      &quot;corrupted_records&quot;: 0,
+      &quot;incorrect_field_values&quot;: 0,
+      &quot;business_rule_violations&quot;: 0,
+      &quot;error_rate&quot;: 0.34523809523809523,
+      &quot;field_recoveries&quot;: 0,
+      &quot;introduced_corruption&quot;: 0,
+      &quot;unverified_records&quot;: 0,
+      &quot;latest_updated_at&quot;: &quot;2026-12-29T10:57:14.349314+00:00&quot;,
+      &quot;freshness_seconds&quot;: 44.295634
     },
     &quot;simulated&quot;: {
-      &quot;expected_records&quot;: 80,
-      &quot;output_records&quot;: 80,
-      &quot;recovered_records&quot;: 18,
+      &quot;expected_records&quot;: 84,
+      &quot;output_records&quot;: 84,
+      &quot;recovered_records&quot;: 29,
       &quot;remaining_missing&quot;: 0,
       &quot;duplicate_records&quot;: 0,
       &quot;unexpected_records&quot;: 0,
       &quot;invalid_records&quot;: 0,
       &quot;contract_violations&quot;: 0,
       &quot;correctness_ratio&quot;: 1.0,
-      &quot;latest_updated_at&quot;: &quot;2026-12-27T16:27:41.196854+00:00&quot;,
-      &quot;freshness_seconds&quot;: 0.618115
+      &quot;corrupted_records&quot;: 0,
+      &quot;incorrect_field_values&quot;: 0,
+      &quot;business_rule_violations&quot;: 0,
+      &quot;error_rate&quot;: 0.0,
+      &quot;field_recoveries&quot;: 0,
+      &quot;introduced_corruption&quot;: 0,
+      &quot;unverified_records&quot;: 0,
+      &quot;latest_updated_at&quot;: &quot;2026-12-29T10:57:14.349314+00:00&quot;,
+      &quot;freshness_seconds&quot;: 44.295634
     },
     &quot;validation_passed&quot;: true,
-    &quot;duration_ms&quot;: 56.47,
+    &quot;duration_ms&quot;: 145.974,
     &quot;evidence_ids&quot;: [
-      &quot;ev-12a823581d57d467&quot;
+      &quot;ev-764fa22870959105&quot;
     ],
     &quot;assumptions&quot;: [
       &quot;Eligibility: updated_at in [start,end); all shipments&quot;,
       &quot;Shipment ID is the comparison key.&quot;,
+      &quot;Business contract logistics-v1.&quot;,
       &quot;Only the supplied snapshot window is evaluated.&quot;
     ],
     &quot;limitations&quot;: [
@@ -508,9 +595,9 @@
   &quot;findings&quot;: [],
   &quot;critical_contradictions&quot;: [],
   &quot;evidence_ids&quot;: [
-    &quot;ev-43bcf37ec6be2951&quot;,
-    &quot;ev-dee4a9a3d6f0f3dc&quot;,
-    &quot;ev-f9e883436391ff77&quot;
+    &quot;ev-52e32a3b1fe1c04e&quot;,
+    &quot;ev-597237ba24083efe&quot;,
+    &quot;ev-67ba71a9c124fff4&quot;
   ],
   &quot;mode&quot;: &quot;deterministic&quot;,
   &quot;model&quot;: null
@@ -518,49 +605,207 @@
   &quot;mode&quot;: &quot;local_diagnostic&quot;,
   &quot;provider&quot;: &quot;local_diagnostic&quot;,
   &quot;model&quot;: null,
-  &quot;tool_calls&quot;: 9,
+  &quot;tool_calls&quot;: 11,
   &quot;llm_calls&quot;: 0,
   &quot;token_usage&quot;: {
     &quot;input&quot;: null,
     &quot;output&quot;: null,
     &quot;requests&quot;: 0
   }
-}</pre></section><section><h2>Investigation Trace</h2><pre>[
+}</pre></section><section><h2>Semantic Integrity</h2><pre>{
+  &quot;status&quot;: &quot;suspicious&quot;,
+  &quot;contract_version&quot;: &quot;logistics-v1&quot;,
+  &quot;source_count&quot;: 84,
+  &quot;processed_count&quot;: 55,
+  &quot;count_match&quot;: false,
+  &quot;identity_match&quot;: false,
+  &quot;affected_records&quot;: 0,
+  &quot;affected_percent&quot;: 0.0,
+  &quot;affected_fields&quot;: [],
+  &quot;affected_regions&quot;: {},
+  &quot;distribution&quot;: [
+    {
+      &quot;field&quot;: &quot;region&quot;,
+      &quot;category&quot;: &quot;east&quot;,
+      &quot;source_count&quot;: 17,
+      &quot;processed_count&quot;: 17,
+      &quot;change_pp&quot;: 10.671
+    },
+    {
+      &quot;field&quot;: &quot;region&quot;,
+      &quot;category&quot;: &quot;north&quot;,
+      &quot;source_count&quot;: 22,
+      &quot;processed_count&quot;: 22,
+      &quot;change_pp&quot;: 13.81
+    },
+    {
+      &quot;field&quot;: &quot;region&quot;,
+      &quot;category&quot;: &quot;south&quot;,
+      &quot;source_count&quot;: 16,
+      &quot;processed_count&quot;: 16,
+      &quot;change_pp&quot;: 10.043
+    },
+    {
+      &quot;field&quot;: &quot;region&quot;,
+      &quot;category&quot;: &quot;west&quot;,
+      &quot;source_count&quot;: 29,
+      &quot;processed_count&quot;: 0,
+      &quot;change_pp&quot;: -34.524
+    },
+    {
+      &quot;field&quot;: &quot;destination&quot;,
+      &quot;category&quot;: &quot;Chennai&quot;,
+      &quot;source_count&quot;: 16,
+      &quot;processed_count&quot;: 16,
+      &quot;change_pp&quot;: 10.043
+    },
+    {
+      &quot;field&quot;: &quot;destination&quot;,
+      &quot;category&quot;: &quot;Delhi&quot;,
+      &quot;source_count&quot;: 22,
+      &quot;processed_count&quot;: 22,
+      &quot;change_pp&quot;: 13.81
+    },
+    {
+      &quot;field&quot;: &quot;destination&quot;,
+      &quot;category&quot;: &quot;Kolkata&quot;,
+      &quot;source_count&quot;: 17,
+      &quot;processed_count&quot;: 17,
+      &quot;change_pp&quot;: 10.671
+    },
+    {
+      &quot;field&quot;: &quot;destination&quot;,
+      &quot;category&quot;: &quot;Mumbai&quot;,
+      &quot;source_count&quot;: 29,
+      &quot;processed_count&quot;: 0,
+      &quot;change_pp&quot;: -34.524
+    },
+    {
+      &quot;field&quot;: &quot;status&quot;,
+      &quot;category&quot;: &quot;delivered&quot;,
+      &quot;source_count&quot;: 36,
+      &quot;processed_count&quot;: 26,
+      &quot;change_pp&quot;: 4.416
+    },
+    {
+      &quot;field&quot;: &quot;status&quot;,
+      &quot;category&quot;: &quot;in_transit&quot;,
+      &quot;source_count&quot;: 48,
+      &quot;processed_count&quot;: 29,
+      &quot;change_pp&quot;: -4.416
+    }
+  ],
+  &quot;findings&quot;: [],
+  &quot;evidence_ids&quot;: [
+    &quot;ev-764fa22870959105&quot;
+  ],
+  &quot;confidence&quot;: &quot;insufficient_evidence&quot;,
+  &quot;uncertainty&quot;: [
+    &quot;Only unique matched IDs with authoritative source fields were compared. Some records remain unverified.&quot;
+  ],
+  &quot;observed_at&quot;: &quot;2026-12-29T10:57:58.644948Z&quot;
+}</pre></section><section><h2>Historical Incidents</h2><pre>[
   {
-    &quot;id&quot;: &quot;bbffe675-133e-43d5-9ec8-6edb48152a0d&quot;,
+    &quot;incident_id&quot;: &quot;sig-reconciliation-analytics-pipeline&quot;,
+    &quot;investigation_id&quot;: &quot;inv-e3b9865b&quot;,
+    &quot;failure_domain&quot;: &quot;reconciliation&quot;,
+    &quot;symptoms&quot;: &quot;Record reconciliation reports 20 missing, 0 duplicates, and a count difference of 20.&quot;,
+    &quot;root_cause&quot;: &quot;A transformation filter excluded eligible records from analytics processing.&quot;,
+    &quot;evidence_summary&quot;: &quot;read_application_logs Retrieved read application logs (limit=100, service=analytics-pipeline). · inspect_data_quality Retrieved inspect data quality (limit=100, service=analytics-pipeline). · reconcile_records Retrieved reconcile records (unfiltered read).&quot;,
+    &quot;recommendation&quot;: &quot;Review and correct the transformation filter&quot;,
+    &quot;option_id&quot;: &quot;correct-filter&quot;,
+    &quot;validation_results&quot;: &quot;transformation_filter_correction completed (validation passed = True) · idempotent_replay completed (validation passed = True)&quot;,
+    &quot;review_status&quot;: &quot;approved&quot;,
+    &quot;model_version&quot;: &quot;1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;,
+    &quot;embedding_version&quot;: &quot;minilm-mean-l2-256-v1:1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;,
+    &quot;timestamp&quot;: &quot;2026-12-29T01:35:16.679282+00:00&quot;,
+    &quot;source&quot;: &quot;Approval pkg-6b2c06f3e86f v1&quot;,
+    &quot;similarity&quot;: 0.914728,
+    &quot;comparison&quot;: &quot;Current evidence independently supports reviewing the same option. The earlier cause remains a lead only.&quot;,
+    &quot;current_evidence_ids&quot;: [
+      &quot;ev-52e32a3b1fe1c04e&quot;,
+      &quot;ev-67ba71a9c124fff4&quot;
+    ]
+  },
+  {
+    &quot;incident_id&quot;: &quot;sig-semantic_integrity-analytics-pipeline&quot;,
+    &quot;investigation_id&quot;: &quot;inv-d6aa972d&quot;,
+    &quot;failure_domain&quot;: &quot;semantic_integrity&quot;,
+    &quot;symptoms&quot;: &quot;Shipment field checks failed for 20 records in the observed window.&quot;,
+    &quot;root_cause&quot;: &quot;Destination mapping differs from the source region (destination, 20 shipments, R02).&quot;,
+    &quot;evidence_summary&quot;: &quot;get_record_snapshot Retrieved get record snapshot (end=2026-12-29T10:57:23.072887Z, limit=1000, start=2026-12-29T09:59:06.957441Z). · reconcile_records Retrieved reconcile records (unfiltered read).&quot;,
+    &quot;recommendation&quot;: &quot;Review destination mapping correction&quot;,
+    &quot;option_id&quot;: &quot;review-destination_mapping_correction&quot;,
+    &quot;validation_results&quot;: &quot;destination_mapping_correction completed (validation passed = True) · field_mapping_restoration completed (validation passed = True) · business_rule_correction completed (validation passed = True)&quot;,
+    &quot;review_status&quot;: &quot;approved&quot;,
+    &quot;model_version&quot;: &quot;1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;,
+    &quot;embedding_version&quot;: &quot;minilm-mean-l2-256-v1:1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;,
+    &quot;timestamp&quot;: &quot;2026-12-29T10:57:23.705725+00:00&quot;,
+    &quot;source&quot;: &quot;Approval pkg-c773df346430 v1&quot;,
+    &quot;similarity&quot;: 0.485102,
+    &quot;comparison&quot;: &quot;Current evidence does not independently support this recommendation.&quot;,
+    &quot;current_evidence_ids&quot;: []
+  },
+  {
+    &quot;incident_id&quot;: &quot;sig-semantic_integrity-analytics-pipeline&quot;,
+    &quot;investigation_id&quot;: &quot;inv-d53b599e&quot;,
+    &quot;failure_domain&quot;: &quot;semantic_integrity&quot;,
+    &quot;symptoms&quot;: &quot;Shipment field checks failed for 20 records in the observed window.&quot;,
+    &quot;root_cause&quot;: &quot;Destination mapping differs from the source region (destination, 20 shipments, R02).&quot;,
+    &quot;evidence_summary&quot;: &quot;get_record_snapshot Retrieved get record snapshot (end=2026-12-29T01:39:50.438430Z, limit=1000, start=2026-12-29T00:41:34.338422Z). · reconcile_records Retrieved reconcile records (unfiltered read).&quot;,
+    &quot;recommendation&quot;: &quot;Review destination mapping correction&quot;,
+    &quot;option_id&quot;: &quot;review-destination_mapping_correction&quot;,
+    &quot;validation_results&quot;: &quot;destination_mapping_correction completed (validation passed = True) · field_mapping_restoration completed (validation passed = True) · business_rule_correction completed (validation passed = True)&quot;,
+    &quot;review_status&quot;: &quot;approved&quot;,
+    &quot;model_version&quot;: &quot;1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;,
+    &quot;embedding_version&quot;: &quot;minilm-mean-l2-256-v1:1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;,
+    &quot;timestamp&quot;: &quot;2026-12-29T01:39:51.083839+00:00&quot;,
+    &quot;source&quot;: &quot;Approval pkg-3615d64eb598 v1&quot;,
+    &quot;similarity&quot;: 0.4801,
+    &quot;comparison&quot;: &quot;Current evidence does not independently support this recommendation.&quot;,
+    &quot;current_evidence_ids&quot;: []
+  }
+]</pre></section><section><h2>Counterevidence</h2><pre>[]</pre></section><section><h2>Assumptions</h2><pre>[
+  &quot;Eligibility: updated_at in [start,end); all shipments&quot;,
+  &quot;Shipment ID is the comparison key.&quot;,
+  &quot;Business contract logistics-v1.&quot;,
+  &quot;Only the supplied snapshot window is evaluated.&quot;
+]</pre></section><section><h2>Investigation Trace</h2><pre>[
+  {
+    &quot;id&quot;: &quot;a65fbb6e-0d04-4e34-b073-fa48fa0a3a88&quot;,
     &quot;stage&quot;: &quot;queued&quot;,
     &quot;kind&quot;: &quot;accepted&quot;,
     &quot;message&quot;: &quot;Investigation accepted; configured telemetry access is read-only.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.630196+00:00&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.457694+00:00&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {}
   },
   {
-    &quot;id&quot;: &quot;a491afa3-3dd7-4515-a94c-e5e08e506faa&quot;,
+    &quot;id&quot;: &quot;2e70037f-7141-41e5-bbea-8140c50c81e5&quot;,
     &quot;stage&quot;: &quot;validate_signal&quot;,
     &quot;kind&quot;: &quot;signal_validated&quot;,
     &quot;message&quot;: &quot;Signal passed required-field validation.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.640559Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.466728Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {},
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;e6d556c5-a70a-40dc-8b74-0e66904185e1&quot;,
+    &quot;id&quot;: &quot;d7bf0a83-a997-4d8a-ab8d-a5792bca91b5&quot;,
     &quot;stage&quot;: &quot;classify_incident&quot;,
     &quot;kind&quot;: &quot;incident_classified&quot;,
     &quot;message&quot;: &quot;Stored the signal&#x27;s service, failure domain, and severity as initial context.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.641690Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.467646Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {},
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;038f38c6-8510-4d7b-b103-80b3a587962d&quot;,
+    &quot;id&quot;: &quot;37443ef3-7d14-4e95-b8de-8d9048122fb6&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool get_service_health.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.642470Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.468500Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;get_service_health&quot;,
@@ -569,29 +814,29 @@
       },
       &quot;reason&quot;: &quot;Collect minimal service context.&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;840b3ae5-cc3d-4337-9564-2f25bc2c594c&quot;,
+    &quot;id&quot;: &quot;1a738f71-3933-4c52-9f87-da9028c87cc7&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from get_service_health.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.654337Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-272be3cdec0b16cb&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.480477Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-e7f0f764506452ad&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;get_service_health&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-272be3cdec0b16cb&quot;
+        &quot;ev-e7f0f764506452ad&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;771c015c-5bda-4f26-9772-b57f32f684f3&quot;,
+    &quot;id&quot;: &quot;4b3a2b6e-2ebb-436c-901e-ded18473074b&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool get_service_dependencies.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.655237Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.481416Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;get_service_dependencies&quot;,
@@ -600,39 +845,39 @@
       },
       &quot;reason&quot;: &quot;Collect minimal service context.&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;a64e9c8c-06e8-4fc8-87de-b1de68acb6ba&quot;,
+    &quot;id&quot;: &quot;9d716746-8c1e-47d6-8685-c5d571c13448&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from get_service_dependencies.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.664216Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-b41e7eb4097c6a26&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.491579Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-197882e66ed07209&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;get_service_dependencies&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-b41e7eb4097c6a26&quot;
+        &quot;ev-197882e66ed07209&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;bbb81077-9b3c-43d4-abf3-f7b9f842a336&quot;,
+    &quot;id&quot;: &quot;3872b8de-2a31-4e22-b570-7400178f9355&quot;,
     &quot;stage&quot;: &quot;generate_hypotheses&quot;,
     &quot;kind&quot;: &quot;hypothesis_planning&quot;,
     &quot;message&quot;: &quot;Generating competing explanations from the signal and initial context.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.665076Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.492577Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {},
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;b7a4f1b7-f95c-495b-9164-941d1f9441f5&quot;,
+    &quot;id&quot;: &quot;03ff9c25-507e-48d1-be59-38074c7c31f6&quot;,
     &quot;stage&quot;: &quot;generate_hypotheses&quot;,
     &quot;kind&quot;: &quot;hypotheses_generated&quot;,
     &quot;message&quot;: &quot;Created 3 competing hypotheses for investigation.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.668229Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.494959Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;hypothesis_ids&quot;: [
@@ -641,27 +886,27 @@
         &quot;local-consumer-path&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;d1e32ff1-b800-45c6-aa60-e8e585dea540&quot;,
+    &quot;id&quot;: &quot;5229553d-085e-4a18-8d1a-5bddb9314e51&quot;,
     &quot;stage&quot;: &quot;plan_next_action&quot;,
     &quot;kind&quot;: &quot;local_action_selected&quot;,
     &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.669027Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.495758Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;reconcile_records&quot;,
       &quot;reason&quot;: &quot;Local deterministic policy: compare source and processed records for a data signal&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;5ce9d6b5-4eba-4f77-83e4-336df2880c0c&quot;,
+    &quot;id&quot;: &quot;2dc828db-5697-4882-ae20-3b732ca6d3a1&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool reconcile_records.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.669803Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.496678Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;reconcile_records&quot;,
@@ -670,42 +915,42 @@
       },
       &quot;reason&quot;: &quot;Local deterministic policy: compare source and processed records for a data signal&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;b9fef446-ac7d-47eb-aeaa-5d2540cf98f8&quot;,
+    &quot;id&quot;: &quot;bc839e4d-f306-4f5b-abc4-26be4b12e74a&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from reconcile_records.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.680050Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-dee4a9a3d6f0f3dc&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.507895Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-67ba71a9c124fff4&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;reconcile_records&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-dee4a9a3d6f0f3dc&quot;
+        &quot;ev-67ba71a9c124fff4&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;8fe1628b-1c53-4975-8981-df18fe7ea257&quot;,
+    &quot;id&quot;: &quot;7af60bf7-b24b-4fe2-8a27-d23a3b1122d4&quot;,
     &quot;stage&quot;: &quot;plan_next_action&quot;,
     &quot;kind&quot;: &quot;local_action_selected&quot;,
     &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.681207Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.509282Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;read_application_logs&quot;,
       &quot;reason&quot;: &quot;Local deterministic policy: check transformation log observations after a record mismatch&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;c76c9368-b0dd-499b-b4f5-a688f14855f3&quot;,
+    &quot;id&quot;: &quot;3c64e0d4-b7d2-428e-b45e-b70a4b444d96&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool read_application_logs.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.682186Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.510190Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;read_application_logs&quot;,
@@ -714,42 +959,42 @@
       },
       &quot;reason&quot;: &quot;Local deterministic policy: check transformation log observations after a record mismatch&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;938abf26-19cb-4233-aa01-3b4db35e2b95&quot;,
+    &quot;id&quot;: &quot;99d88286-c115-47aa-b91e-cf0898ab3692&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from read_application_logs.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.693676Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-43bcf37ec6be2951&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.520985Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-52e32a3b1fe1c04e&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;read_application_logs&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-43bcf37ec6be2951&quot;
+        &quot;ev-52e32a3b1fe1c04e&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;eee7eae3-5d15-438b-9c6f-d234a79272c4&quot;,
+    &quot;id&quot;: &quot;c23cfe7c-e9ca-4b65-b4e8-b12fcd577f10&quot;,
     &quot;stage&quot;: &quot;plan_next_action&quot;,
     &quot;kind&quot;: &quot;local_action_selected&quot;,
     &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.694919Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.522336Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;get_pipeline_status&quot;,
       &quot;reason&quot;: &quot;Local deterministic policy: check whether a record mismatch coincides with a pipeline failure&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;9bee2d77-c3a5-433c-98ac-0e1bfb85cc28&quot;,
+    &quot;id&quot;: &quot;4307ad72-9593-4be5-8203-90b8fb38f66b&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool get_pipeline_status.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.695841Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.523600Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;get_pipeline_status&quot;,
@@ -758,42 +1003,42 @@
       },
       &quot;reason&quot;: &quot;Local deterministic policy: check whether a record mismatch coincides with a pipeline failure&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;df6e521d-6833-4bd7-aeef-0271a1b9ddda&quot;,
+    &quot;id&quot;: &quot;05dcc15e-e3ce-4f62-926a-625c53ebfb53&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from get_pipeline_status.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.706369Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-0c04769d21e9c6df&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.534356Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-3f391f7627dc80b3&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;get_pipeline_status&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-0c04769d21e9c6df&quot;
+        &quot;ev-3f391f7627dc80b3&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;e9b6cc04-f6db-49fb-8a89-4ab9c65307a7&quot;,
+    &quot;id&quot;: &quot;10935faf-df7f-42cf-877c-9e6a507308b6&quot;,
     &quot;stage&quot;: &quot;plan_next_action&quot;,
     &quot;kind&quot;: &quot;local_action_selected&quot;,
     &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.707849Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.535678Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;compare_schema_versions&quot;,
       &quot;reason&quot;: &quot;Local deterministic policy: check for a schema change after a record mismatch&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;96b791d3-01e2-4c87-8b38-13baba72cdad&quot;,
+    &quot;id&quot;: &quot;3cc68b45-a9d3-4e2f-a6ea-631ea57ed0eb&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool compare_schema_versions.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.708781Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.538022Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;compare_schema_versions&quot;,
@@ -802,42 +1047,128 @@
       },
       &quot;reason&quot;: &quot;Local deterministic policy: check for a schema change after a record mismatch&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;65cde64d-afa3-4fb1-9d30-7764a9149589&quot;,
+    &quot;id&quot;: &quot;09404800-026a-4153-aa03-f40729b87917&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from compare_schema_versions.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.723427Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-fcdb7bb562df652b&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.550814Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-d5c4282754e3a043&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;compare_schema_versions&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-fcdb7bb562df652b&quot;
+        &quot;ev-d5c4282754e3a043&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;e7f55ff4-4a30-4e7b-93cd-a8afc733b03e&quot;,
+    &quot;id&quot;: &quot;5b20fd73-894e-458c-b8a1-c84f50540430&quot;,
     &quot;stage&quot;: &quot;plan_next_action&quot;,
     &quot;kind&quot;: &quot;local_action_selected&quot;,
     &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.724548Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.552160Z&quot;,
+    &quot;evidence_id&quot;: null,
+    &quot;data&quot;: {
+      &quot;tool_name&quot;: &quot;get_pipeline_runs&quot;,
+      &quot;reason&quot;: &quot;Local deterministic policy: Compare output multiplicities and observed processing totals.&quot;
+    },
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
+  },
+  {
+    &quot;id&quot;: &quot;f9fdbeb6-8042-4cbd-913b-0d34a7bba4e4&quot;,
+    &quot;stage&quot;: &quot;execute_tool&quot;,
+    &quot;kind&quot;: &quot;tool_started&quot;,
+    &quot;message&quot;: &quot;Executing approved read-only tool get_pipeline_runs.&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.553574Z&quot;,
+    &quot;evidence_id&quot;: null,
+    &quot;data&quot;: {
+      &quot;tool_name&quot;: &quot;get_pipeline_runs&quot;,
+      &quot;arguments&quot;: {},
+      &quot;reason&quot;: &quot;Local deterministic policy: Compare output multiplicities and observed processing totals.&quot;
+    },
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
+  },
+  {
+    &quot;id&quot;: &quot;bdd1d60e-7df9-43d2-b35a-2f394a1eefa3&quot;,
+    &quot;stage&quot;: &quot;verify_evidence&quot;,
+    &quot;kind&quot;: &quot;evidence_verified&quot;,
+    &quot;message&quot;: &quot;Verified 1 new evidence record(s) from get_pipeline_runs.&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.565425Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-7962920bc6f9052c&quot;,
+    &quot;data&quot;: {
+      &quot;tool_name&quot;: &quot;get_pipeline_runs&quot;,
+      &quot;evidence_ids&quot;: [
+        &quot;ev-7962920bc6f9052c&quot;
+      ]
+    },
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
+  },
+  {
+    &quot;id&quot;: &quot;f4dd460f-3ef2-4d9d-ba8f-2be4928a7840&quot;,
+    &quot;stage&quot;: &quot;plan_next_action&quot;,
+    &quot;kind&quot;: &quot;local_action_selected&quot;,
+    &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.567017Z&quot;,
+    &quot;evidence_id&quot;: null,
+    &quot;data&quot;: {
+      &quot;tool_name&quot;: &quot;get_recent_deployments&quot;,
+      &quot;reason&quot;: &quot;Local deterministic policy: check for competing changes after a record mismatch&quot;
+    },
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
+  },
+  {
+    &quot;id&quot;: &quot;df339136-6bf3-4fbb-8fac-6472256028ab&quot;,
+    &quot;stage&quot;: &quot;execute_tool&quot;,
+    &quot;kind&quot;: &quot;tool_started&quot;,
+    &quot;message&quot;: &quot;Executing approved read-only tool get_recent_deployments.&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.568438Z&quot;,
+    &quot;evidence_id&quot;: null,
+    &quot;data&quot;: {
+      &quot;tool_name&quot;: &quot;get_recent_deployments&quot;,
+      &quot;arguments&quot;: {
+        &quot;service&quot;: &quot;analytics-pipeline&quot;
+      },
+      &quot;reason&quot;: &quot;Local deterministic policy: check for competing changes after a record mismatch&quot;
+    },
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
+  },
+  {
+    &quot;id&quot;: &quot;4214db42-c76a-4a30-b240-064f88fa2a31&quot;,
+    &quot;stage&quot;: &quot;verify_evidence&quot;,
+    &quot;kind&quot;: &quot;evidence_verified&quot;,
+    &quot;message&quot;: &quot;Verified 1 new evidence record(s) from get_recent_deployments.&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.584839Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-b13a002f2ebaa589&quot;,
+    &quot;data&quot;: {
+      &quot;tool_name&quot;: &quot;get_recent_deployments&quot;,
+      &quot;evidence_ids&quot;: [
+        &quot;ev-b13a002f2ebaa589&quot;
+      ]
+    },
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
+  },
+  {
+    &quot;id&quot;: &quot;f1db1840-0403-40f7-a3a9-9b495c767d37&quot;,
+    &quot;stage&quot;: &quot;plan_next_action&quot;,
+    &quot;kind&quot;: &quot;local_action_selected&quot;,
+    &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.586437Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;check_data_freshness&quot;,
       &quot;reason&quot;: &quot;Local deterministic policy: check freshness after source and processed records were compared&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;e97b322a-ad20-4d58-8d4f-fd223b6572a7&quot;,
+    &quot;id&quot;: &quot;92de9351-d939-4b12-b388-b5dec487ec15&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool check_data_freshness.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.725624Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.587756Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;check_data_freshness&quot;,
@@ -846,42 +1177,42 @@
       },
       &quot;reason&quot;: &quot;Local deterministic policy: check freshness after source and processed records were compared&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;8970af62-bdc7-4500-b241-51e68e8d4808&quot;,
+    &quot;id&quot;: &quot;2a90901b-5a85-4757-b86b-45d80717b929&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from check_data_freshness.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.741380Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-27ee461425cddfec&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.600941Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-a7acd0d57112794d&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;check_data_freshness&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-27ee461425cddfec&quot;
+        &quot;ev-a7acd0d57112794d&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;404a2e8d-5e1f-4e29-88c2-8279ca26e75a&quot;,
+    &quot;id&quot;: &quot;da095d61-1a9d-4a51-a67b-5891ce67aac9&quot;,
     &quot;stage&quot;: &quot;plan_next_action&quot;,
     &quot;kind&quot;: &quot;local_action_selected&quot;,
     &quot;message&quot;: &quot;Local deterministic policy selected a tool from the signal and retrieved evidence.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.742726Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.602424Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;inspect_data_quality&quot;,
       &quot;reason&quot;: &quot;Local deterministic policy: check completeness after the primary data observations&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;65d505af-b519-4cde-90b2-73b446c8150d&quot;,
+    &quot;id&quot;: &quot;638fce07-f3d5-41a7-9889-9c4d6897d535&quot;,
     &quot;stage&quot;: &quot;execute_tool&quot;,
     &quot;kind&quot;: &quot;tool_started&quot;,
     &quot;message&quot;: &quot;Executing approved read-only tool inspect_data_quality.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.743846Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.603872Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;inspect_data_quality&quot;,
@@ -890,51 +1221,51 @@
       },
       &quot;reason&quot;: &quot;Local deterministic policy: check completeness after the primary data observations&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;33c71fd6-6c2b-4d41-b51d-7af2fe085049&quot;,
+    &quot;id&quot;: &quot;b63cd2f3-0c61-434e-a1bf-1563e3a7384b&quot;,
     &quot;stage&quot;: &quot;verify_evidence&quot;,
     &quot;kind&quot;: &quot;evidence_verified&quot;,
     &quot;message&quot;: &quot;Verified 1 new evidence record(s) from inspect_data_quality.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.752178Z&quot;,
-    &quot;evidence_id&quot;: &quot;ev-f9e883436391ff77&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.615878Z&quot;,
+    &quot;evidence_id&quot;: &quot;ev-597237ba24083efe&quot;,
     &quot;data&quot;: {
       &quot;tool_name&quot;: &quot;inspect_data_quality&quot;,
       &quot;evidence_ids&quot;: [
-        &quot;ev-f9e883436391ff77&quot;
+        &quot;ev-597237ba24083efe&quot;
       ]
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;92a89805-632c-4247-bd55-233b0ec237af&quot;,
+    &quot;id&quot;: &quot;629a6e38-4575-4a99-b889-84a0763b7cfc&quot;,
     &quot;stage&quot;: &quot;diagnose&quot;,
     &quot;kind&quot;: &quot;diagnosis_started&quot;,
     &quot;message&quot;: &quot;Evaluating causal claims against retrieved evidence.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.753286Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.617448Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {},
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   },
   {
-    &quot;id&quot;: &quot;0fbd3f32-7d60-4a9c-b10c-da3fb2376c0b&quot;,
+    &quot;id&quot;: &quot;f448a92a-9563-4486-a1dd-4c7d7144636e&quot;,
     &quot;stage&quot;: &quot;completed&quot;,
     &quot;kind&quot;: &quot;report_ready&quot;,
     &quot;message&quot;: &quot;Investigation report is ready with evidence references and explicit uncertainty.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:41.767896Z&quot;,
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:58.622581Z&quot;,
     &quot;evidence_id&quot;: null,
     &quot;data&quot;: {
       &quot;status&quot;: &quot;completed&quot;,
       &quot;mode&quot;: &quot;local_diagnostic&quot;
     },
-    &quot;investigation_id&quot;: &quot;inv-05aab7b2&quot;
+    &quot;investigation_id&quot;: &quot;inv-1d56e846&quot;
   }
 ]</pre></section><section><h2>Usage Declaration</h2><pre>NEDQ is advisory only. Model and tool use are reported from the investigation record. Approval does not execute changes.</pre></section><section><h2>Status</h2><pre>approved</pre></section><section><h2>Blockers</h2><pre>[]</pre></section><section><h2>Decisions</h2><pre>[
   {
     &quot;action&quot;: &quot;approve&quot;,
     &quot;reviewer&quot;: &quot;Demo reviewer&quot;,
     &quot;comment&quot;: &quot;Reviewed the synthetic advisory; no change is executed.&quot;,
-    &quot;created_at&quot;: &quot;2026-12-27T16:27:42.230963+00:00&quot;
+    &quot;created_at&quot;: &quot;2026-12-29T10:57:59.432273+00:00&quot;
   }
 ]</pre></section><section><h2>Revision Feedback</h2><pre>null</pre></section></body></html>
