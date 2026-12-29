@@ -730,7 +730,7 @@ async def _execute_smoke_test(provider: Any) -> dict[str, Any]:
                 "Analyze this synthetic observation. Do not assume a known diagnosis.",
                 state,
                 SmokeResponse,
-                output_tokens=256,
+                output_tokens=1024,
             )
             result = SmokeResponse.model_validate(raw)
         else:
@@ -738,7 +738,7 @@ async def _execute_smoke_test(provider: Any) -> dict[str, Any]:
                 SmokeResponse,
                 "Analyze this synthetic observation. Do not assume a known diagnosis.",
                 state,
-                output_tokens=256,
+                output_tokens=1024,
             )
         latency = (time.perf_counter() - started) * 1000
         record_inference_test_result(provider, True, latency)
