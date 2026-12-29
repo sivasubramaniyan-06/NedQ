@@ -4,7 +4,7 @@
 
 | Check | Result |
 | --- | --- |
-| `./scripts/test` | 97 passed; Ruff, ESLint, TypeScript and production build passed |
+| `./scripts/test` | 157 passed; Ruff, ESLint, TypeScript and production build passed |
 | Playwright against local frontend | 5 passed |
 | Real stack browser checks | Four Level 2 pages at 390×844, 768×1024 and 1440×900; no horizontal overflow, UI alerts or page errors |
 | Browser exports | JSON and HTML downloads completed |

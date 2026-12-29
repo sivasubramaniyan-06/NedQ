@@ -23,44 +23,42 @@ from app.simulation.twin import Operation
 
 def shipments(size=5, affected=1, **differences):
     source = [
-        dict(
-            shipment_id=f"private-test-{i}",
-            region="north",
-            origin="Mumbai",
-            destination="Delhi",
-            status="delivered",
-            previous_status="in_transit",
-            weight_kg=10.0,
-            weight_lb=22.05,
-            amount_usd=13.50,
-            amount_inr=1120.5,
-            unit_price=4.50,
-            quantity=3,
-            total_price=13.50,
-            updated_at="2026-01-01T11:10:00Z",
-            dispatched_at="2026-01-01T08:10:00Z",
-            delivered_at="2026-01-01T11:10:00Z",
-        )
+        {
+            "shipment_id": f"private-test-{i}",
+            "region": "north",
+            "origin": "Mumbai",
+            "destination": "Delhi",
+            "status": "delivered",
+            "previous_status": "in_transit",
+            "weight_kg": 10.0,
+            "weight_lb": 22.05,
+            "amount_usd": 13.50,
+            "amount_inr": 1120.5,
+            "unit_price": 4.50,
+            "quantity": 3,
+            "total_price": 13.50,
+            "updated_at": "2026-01-01T11:10:00Z",
+            "dispatched_at": "2026-01-01T08:10:00Z",
+            "delivered_at": "2026-01-01T11:10:00Z",
+        }
         for i in range(size)
     ]
     processed = [
         dict(row, **differences) if i < affected else dict(row) for i, row in enumerate(source)
     ]
-    return Snapshot.model_validate(
-        dict(
-            window_start="2026-01-01T11:00:00Z",
-            window_end="2026-01-01T11:30:00Z",
-            observed_at="2026-01-01T11:30:00Z",
-            contract_version=VERSION,
-            eligibility="all shipments",
-            evidence_ids=["ev-window"],
-            source_records=source,
-            processed_records=processed[::-1],
-            source_total=size,
-            processed_total=size,
-            complete=True,
-        )
-    )
+    return Snapshot.model_validate({
+        "window_start": "2026-01-01T11:00:00Z",
+        "window_end": "2026-01-01T11:30:00Z",
+        "observed_at": "2026-01-01T11:30:00Z",
+        "contract_version": VERSION,
+        "eligibility": "all shipments",
+        "evidence_ids": ["ev-window"],
+        "source_records": source,
+        "processed_records": processed[::-1],
+        "source_total": size,
+        "processed_total": size,
+        "complete": True,
+    })
 
 
 def test_ten_thousand_equal_ids_wrong_values():

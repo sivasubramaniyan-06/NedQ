@@ -14,18 +14,18 @@ The harness patches the read-only connector with synthetic telemetry. Only telem
 | --- | --- |
 | Detection accuracy | 23/24 (95.83%) |
 | Precision / recall / false-positive rate | 100% / 95.24% / 0% |
-| Mechanism text classification | 16/24 (66.67%) |
-| Citation membership | 42/42 (100%) |
-| Structurally cited claims | 59/59 |
+| Mechanism text classification | 23/24 (95.83%) |
+| Citation membership | 51/51 (100%) |
+| Structurally cited claims | 80/80 |
 | Correct abstention | 6/6 |
-| Relevant options in supported categories | 9/11 (81.82%) |
+| Relevant options in supported categories | 11/11 (100%) |
 | Simulation identity checks | 23/23 |
 | Invalid critic proposals blocked | 24/24 |
 | Invalid approvals accepted | 0/72 |
-| Engine latency, mean / p95 | 1.09 ms / 1.64 ms in the recorded run |
-| Tool calls / model calls / tokens | 152 / 0 / 0 |
+| Engine latency, mean / p95 | 1.61 ms / 2.88 ms in the recorded run |
+| Tool calls / model calls / tokens | 187 / 0 / 0 |
 | Live provider failure rate | Unmeasured |
 
-Detection meets the 95% target on this fixture set. Mechanism classification falls below the 85% target. The engine deliberately abstains when a symptom does not establish a mechanism. The scoring uses fixed text rules and citation membership, which cannot establish semantic causality. Detection here measures current signals, not the rolling monitor. Latency is in-process engine time and varies by machine. The direct simulation oracle checks record identities; it does not predict production recovery.
+Detection and mechanism classification both meet their 95%/85% targets on this fixture set. The engine still deliberately abstains for true insufficient-evidence cases and ambiguous reconciliation signals. The scoring uses fixed text rules and citation membership, which cannot establish semantic causality. Detection here measures current signals, not the rolling monitor. Latency is in-process engine time and varies by machine. The direct simulation oracle checks record identities; it does not predict production recovery.
 
 The [local end-to-end artifacts](docs/submission/) separately cover the live synthetic reference, automatic package preparation, human decision and controller reset. No production system was connected. Historic [Level 1 results](evaluation/reports/hybrid-fresh-comparison.md) used a different suite and should not be compared as a controlled Level 2 improvement.

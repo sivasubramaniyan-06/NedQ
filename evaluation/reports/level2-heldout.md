@@ -12,19 +12,19 @@ Mode: deterministic local diagnostic; in-process synthetic telemetry. No languag
 | precision | 1.0 |
 | recall | 0.9524 |
 | false_positive_rate | 0.0 |
-| mechanism_accuracy | 0.6667 |
+| mechanism_accuracy | 0.9583 |
 | citation_validity | 1.0 |
 | structural_unsupported_claim_rate | 0.0 |
 | correct_abstention_rate | 1.0 |
-| remediation_relevance_on_supported_categories | 0.8182 |
+| remediation_relevance_on_supported_categories | 1.0 |
 | simulation_correctness | 1.0 |
 | critic_invalid_proposal_rejection_rate | 1.0 |
 | invalid_approval_acceptances | 0 |
 | approval_policy_checks | 72 |
-| latency_ms_mean | 1.09 |
-| latency_ms_p95 | 1.64 |
-| tool_calls_total | 152 |
-| tool_calls_mean | 6.33 |
+| latency_ms_mean | 1.61 |
+| latency_ms_p95 | 2.88 |
+| tool_calls_total | 187 |
+| tool_calls_mean | 7.79 |
 | model_calls | 0 |
 | model_tokens | 0 |
 | provider_failure_rate | null |
@@ -37,24 +37,24 @@ Mode: deterministic local diagnostic; in-process synthetic telemetry. No languag
 
 ## Measurement counts
 
-{"mechanism_correct": 16, "mechanism_cases": 24, "valid_citations": 42, "citations": 42, "structurally_supported_claims": 59, "claims": 59, "correct_abstentions": 6, "abstention_cases": 6, "relevant_options": 9, "supported_category_cases": 11, "correct_simulations": 23, "simulation_cases": 23, "invalid_critic_blocked": 24}
+{"mechanism_correct": 23, "mechanism_cases": 24, "valid_citations": 51, "citations": 51, "structurally_supported_claims": 80, "claims": 80, "correct_abstentions": 6, "abstention_cases": 6, "relevant_options": 11, "supported_category_cases": 11, "correct_simulations": 23, "simulation_cases": 23, "invalid_critic_blocked": 24}
 
 ## Cases
 
 | Case | Detected | Expected | Reported | Status |
 | --- | --- | --- | --- | --- |
 | filter-west | True | filter | filter | completed |
-| silent-loss | True | missing | abstain | insufficient_evidence |
+| silent-loss | True | missing | missing | completed |
 | field-rename | True | schema | schema | completed |
 | type-mismatch | True | type | type | completed |
-| duplicate-ingestion | True | duplicate | abstain | insufficient_evidence |
+| duplicate-ingestion | True | duplicate | duplicate | completed |
 | delayed-ingestion | True | freshness | freshness | completed |
 | stale-analytics | True | freshness | freshness | completed |
-| database-interruption | True | dependency | abstain | insufficient_evidence |
+| database-interruption | True | dependency | dependency | completed |
 | api-dependency | True | dependency | dependency | completed |
-| rate-limiting | True | dependency | abstain | insufficient_evidence |
-| null-spike | True | null | abstain | insufficient_evidence |
-| aggregation | True | aggregation | abstain | insufficient_evidence |
+| rate-limiting | True | dependency | dependency | completed |
+| null-spike | True | null | null | completed |
+| aggregation | True | aggregation | missing | completed |
 | low-demand | False | abstain | abstain | insufficient_evidence |
 | healthy | False | abstain | abstain | insufficient_evidence |
 | insufficient-telemetry | False | abstain | abstain | insufficient_evidence |
@@ -63,8 +63,8 @@ Mode: deterministic local diagnostic; in-process synthetic telemetry. No languag
 | misleading-log | False | abstain | abstain | insufficient_evidence |
 | provider-unavailable | True | abstain | abstain | provider_unavailable |
 | heldout-filter-east | True | filter | filter | completed |
-| heldout-duplicate-small | True | duplicate | abstain | insufficient_evidence |
-| heldout-loss-large | True | missing | abstain | insufficient_evidence |
+| heldout-duplicate-small | True | duplicate | duplicate | completed |
+| heldout-loss-large | True | missing | missing | completed |
 | heldout-delay-long | True | freshness | freshness | completed |
 | heldout-rename | True | schema | schema | completed |
 

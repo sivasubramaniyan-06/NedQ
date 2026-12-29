@@ -1342,7 +1342,31 @@ class InvestigationEngine:
                         }
                         break
                 if tool in {"reconcile_records", "get_record_counts"}:
-                    # Reconciliation establishes a symptom, not a failure mechanism.
+                    duplicate_count = row.get("duplicates", row.get("duplicate_count"))
+                    missing_count = row.get("missing", row.get("missing_count"))
+                    if isinstance(duplicate_count, int) and duplicate_count > 0:
+                        root_cause = "Duplicate shipment records are present in analytics processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved reconciliation telemetry identifies duplicate record identities.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
+                    if isinstance(missing_count, int) and missing_count > 0:
+                        root_cause = "Missing shipment records are absent from analytics processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved reconciliation telemetry identifies missing record identities.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
+                    # Reconciliation alone establishes a symptom without a mechanism.
                     continue
                 if (
                     tool in {"check_data_freshness", "inspect_data_quality", "get_service_metrics"}
@@ -1358,6 +1382,24 @@ class InvestigationEngine:
                         "status": "supported",
                     }
                     break
+                if tool == "inspect_data_quality":
+                    issues = " ".join(str(issue) for issue in row.get("issues", [])).lower()
+                    completeness = row.get("completeness_ratio")
+                    if "null" in issues or (
+                        isinstance(completeness, (int, float))
+                        and completeness < 1
+                        and "null" in str(row).lower()
+                    ):
+                        root_cause = "A null value in required shipment fields is preventing complete analytics processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved data-quality telemetry identifies a null-value completeness issue.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
                 if tool in {"get_pipeline_status", "get_pipeline_errors", "get_pipeline_runs"}:
                     status = str(row.get("status", "")).lower()
                     if status in {"failed", "error", "stalled"}:
