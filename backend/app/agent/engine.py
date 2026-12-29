@@ -930,6 +930,17 @@ class InvestigationEngine:
                 "reason": f"Local deterministic policy: {reason}",
             }
 
+        # Check only dependencies actually identified on a retrieved outgoing edge.
+        if state.signal.get("domain") == "dependency" and "get_service_health" in by_name:
+            checked = {entry.arguments.get("service") for entry in state.tool_history if entry.tool_name=="get_service_health"}
+            for edge in state.dependencies[:8]:
+                target=edge.get("target")
+                if edge.get("source")!=state.signal["service"] or not isinstance(target,str) or target in checked:
+                    continue
+                args=self._validate_arguments(by_name["get_service_health"], {"service":target})
+                if args:
+                    return {"tool_name":"get_service_health","arguments":args,
+                            "reason":"Verify availability at the target of the observed dependency."}
         pipeline_rows = self._rows_for_tools(state, {"get_pipeline_status", "get_pipeline_runs"})
         pipeline_failed = any(
             str(row.get("status", "")).lower() in {"failed", "error", "stalled"}
@@ -956,7 +967,7 @@ class InvestigationEngine:
 
         if any(
             word in signal_text
-            for word in ("fresh", "stale", "delay", "delayed", "ingestion", "latency")
+            for word in ("fresh", "stale", "delay", "delayed")
         ):
             if not any(item.tool_name == "check_data_freshness" for item in state.tool_history):
                 action = choose(
@@ -980,9 +991,9 @@ class InvestigationEngine:
         if any(
             word in signal_text
             for word in ("pipeline", "ingestion", "transform", "etl", "run")
-        ) and str(state.signal.get("domain", "")) != "shipment_volume" and not any(
+        ) and str(state.signal.get("domain", "")) not in {"shipment_volume","semantic_integrity","data_quality","dependency","availability","service_health"} and not any(
             word in signal_text
-            for word in ("reconcil", "record mismatch", "missing records", "duplicate records")
+            for word in ("reconcil", "record mismatch", "missing records", "duplicate records", "shipment correctness", "field checks")
         ):
             if not any(item.tool_name == "get_pipeline_status" for item in state.tool_history):
                 return choose(
@@ -1006,7 +1017,7 @@ class InvestigationEngine:
                 )
             return None
 
-        if any(
+        if state.signal.get('domain') not in {'dependency','availability','service_health','latency'} and any(
             word in signal_text
             for word in ("reconcil", "record", "shipment", "analytics", "data quality", "data")
         ):
@@ -1049,17 +1060,12 @@ class InvestigationEngine:
                     )
                     if action:
                         return action
-                action = choose(
-                    "read_application_logs",
-                    "check application observations after a record mismatch",
-                )
+                action = choose('get_pipeline_runs','Compare output multiplicities and observed processing totals.')
                 if action:
                     return action
-                    action = choose(
-                        "get_recent_deployments", "check deployment history after a record mismatch"
-                    )
-                    if action:
-                        return action
+                action = choose("get_recent_deployments", "check for competing changes after a record mismatch")
+                if action:
+                    return action
             if not freshness_problem:
                 action = choose(
                     "check_data_freshness",
@@ -1087,7 +1093,7 @@ class InvestigationEngine:
                 )
             return choose("get_service_metrics", "compare freshness context with service metrics")
 
-        if any(word in signal_text for word in ("availability", "error", "latency", "health")):
+        if any(word in signal_text for word in ("availability", "error", "latency", "health", "dependency")):
             metric_rows = self._rows_for_tools(state, {"get_service_metrics", "get_error_rates"})
             if not metric_rows:
                 return choose(
@@ -1161,7 +1167,7 @@ class InvestigationEngine:
                 identifiers = [
                     evidence.id
                     for evidence, row in self._rows_for_tools(state, {"get_service_health"})
-                    if str(row.get("status", "")).lower() in {"degraded", "failed", "unhealthy"}
+                    if str(row.get("status", "")).lower() in {"degraded", "failed", "unhealthy", "down", "offline", "unavailable"}
                 ]
             identifiers = list(
                 dict.fromkeys(identifier for identifier in identifiers if identifier in known)
@@ -1177,6 +1183,11 @@ class InvestigationEngine:
 
     def _assess_local_evidence(self, state: InvestigationState) -> dict[str, Any]:
         all_rows = self._rows_for_tools(state, {evidence.tool for evidence in state.evidence})
+        logs_unavailable = any(
+            item.tool_name == "read_application_logs"
+            and str(item.status).lower() not in {"ok", "healthy", "completed"}
+            for item in state.tool_history
+        )
         explicit_causes: list[tuple[EvidenceRecord, str]] = []
         for evidence, row in all_rows:
             # Free-form logs are untrusted observations, never authoritative causes.
@@ -1306,7 +1317,10 @@ class InvestigationEngine:
                     if (("filter" in text and "excluded" in text)
                             and isinstance(attributes, dict)
                             and type(attributes.get("excluded_records")) is int
-                            and attributes["excluded_records"] > 0):
+                            and attributes["excluded_records"] > 0
+                            and any(obs.tool in {"reconcile_records","get_record_counts"}
+                                and type(r.get('missing')) is int and r['missing']>=attributes['excluded_records']
+                                for obs,r in all_rows)):
                         root_cause = "A transformation filter excluded eligible records from analytics processing."
                         cause_support = [evidence.id]
                         confidence = ConfidenceBand.MEDIUM
@@ -1333,7 +1347,35 @@ class InvestigationEngine:
                         }
                         break
                 if tool in {"reconcile_records", "get_record_counts"}:
-                    # Reconciliation establishes a symptom, not a failure mechanism.
+                    duplicate_count = row.get("duplicates", row.get("duplicate_count"))
+                    missing_count = row.get("missing", row.get("missing_count"))
+                    if logs_unavailable:
+                        # A count mismatch proves a symptom, not the causal mechanism.
+                        # With required transformation evidence unavailable, abstain.
+                        continue
+                    if isinstance(duplicate_count, int) and duplicate_count > 0:
+                        root_cause = "Duplicate shipment records are present in analytics processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved reconciliation telemetry identifies duplicate record identities.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
+                    if isinstance(missing_count, int) and missing_count > 0:
+                        root_cause = "Missing shipment records are absent from analytics processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved reconciliation telemetry identifies missing record identities.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
+                    # Reconciliation alone establishes a symptom without a mechanism.
                     continue
                 if (
                     tool in {"check_data_freshness", "inspect_data_quality", "get_service_metrics"}
@@ -1349,6 +1391,24 @@ class InvestigationEngine:
                         "status": "supported",
                     }
                     break
+                if tool == "inspect_data_quality":
+                    issues = " ".join(str(issue) for issue in row.get("issues", [])).lower()
+                    completeness = row.get("completeness_ratio")
+                    if "null" in issues or (
+                        isinstance(completeness, (int, float))
+                        and completeness < 1
+                        and "null" in str(row).lower()
+                    ):
+                        root_cause = "A null value in required shipment fields is preventing complete analytics processing."
+                        cause_support = [evidence.id]
+                        confidence = ConfidenceBand.MEDIUM
+                        causal_chain[1] = {
+                            "step": "failure_mechanism",
+                            "claim": "Retrieved data-quality telemetry identifies a null-value completeness issue.",
+                            "evidence_ids": [evidence.id],
+                            "status": "supported",
+                        }
+                        break
                 if tool in {"get_pipeline_status", "get_pipeline_errors", "get_pipeline_runs"}:
                     status = str(row.get("status", "")).lower()
                     if status in {"failed", "error", "stalled"}:
@@ -1382,6 +1442,25 @@ class InvestigationEngine:
                         "status": "supported",
                     }
                     break
+        # Require a matching service observation before interpreting a log or an edge.
+        for metric, datum in all_rows:
+            if metric.tool not in {"get_service_health","get_service_metrics","get_error_rates"} or not self._row_has_service_degradation(datum):
+                continue
+            service = datum.get("service") or datum.get("id")
+            if not service or relevant_domain not in {"availability","service_health","dependency","latency"}:
+                continue
+            for obs, observation in all_rows:
+                if obs.tool == "read_application_logs" and observation.get("service")==service and (
+                    isinstance(observation.get("attributes"),dict) and observation["attributes"].get("status_code")==429 or str(observation.get("message","")).startswith("HTTP 429 ")):
+                    root_cause="HTTP 429 rate limiting coincides with elevated errors on the same service."
+                elif obs.tool=="get_service_dependencies" and observation.get("target")==service:
+                    root_cause=f"The service dependency {service} reports degraded availability on a retrieved dependency edge."
+                else:
+                    continue
+                cause_support=[metric.id,obs.id]
+                confidence=ConfidenceBand.MEDIUM
+                causal_chain[1]={"step":"failure_mechanism","claim":root_cause,"evidence_ids":cause_support.copy(),"status":"supported"}
+                break
         if corroborating:
             evidence = corroborating[-1]
             if evidence.id not in cause_support:
@@ -1475,7 +1554,7 @@ class InvestigationEngine:
 
     @staticmethod
     def _row_has_service_degradation(row: dict[str, Any]) -> bool:
-        if str(row.get("status", "")).lower() in {"degraded", "failed", "unhealthy"}:
+        if str(row.get("status", "")).lower() in {"degraded", "failed", "unhealthy", "down", "offline", "unavailable"}:
             return True
         error_rate = row.get("error_rate")
         return isinstance(error_rate, (int, float)) and error_rate >= 0.05

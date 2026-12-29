@@ -1,21 +1,24 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Activity, AlertCircle, ArrowRight, Boxes, Check, Download, FlaskConical, Network, RefreshCw, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { AlertCircle, ArrowRight, Check, Download, FlaskConical, Network, RefreshCw, ShieldCheck } from 'lucide-react';
 import { api, apiUrl, readableError, request } from './api';
 import type { Dependencies, Investigation, InvestigationSummary, Page } from './types';
+import { Status, Panel, Empty, List, JsonDetails } from './WorkspaceUI';
+import { label, formatDate, display, type MemoryMatch, type SemanticReport, type Agent, type AgentEvent } from './intelligence';
+import { ControlRoom } from './ControlRoom';
+import { MemoryCard } from './IncidentMemory';
+import { IntegritySummary } from './SemanticIntegrity';
 import './level2.css';
 
-type Agent = { role: string; status: string; started_at?: string | null; completed_at?: string | null; duration_ms?: number | null; tools: string[]; evidence_ids: string[]; tool_calls: number; llm_calls: number; retries: number; summary?: string };
-type AgentEvent = { role: string; status: string; at: string; summary: string };
 type ImpactItem = { description: string; value?: unknown; evidence_ids: string[] };
 type Impact = { confirmed: ImpactItem[]; estimated: ImpactItem[]; potential: ImpactItem[]; unknown: ImpactItem[]; affected_services?: string[] };
-type Intelligence = { investigation_id: string; status: string; agents: Agent[]; events: AgentEvent[]; impact: Impact };
+type Intelligence = { memory?: { matches: MemoryMatch[] }; semantic_integrity?: SemanticReport; investigation_id: string; status: string; agents: Agent[]; events: AgentEvent[]; impact: Impact };
 type Option = { id: string; title: string; rationale: string; evidence_ids: string[]; prerequisites: string[]; risks: string[]; side_effects: string[]; validation: string[]; success_criteria: string[]; rollback_triggers: string[]; rollback_considerations: string[]; simulation_operation?: string | null };
 type Decision = { action: string; reviewer: string; comment: string; created_at: string };
 type Critic = { status: string; findings: { severity: string; description: string; evidence_ids: string[] }[]; critical_contradictions: string[]; evidence_ids: string[]; mode: string; model?: string | null };
-type Package = { id: string; version: number; created_at: string; incident_id: string; investigation_id: string; summary: string; severity: string; failure_domain: string; affected_services: string[]; timeline: Record<string, unknown>[]; root_cause: string; causal_chain: Record<string, unknown>[]; confidence: string; supporting_evidence: Record<string, unknown>[]; contradicting_evidence: Record<string, unknown>[]; missing_information: string[]; hypotheses: Record<string, unknown>[]; options: Option[]; recommended_option_id?: string | null; recommendation_justification: string; business_impact: Record<string, unknown>; simulations: (SimulationResult & { option_id?: string })[]; critic: Critic; usage: Record<string, unknown>; status: string; blockers: string[]; decisions: Decision[]; revision_feedback?: string | null };
+type Package = { counterevidence?: { claim: string; evidence_ids: string[] }[]; semantic_integrity?: SemanticReport; historical_incidents?: MemoryMatch[]; assumptions?: string[]; id: string; version: number; created_at: string; incident_id: string; investigation_id: string; summary: string; severity: string; failure_domain: string; affected_services: string[]; timeline: Record<string, unknown>[]; root_cause: string; causal_chain: Record<string, unknown>[]; confidence: string; supporting_evidence: Record<string, unknown>[]; contradicting_evidence: Record<string, unknown>[]; missing_information: string[]; hypotheses: Record<string, unknown>[]; options: Option[]; recommended_option_id?: string | null; recommendation_justification: string; business_impact: Record<string, unknown>; simulations: (SimulationResult & { option_id?: string })[]; critic: Critic; usage: Record<string, unknown>; status: string; blockers: string[]; decisions: Decision[]; revision_feedback?: string | null };
 type WorkspacePage = 'Agent Control Room' | 'Simulation Lab' | 'Impact Intelligence' | 'Approval Center';
-type SimulationOperation = 'transformation_filter_correction' | 'schema_mapping_compatibility' | 'duplicate_record_handling' | 'missing_record_reconciliation' | 'idempotent_replay' | 'freshness_replay' | 'type_conversion_validation' | 'null_handling';
-type Measurements = { expected_records: number; output_records: number; recovered_records: number; remaining_missing: number; duplicate_records: number; unexpected_records: number; invalid_records: number; contract_violations: number; correctness_ratio: number | null };
+type SimulationOperation = typeof operations[number];
+type Measurements = { corrupted_records?: number | null; incorrect_field_values?: number | null; business_rule_violations?: number | null; error_rate?: number | null; field_recoveries?: number; introduced_corruption?: number; unverified_records?: number; expected_records: number; output_records: number; recovered_records: number; remaining_missing: number; duplicate_records: number; unexpected_records: number; invalid_records: number; contract_violations: number; correctness_ratio: number | null };
 type SimulationResult = { status: string; operation: SimulationOperation; baseline: Measurements | null; simulated: Measurements | null; validation_passed: boolean; duration_ms: number; evidence_ids: string[]; assumptions: string[]; limitations: string[]; message: string; provenance: string; coverage: string };
 type WorkspaceInvestigation = Investigation & { intelligence?: { manual_simulations?: SimulationResult[] } };
 type SnapshotRecord = { shipment_id?: string | null; region?: string | null; status?: string | null; updated_at?: string | null };
@@ -24,34 +27,10 @@ function snapshotOf(investigation: WorkspaceInvestigation | null): { data: Snaps
   const evidence = investigation?.evidence?.find((row) => row.tool === 'get_record_snapshot');
   return evidence?.raw && typeof evidence.raw === 'object' ? { data: evidence.raw as SnapshotData, evidenceId: evidence.id } : null;
 }
-const operations: SimulationOperation[] = ['transformation_filter_correction', 'schema_mapping_compatibility', 'duplicate_record_handling', 'missing_record_reconciliation', 'idempotent_replay', 'freshness_replay', 'type_conversion_validation', 'null_handling'];
+const operations = ['transformation_filter_correction', 'schema_mapping_compatibility', 'duplicate_record_handling', 'missing_record_reconciliation', 'idempotent_replay', 'freshness_replay', 'type_conversion_validation', 'null_handling',
+  'destination_mapping_correction', 'unit_conversion_correction', 'currency_conversion_correction',
+  'field_mapping_restoration', 'business_rule_correction', 'aggregation_correction'] as const;
 
-function label(value: string): string {
-  return value.replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
-}
-function formatDate(value?: string | null): string {
-  if (!value) return 'Unavailable';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
-}
-function display(value: unknown): string {
-  if (value == null) return 'Unknown';
-  return typeof value === 'object' ? JSON.stringify(value) : String(value);
-}
-function Status({ value }: { value: string }) {
-  const tone = ['completed', 'approved', 'accepted', 'verified', 'passed', 'supported'].includes(value.toLowerCase()) ? 'good' : ['failed', 'blocked', 'rejected', 'error'].includes(value.toLowerCase()) ? 'bad' : ['running', 'collecting_evidence', 'pending', 'investigating'].includes(value.toLowerCase()) ? 'active' : 'neutral';
-  return <span className={`l2-status l2-${tone}`}><i />{label(value)}</span>;
-}
-function Panel({ title, subtitle, children, action }: { title: string; subtitle?: string; children: ReactNode; action?: ReactNode }) {
-  return <section className="panel l2-panel"><header className="l2-panel-head"><div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>{action}</header>{children}</section>;
-}
-function Empty({ children }: { children: ReactNode }) { return <div className="l2-empty"><Activity size={19} /><span>{children}</span></div>; }
-function List({ items, empty = 'No information recorded.' }: { items?: string[]; empty?: string }) {
-  return items?.length ? <ul className="l2-list">{items.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul> : <p className="l2-muted">{empty}</p>;
-}
-function JsonDetails({ value, title = 'Inspect recorded data' }: { value: unknown; title?: string }) {
-  return <details className="l2-details"><summary>{title}</summary><pre>{JSON.stringify(value, null, 2)}</pre></details>;
-}
 function AdvisoryNotice() {
   return <div className="l2-notice"><ShieldCheck size={19} /><span>NEDQ is advisory only. Approval does not execute changes.</span></div>;
 }
@@ -63,7 +42,7 @@ export function Level2Workspace({ page, investigations, dependencies, selectedId
   const [packageId, setPackageId] = useState<string | null>(null);
   const [packageFilter, setPackageFilter] = useState('all');
   const [versions, setVersions] = useState<Package[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reviewer, setReviewer] = useState('');
@@ -71,14 +50,14 @@ export function Level2Workspace({ page, investigations, dependencies, selectedId
   const [simulation, setSimulation] = useState<{ investigationId: string; result: SimulationResult } | null>(null);
   const loadSequence = useRef(0);
   const id = selectedId ?? investigations[0]?.id ?? null;
-  const selectedPackage = packages.find((item) => item.id === packageId) ?? packages.find((item) => item.investigation_id === id) ?? null;
+  const selectedPackage = packages.find((item) => item.id === packageId && item.investigation_id === id) ?? packages.find((item) => item.investigation_id === id) ?? null;
   const load = useCallback(async () => {
     const sequence = ++loadSequence.current;
     setLoading(true);
     const needsIntelligence = page === 'Agent Control Room' || page === 'Impact Intelligence';
     const [intel, list, run] = await Promise.allSettled([
       needsIntelligence && id ? request<Intelligence>(`/intelligence/${encodeURIComponent(id)}`) : Promise.resolve(null),
-      needsIntelligence ? Promise.resolve(null) : request<Package[]>('/approval-packages'),
+      page === 'Impact Intelligence' ? Promise.resolve(null) : request<Package[]>('/approval-packages' + (page !== 'Approval Center' && id ? '?investigation_id=' + encodeURIComponent(id) : '')),
       id && (page === 'Agent Control Room' || page === 'Simulation Lab' || page === 'Impact Intelligence') ? api.investigation(id) as Promise<WorkspaceInvestigation> : Promise.resolve(null),
     ]);
     if (sequence !== loadSequence.current) return;
@@ -95,7 +74,7 @@ export function Level2Workspace({ page, investigations, dependencies, selectedId
     const sequence = loadSequence;
     void load();
     if (!id) return () => { ++sequence.current; };
-    const stream = page === 'Agent Control Room' ? new EventSource(apiUrl(`/intelligence/${encodeURIComponent(id)}/stream`)) : api.investigationStream(id);
+    const stream = new EventSource(apiUrl(`/intelligence/${encodeURIComponent(id)}/stream`));
     let timer: number | undefined;
     const refresh = () => { if (timer) window.clearTimeout(timer); timer = window.setTimeout(() => void load(), 300); };
     stream.onmessage = refresh;
@@ -104,11 +83,12 @@ export function Level2Workspace({ page, investigations, dependencies, selectedId
     return () => { ++sequence.current; stream.close(); if (timer) window.clearTimeout(timer); };
   }, [id, load, page]);
   useEffect(() => {
-    if (!selectedPackage) { setVersions([]); return; }
+    if (!selectedPackage || page !== 'Approval Center') { setVersions([]); return; }
     let alive = true;
     request<Package[]>(`/approval-packages/${encodeURIComponent(selectedPackage.id)}/versions`).then((rows) => { if (alive) setVersions(rows); }).catch(() => { if (alive) setVersions([]); });
     return () => { alive = false; };
-  }, [selectedPackage]);
+  }, [selectedPackage, page]);
+  useEffect(() => { setComment(''); }, [selectedPackage?.id, selectedPackage?.version]);
   async function createPackage() {
     if (!id) return;
     setBusy(true); setError(null);
@@ -119,7 +99,7 @@ export function Level2Workspace({ page, investigations, dependencies, selectedId
     finally { setBusy(false); }
   }
   async function decide(action: Decision['action']) {
-    if (!selectedPackage || !reviewer.trim()) return;
+    if (!selectedPackage || !reviewer.trim() || (action === 'approve' && (selectedPackage.blockers.length || selectedPackage.status !== 'pending'))) return;
     setBusy(true); setError(null);
     try {
       await request<Package>(`/approval-packages/${encodeURIComponent(selectedPackage.id)}/decisions`, { method: 'POST', body: JSON.stringify({ action, version: selectedPackage.version, reviewer: reviewer.trim(), comment: comment.trim() }) });
@@ -163,28 +143,28 @@ export function Level2Workspace({ page, investigations, dependencies, selectedId
     'Approval Center': 'Review evidence and record a human decision on a versioned advisory.',
   };
   return <>
-    <div className="page-heading"><div><div className="eyebrow">LEVEL 2 WORKSPACE</div><h1>{page}</h1><p>{descriptions[page]}</p></div><button className="secondary-button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} />Refresh</button></div>
-    <AdvisoryNotice />
+    <div className="page-heading"><div><div className="eyebrow">INVESTIGATION · NEDQ 2.1</div><h1>{page}</h1><p>{descriptions[page]}</p></div><button className="secondary-button" onClick={() => void load()} disabled={loading}><RefreshCw size={15} />Refresh</button></div>
+    {page === 'Approval Center' && <AdvisoryNotice />}
     <div className="l2-toolbar"><label>Investigation <select aria-label="Investigation" value={id ?? ''} onChange={(event) => { setPackageId(null); onSelect(event.target.value); }}><option value="" disabled>Select an investigation</option>{id && !investigations.some((item) => item.id === id) && <option value={id}>{id}</option>}{investigations.map((item) => <option key={item.id} value={item.id}>{item.service ?? item.signal?.service ?? item.id} · {item.id} · {label(item.status)}</option>)}</select></label>{!investigations.length && <button className="secondary-button" onClick={() => onNavigate('Investigations')}>Open investigations <ArrowRight size={15} /></button>}</div>
     {error && <div role="alert" className="l2-error"><AlertCircle size={17} />{error}</div>}
     {loading && !intelligence && !packages.length && <Empty>Loading workspace data…</Empty>}
     {!loading && !id && page !== 'Approval Center' && <Empty>Select or start an investigation to view recorded results.</Empty>}
-    {page === 'Agent Control Room' && intelligence?.investigation_id === id && <ControlRoom data={intelligence} investigation={investigation?.id === id ? investigation : null} />}
+    {page === 'Agent Control Room' && intelligence?.investigation_id === id && <ControlRoom key={id} data={intelligence} advisory={selectedPackage} investigation={investigation?.id === id ? investigation : null} />}
     {page === 'Impact Intelligence' && intelligence?.investigation_id === id && <ImpactView data={intelligence} dependencies={dependencies} investigation={investigation?.id === id ? investigation : null} />}
-    {page === 'Simulation Lab' && <SimulationView item={selectedPackage} investigation={investigation?.id === id ? investigation : null} result={simulation?.investigationId === id ? simulation.result : null} onSimulate={simulate} onPrepare={() => onNavigate('Approval Center')} canSimulate={!!id && !!investigations.find((item) => item.id === id && ['completed', 'insufficient_evidence'].includes(item.status))} busy={busy} />}
+    {page === 'Simulation Lab' && <SimulationView key={id} item={selectedPackage} investigation={investigation?.id === id ? investigation : null} result={simulation?.investigationId === id ? simulation.result : null} onSimulate={simulate} onPrepare={() => onNavigate('Approval Center')} canSimulate={!!id && !!investigations.find((item) => item.id === id && ['completed', 'insufficient_evidence'].includes(item.status))} busy={busy} />}
     {page === 'Approval Center' && <>
-      <Panel title="Advisory packages" subtitle="Select a package or prepare one from an investigation." action={<button className="primary-button" onClick={() => void createPackage()} disabled={!id || busy || !!selectedPackage}>{busy ? 'Preparing…' : 'Prepare advisory'}<ArrowRight size={15} /></button>}>
+      <Panel title="Advisory packages" subtitle="Select a package or prepare one from an investigation." action={<button className="primary-button" onClick={() => void createPackage()} disabled={!id || busy || loading || !!selectedPackage}>{busy ? 'Preparing…' : 'Prepare advisory'}<ArrowRight size={15} /></button>}>
         {packages.length > 0 && <div className="l2-filter"><label>Review status <select value={packageFilter} onChange={(event) => setPackageFilter(event.target.value)}>{['all', 'pending', 'blocked', 'approved', 'rejected', 'revision_requested'].map((status) => <option value={status} key={status}>{label(status)} ({status === 'all' ? packages.length : packages.filter((item) => item.status === status).length})</option>)}</select></label></div>}
         {packages.some((item) => packageFilter === 'all' || item.status === packageFilter) ? <div className="l2-package-list">{packages.filter((item) => packageFilter === 'all' || item.status === packageFilter).map((item) => <button key={item.id} className={selectedPackage?.id === item.id ? 'selected' : ''} onClick={() => { setPackageId(item.id); onSelect(item.investigation_id); }}><span><strong>{item.summary}</strong><small>{item.id} · Version {item.version}</small></span><Status value={item.status} /></button>)}</div> : <Empty>{packages.length ? 'No advisories match this review status.' : 'No advisory packages have been created.'}</Empty>}
       </Panel>
       {selectedPackage && (packageFilter === 'all' || selectedPackage.status === packageFilter) && <>
-        <PackageReview item={selectedPackage} />
+        <div className="print-advisory"><PackageReview item={selectedPackage} /></div>
         <Panel title="Human review" subtitle="Decisions are recorded for this package version.">
           <form className="l2-review-form" onSubmit={(event: FormEvent) => { event.preventDefault(); }}>
             <label>Reviewer<input value={reviewer} maxLength={120} onChange={(event) => setReviewer(event.target.value)} placeholder="Reviewer name" required /></label>
             <label>Comment<textarea value={comment} maxLength={2000} onChange={(event) => setComment(event.target.value)} placeholder="Review notes or requested changes" /></label>
             <div className="l2-actions">
-              <button type="button" className="primary-button" disabled={busy || !reviewer.trim() || selectedPackage.status !== 'pending'} onClick={() => void decide('approve')}><Check size={15} />Approve advisory</button>
+              <button type="button" className="primary-button" disabled={busy || !reviewer.trim() || selectedPackage.status !== 'pending' || !!selectedPackage.blockers.length} onClick={() => void decide('approve')}><Check size={15} />Approve advisory</button>
               <button type="button" className="secondary-button" disabled={busy || !reviewer.trim() || !['pending', 'blocked'].includes(selectedPackage.status)} onClick={() => void decide('reject')}>Reject</button>
               <button type="button" className="secondary-button" disabled={busy || !reviewer.trim() || !comment.trim() || !['pending', 'blocked'].includes(selectedPackage.status)} onClick={() => void decide('request_revision')}>Request revision</button>
               {selectedPackage.status === 'revision_requested' && <button type="button" className="secondary-button" disabled={busy || !reviewer.trim() || !comment.trim()} onClick={() => void revise()}>Create revised version</button>}
@@ -195,37 +175,13 @@ export function Level2Workspace({ page, investigations, dependencies, selectedId
           <List items={versions.map((version) => `Version ${version.version} · ${label(version.status)} · ${formatDate(version.created_at)}`)} />
           <List items={selectedPackage.decisions.map((decision) => `${label(decision.action)} by ${decision.reviewer} · ${formatDate(decision.created_at)}${decision.comment ? ` · ${decision.comment}` : ''}`)} empty="No decisions recorded for this version." />
         </Panel>
-        <div className="l2-actions"><button className="secondary-button" onClick={() => void download('json')}><Download size={15} />Export JSON</button><button className="secondary-button" onClick={() => void download('html')}><Download size={15} />Export HTML</button></div>
+        <div className="l2-actions"><button className="secondary-button" onClick={() => void download('json')}><Download size={15} />Export JSON</button><button className="secondary-button" onClick={() => void download('html')}><Download size={15} />Export HTML</button>{typeof window.print === 'function' && <button className="secondary-button" onClick={() => window.print()}><Download size={15} />Print / Save PDF</button>}</div>
       </>}
     </>}
     {!loading && !error && id && !intelligence && (page === 'Agent Control Room' || page === 'Impact Intelligence') && <Empty>No intelligence record is available for this investigation.</Empty>}
   </>;
 }
 
-function ControlRoom({ data, investigation }: { data: Intelligence; investigation: WorkspaceInvestigation | null }) {
-  const resolved = data.agents.filter((agent) => ['completed', 'blocked', 'failed', 'skipped', 'cancelled'].includes(agent.status)).length;
-  const active = data.agents.filter((agent) => ['running', 'collecting_evidence'].includes(agent.status)).length;
-  return <>
-    <Panel title="Master orchestrator" subtitle={`Investigation ${data.investigation_id}`} action={<Status value={data.status} />}>
-      <div className="l2-run-summary">
-        <div><strong>{resolved} / {data.agents.length}</strong><small>Specialists resolved</small></div>
-        <div><strong>{active}</strong><small>Active specialists</small></div>
-        <div><strong>{investigation?.token_usage?.input == null ? 'Unavailable' : investigation.token_usage.input.toLocaleString()}</strong><small>Input tokens</small></div>
-        <div><strong>{investigation?.token_usage?.output == null ? 'Unavailable' : investigation.token_usage.output.toLocaleString()}</strong><small>Output tokens</small></div>
-      </div>
-      <div className="l2-progress" role="progressbar" aria-label="Specialists resolved" aria-valuemin={0} aria-valuemax={data.agents.length} aria-valuenow={resolved}><span style={{ width: `${data.agents.length ? resolved / data.agents.length * 100 : 0}%` }} /></div>
-      <div className="l2-agent-grid">{data.agents.map((agent) => <article className="l2-agent" key={agent.role}>
-        <div className="l2-agent-top"><span className="l2-agent-icon"><Boxes size={17} /></span><Status value={agent.status} /></div>
-        <h3>{label(agent.role)}</h3><p>{agent.summary || 'No decision recorded yet.'}</p>
-        <div className="l2-metrics"><span>{agent.duration_ms == null ? 'Duration unavailable' : `${(agent.duration_ms / 1000).toFixed(2)} s`}</span><span>{agent.tool_calls} tools</span><span>{agent.llm_calls} model calls</span><span>{agent.retries} retries</span></div>
-        <div className="l2-agent-tools"><strong>Tools</strong><List items={agent.tools} empty="No tools recorded." /><strong>Evidence</strong><List items={agent.evidence_ids} empty="No evidence exchanged." /></div>
-      </article>)}</div>
-    </Panel>
-    <Panel title="Decision timeline" subtitle="Recorded specialist progress and decisions.">
-      {data.events.length ? <ol className="l2-timeline">{data.events.map((event, index) => <li key={`${event.at}-${index}`}><span className="l2-timeline-dot" /><div><strong>{label(event.role)}</strong> <Status value={event.status} /><p>{event.summary}</p><small>{formatDate(event.at)}</small></div></li>)}</ol> : <Empty>No specialist events have been recorded.</Empty>}
-    </Panel>
-  </>;
-}
 function ImpactView({ data, dependencies, investigation }: { data: Intelligence; dependencies: Dependencies; investigation: WorkspaceInvestigation | null }) {
   const groups: ('confirmed' | 'estimated' | 'potential' | 'unknown')[] = ['confirmed', 'estimated', 'potential', 'unknown'];
   const snapshot = snapshotOf(investigation);
@@ -238,7 +194,7 @@ function ImpactView({ data, dependencies, investigation }: { data: Intelligence;
   return <><Panel title="Business impact" subtitle={`Evidence from ${data.investigation_id}`} action={<Network size={18} />}>
     {data.impact?.affected_services?.length ? <div className="l2-recommended"><strong>Confirmed affected services</strong><List items={data.impact.affected_services} /></div> : null}
     <div className="l2-impact-grid">{groups.map((group) => <article className="l2-impact" key={group}><h3>{label(group)} impact</h3>
-      {data.impact?.[group]?.length ? data.impact[group].map((item, index) => <div className="l2-impact-item" key={index}><strong>{item.description}</strong>{item.value && typeof item.value === 'object' ? <dl className="l2-impact-values">{Object.entries(item.value).map(([key, value]) => <div key={key}><dt>{label(key)}</dt><dd>{display(value)}</dd></div>)}</dl> : <p>{display(item.value)}</p>}<small>{item.evidence_ids?.join(', ') || 'No evidence references'}</small></div>) : <p className="l2-muted">No {group} impact recorded.</p>}
+      {data.impact?.[group]?.length ? data.impact[group].map((item, index) => <div className="l2-impact-item" key={index}><strong>{item.description}</strong>{item.value && typeof item.value === 'object' ? <dl className="l2-impact-values">{Object.entries(item.value).map(([key, value]) => <div key={key}><dt>{label(key)}</dt><dd>{key === 'regions' && value && typeof value === 'object' ? Object.entries(value).map(([region,count]) => label(region) + ' ' + display(count)).join(' · ') : display(value)}</dd></div>)}</dl> : <p>{display(item.value)}</p>}<small>{item.evidence_ids?.join(', ') || 'No evidence references'}</small></div>) : <p className="l2-muted">No {group} impact recorded.</p>}
     </article>)}</div>
   </Panel>
   <Panel title="Shipment distribution" subtitle="Counts from the retrieved snapshot, within its observed window.">
@@ -289,6 +245,7 @@ function SimulationView({ item, investigation, result, onSimulate, onPrepare, ca
   const [inputError, setInputError] = useState<string | null>(null);
   const snapshot = snapshotOf(investigation);
   const history = investigation?.intelligence?.manual_simulations ?? [];
+  const comparison = [...(result ? [result] : []), ...history.slice().reverse(), ...(item?.simulations ?? [])];
   function submit(event: FormEvent) {
     event.preventDefault();
     setInputError(null);
@@ -316,7 +273,7 @@ function SimulationView({ item, investigation, result, onSimulate, onPrepare, ca
       </> : <Empty>A bounded snapshot is retrieved when a simulation runs or an advisory is prepared.</Empty>}
     </Panel>
     <Panel title="Candidate remedies" subtitle="Evidence-supported options from the advisory package." action={!item ? <button className="secondary-button" onClick={onPrepare}>Open Approval Center <ArrowRight size={15} /></button> : undefined}>
-      {item?.options.length ? <div className="l2-simulation-list">{item.options.map((option) => <article className="l2-option" key={option.id}><strong>{option.title}{item.recommended_option_id === option.id ? ' · Recommended' : ''}</strong><p>{option.rationale}</p></article>)}</div> : <Empty>No supported candidate remedies have been prepared.</Empty>}
+      {item?.options.length ? <div className="l2-simulation-list">{item.options.map((option) => <article className="l2-option" key={option.id}><strong>{option.title}{item.status !== 'blocked' && item.recommended_option_id === option.id ? ' · Recommended' : ''}</strong><p>{option.rationale}</p></article>)}</div> : <Empty>No supported candidate remedies have been prepared.</Empty>}
     </Panel>
     <Panel title="Isolated simulation" subtitle="Run a registered operation against evidence from this investigation. Results describe a simulation only.">
       <form className="l2-sim-form" onSubmit={submit}>
@@ -331,6 +288,7 @@ function SimulationView({ item, investigation, result, onSimulate, onPrepare, ca
       {inputError && <div className="l2-error" role="alert">{inputError}</div>}
       {!canSimulate && <p className="l2-muted">Select an investigation with representative record evidence to run a simulation.</p>}
     </Panel>
+    <CandidateComparison rows={comparison} />
     <Panel title="Simulation results" subtitle="Measured baseline and simulated outcomes">
       {result ? <SimulationResultView result={result} /> : <Empty>No simulation has been run in this view.</Empty>}
       {history.length ? <><h3 className="l2-subhead">Recorded manual simulations</h3>{history.map((row, index) => <details className="l2-details" key={index}><summary>{label(row.operation)} · {label(row.status)}</summary><SimulationResultView result={row} /></details>)}</> : null}
@@ -338,13 +296,54 @@ function SimulationView({ item, investigation, result, onSimulate, onPrepare, ca
     </Panel>
   </>;
 }
+const measures: [keyof Measurements, string][] = [['expected_records', 'Expected records'], ['output_records', 'Output records'], ['recovered_records', 'Recovered records'], ['remaining_missing', 'Remaining missing'], ['duplicate_records', 'Duplicates'], ['unexpected_records', 'Unexpected records'], ['invalid_records', 'Invalid records'], ['contract_violations', 'Contract violations'], ['correctness_ratio', 'Correctness ratio'],
+    ['corrupted_records','Corrupted records'], ['incorrect_field_values','Incorrect field values'], ['business_rule_violations','Business-rule violations'],
+    ['error_rate','Error rate'], ['field_recoveries','Field recoveries'], ['introduced_corruption','New corruption'], ['unverified_records','Unverified records']];
+
+function measure(row: Measurements | null, key: keyof Measurements) {
+  const value = row?.[key];
+  if (value == null) return 'Unknown';
+  return ['error_rate', 'correctness_ratio'].includes(key) ? (value * 100).toFixed(2) + '%' : value.toLocaleString();
+}
+
+function CandidateComparison({ rows }: { rows: SimulationResult[] }) {
+  const first = rows.find(row => row.baseline && row.simulated);
+  if (!first) return null;
+  // A single baseline is valid only for the same evidence and the same measured inputs.
+  const candidates = rows.filter((row,index) => row.baseline && row.simulated
+    && JSON.stringify(row.baseline) === JSON.stringify(first.baseline)
+    && JSON.stringify(row.evidence_ids) === JSON.stringify(first.evidence_ids)
+    && rows.findIndex(other => JSON.stringify(other) === JSON.stringify(row)) === index).slice(0,3);
+  return <Panel title="Candidate comparison" subtitle="Up to three measured outcomes on the same snapshot. Isolated validation cannot guarantee production recovery.">
+    <div className="intel-scroll simulation-compare">
+      <table className="intel-table">
+        <thead><tr>
+          <th>Measurement</th><th>Before<small>Snapshot</small></th>
+          {candidates.map((row,i) => <th key={i}>Candidate {'ABC'[i]}<small>{label(row.operation)}</small></th>)}
+        </tr></thead>
+        <tbody>
+          <tr className="outcome"><th>Validation</th><td>Baseline</td>{candidates.map((row,i) => <td key={i}><Status value={row.validation_passed ? 'passed' : 'failed'} /></td>)}</tr>
+          {measures.map(([key,name]) => <tr key={key}>
+            <th>{key === 'remaining_missing' ? 'Missing IDs' : name}</th>
+            <td>{measure(first.baseline,key)}</td>
+            {candidates.map((row,i) => <td key={i} className={key === 'introduced_corruption' && row.simulated?.introduced_corruption ? 'drift' : ''}>{measure(row.simulated,key)}</td>)}
+          </tr>)}
+          <tr><th>Snapshot coverage</th><td>{label(first.coverage)}</td>{candidates.map((row,i) => <td key={i}>{label(row.coverage)}</td>)}</tr>
+          <tr><th>Processing time</th><td>—</td>{candidates.map((row,i) => <td key={i}>{row.duration_ms.toFixed(1)} ms</td>)}</tr>
+          <tr><th>Assumptions</th><td>—</td>{candidates.map((row,i) => <td key={i}>{row.assumptions.join(' · ') || 'None recorded'}</td>)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p className="l2-muted">Snapshot evidence · {first.evidence_ids.join(', ') || 'Unavailable'}</p>
+  </Panel>;
+}
+
 function SimulationResultView({ result }: { result: SimulationResult }) {
-  const measures: [keyof Measurements, string][] = [['expected_records', 'Expected records'], ['output_records', 'Output records'], ['recovered_records', 'Recovered records'], ['remaining_missing', 'Remaining missing'], ['duplicate_records', 'Duplicates'], ['unexpected_records', 'Unexpected records'], ['invalid_records', 'Invalid records'], ['contract_violations', 'Contract violations'], ['correctness_ratio', 'Correctness ratio']];
   return <div className="l2-simulation-list">
     <div className="l2-agent-top"><strong>{label(result.operation)}</strong><Status value={result.status} /></div>
     <p className="l2-muted">Isolated simulation · Coverage {result.coverage} · {result.duration_ms.toFixed(1)} ms</p>
     <p>{result.message}</p>
-    {result.baseline && result.simulated && <div className="l2-comparison"><div className="l2-comparison-head"><span>Measurement</span><span>Baseline</span><span>Simulated</span></div>{measures.map(([key, name]) => <div key={key}><span>{name}</span><span>{display(result.baseline?.[key])}</span><span>{display(result.simulated?.[key])}</span></div>)}</div>}
+    {result.baseline && result.simulated && <div className="l2-comparison"><div className="l2-comparison-head"><span>Measurement</span><span>Baseline</span><span>Simulated</span></div>{measures.map(([key, name]) => <div key={key}><span>{name}</span><span>{measure(result.baseline,key)}</span><span>{measure(result.simulated,key)}</span></div>)}</div>}
     {result.simulated && result.simulated.expected_records > 0 && <div className="l2-bars"><span>Correctness ratio</span>{(['baseline', 'simulated'] as const).map((key) => <div key={key}><small>{label(key)}</small><div><i style={{ width: `${Math.max(0, Math.min(100, (result[key]?.correctness_ratio ?? 0) * 100))}%` }} /></div><strong>{result[key]?.correctness_ratio == null ? 'Unknown' : `${((result[key]?.correctness_ratio ?? 0) * 100).toFixed(1)}%`}</strong></div>)}</div>}
     {result.status === 'completed' ? <Status value={result.validation_passed ? 'passed' : 'failed'} /> : <Status value={result.status} />}
     <h3 className="l2-subhead">Assumptions</h3><List items={result.assumptions} />
@@ -358,20 +357,35 @@ function PackageReview({ item }: { item: Package }) {
     <Panel title="Advisory assessment" subtitle={`${item.id} · Version ${item.version} · ${formatDate(item.created_at)}`} action={<Status value={item.status} />}>
       <div className="l2-assessment"><div><small>Incident</small><strong>{item.summary}</strong></div><div><small>Root cause</small><strong>{item.root_cause}</strong></div><div><small>Confidence</small><strong>{label(item.confidence)}</strong></div><div><small>Services</small><strong>{item.affected_services.join(', ') || 'Not established'}</strong></div><div><small>Severity</small><strong>{label(item.severity)}</strong></div><div><small>Failure domain</small><strong>{label(item.failure_domain)}</strong></div></div>
       {item.blockers.length > 0 && <div className="l2-error"><AlertCircle size={16} /><div><strong>Approval blocked</strong><List items={item.blockers} /></div></div>}
+      <h3 className="l2-subhead">Assumptions</h3><List items={item.assumptions} />
       <h3 className="l2-subhead">Supporting evidence</h3><JsonDetails value={item.supporting_evidence} title={`${item.supporting_evidence.length} evidence records`} />
       <h3 className="l2-subhead">Contradicting evidence</h3><JsonDetails value={item.contradicting_evidence} title={`${item.contradicting_evidence.length} evidence records`} />
+      <h3 className="l2-subhead">Counterevidence</h3><List items={item.counterevidence?.map(row => row.claim + ' · ' + row.evidence_ids.join(', '))} empty="No other counterevidence recorded." />
+      {item.revision_feedback && <><h3 className="l2-subhead">Revision feedback</h3><p>{item.revision_feedback}</p></>}
       <h3 className="l2-subhead">Missing information</h3><List items={item.missing_information} />
     </Panel>
+    {item.semantic_integrity && <>
+      <IntegritySummary report={item.semantic_integrity} />
+      <JsonDetails title="Review business-rule findings and field examples" value={item.semantic_integrity.findings} />
+    </>}
+    <Panel title="Historical references" subtitle="Similarity scores are leads only. The current diagnosis depends on evidence from this investigation.">
+      {item.historical_incidents?.length ? item.historical_incidents.map(hit => <MemoryCard key={hit.investigation_id} hit={hit} />) : <Empty>No historical leads were included.</Empty>}
+    </Panel>
     <Panel title="Remediation options" subtitle="Recommendations are advisory and require operational review.">
-      {recommended && <div className="l2-recommended"><strong>Recommended · {recommended.title}</strong><p>{item.recommendation_justification}</p></div>}
+      {recommended && item.status !== 'blocked' && <div className="l2-recommended"><strong>Recommended · {recommended.title}</strong><p>{item.recommendation_justification}</p></div>}
       {item.options.length ? item.options.map((option) => <article className="l2-option" key={option.id}><h3>{option.title}</h3><p>{option.rationale}</p><div className="l2-option-grid">{([['Prerequisites', option.prerequisites], ['Risks', option.risks], ['Side effects', option.side_effects], ['Validation', option.validation], ['Success criteria', option.success_criteria], ['Rollback triggers', option.rollback_triggers], ['Rollback considerations', option.rollback_considerations], ['Evidence', option.evidence_ids]] as [string, string[]][]).map(([title, items]) => <div key={title}><strong>{title}</strong><List items={items} /></div>)}</div></article>) : <Empty>No supported remediation options are available.</Empty>}
     </Panel>
+    <CandidateComparison rows={item.simulations} />
     <Panel title="Candidate simulations" subtitle="Measured outcomes from isolated simulations.">
       {item.simulations.length ? item.simulations.map((result, index) => <details className="l2-details" key={index}><summary>{item.options.find((option) => option.id === result.option_id)?.title ?? label(result.operation)} · {label(result.status)}</summary><SimulationResultView result={result} /></details>) : <Empty>No candidate simulations were recorded.</Empty>}
     </Panel>
     <Panel title="Independent review" subtitle={`Review mode ${label(item.critic.mode)}`} action={<Status value={item.critic.status} />}>
       <List items={item.critic.findings.map((finding) => `${label(finding.severity)} · ${finding.description}${finding.evidence_ids.length ? ` · ${finding.evidence_ids.join(', ')}` : ''}`)} />
       <List items={item.critic.critical_contradictions} empty="No critical contradictions recorded." />
+      <h3 className="l2-subhead">Reviewer decisions</h3>
+      <List items={item.decisions.map(d => label(d.action) + ' · ' + d.reviewer + ' · ' + formatDate(d.created_at) + ' · ' + d.comment)} empty="No decisions yet." />
+      <JsonDetails title="Business impact" value={item.business_impact} />
+      <JsonDetails title="Model and tool usage" value={item.usage} />
       <JsonDetails value={{ impact: item.business_impact, timeline: item.timeline, hypotheses: item.hypotheses, causal_chain: item.causal_chain, usage: item.usage }} title="Inspect supporting package data" />
     </Panel>
   </>;

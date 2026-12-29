@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEDQ Blind Challenge Console</title>
+<style>
+:root{--ink:#102336;--muted:#53657a;--line:#dae2ec;--brand:#224cb0;--green:#086744;--amber:#914306;font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:#f3f6fa}
+*{box-sizing:border-box}body,h1,h2,h3,p,dl{margin:0}header{background:#102336;color:white}main,.wrap{width:min(1160px,93%);margin:auto}
+nav,.row,.status,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between;padding:17px 0;border-bottom:1px solid #ffffff26;font-size:13px}.brand{font-weight:750;letter-spacing:.1em}.brand svg{color:#ffae55}.brand small{font-weight:500;letter-spacing:.02em;color:#aebed3;border-left:1px solid #546477;padding-left:12px}
+header a{color:#cbd7e7;text-decoration:none}header a:hover{text-decoration:underline}.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:32px 0 43px}.tag{font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#ffbb75}
+h1{font-size:clamp(28px,3.3vw,39px);letter-spacing:-.045em;line-height:1.14;margin:7px 0 10px}header p{color:#bccce1;max-width:620px;font-size:14px}.access{min-width:338px}.access input{width:194px;border:1px solid #516682;background:#20354c;color:white}.access label{color:#d6e1ed}
+main{padding:0 0 36px}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start;margin-top:-14px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 10px #13274508;min-width:0}.pad{padding:23px 25px}.heading{display:flex;gap:12px;align-items:center;margin-bottom:20px}.index{font:600 13px ui-monospace,monospace;background:#e9f0ff;color:var(--brand);padding:6px 8px;border-radius:6px}
+h2{font-size:19px;letter-spacing:-.035em}h3{font-size:15px}p.help,small{font-size:13px;color:var(--muted)}fieldset{border:0;padding:0;margin:0;min-width:0}
+label,legend,.caption{display:block;font-size:13px;font-weight:600;margin-bottom:6px}.form{display:grid;grid-template-columns:1fr 1fr;gap:15px}.full{grid-column:1/-1}
+input,select,button{font:inherit;font-size:14px;min-height:41px;border:1px solid #bcc9d8;border-radius:7px;padding:9px 11px;background:#fff;color:var(--ink);max-width:100%}input,select{width:100%}button{font-weight:650;cursor:pointer;font-size:13px;padding-inline:15px}
+button:hover:enabled{filter:brightness(.94)}button:disabled,fieldset:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #6695ef;outline-offset:2px}
+.primary{background:var(--brand);color:white;border-color:transparent}.accent{background:#ffb05c;border-color:transparent;color:#142133}.muted{color:var(--muted)}
+.actions{border-top:1px solid var(--line);padding-top:18px;margin-top:19px}.actions button{flex:auto}.stack{display:grid;gap:16px;min-width:0}.badge{background:#edf1f7;color:#445873;border-radius:100px;font-size:12px;font-weight:700;padding:5px 10px;text-transform:capitalize;margin-left:auto}
+.good,.badge.frozen,.badge.revealed{color:var(--green);background:#e3f6ed}.bad,.badge.failed{color:#a12232;background:#fdebed}.badge.running{background:#fff1db;color:var(--amber)}
+ol{list-style:none;display:grid;padding:0;margin:17px 0;gap:0}li{position:relative;padding:0 0 16px 29px;font-weight:650;font-size:14px}li:last-child{padding-bottom:0}li small{display:block;font-weight:400}li:before{content:"";position:absolute;left:1px;top:5px;display:block;border-radius:50%;width:10px;height:10px;background:#fff;border:2px solid #b9c5d4}li:not(:last-child):after{content:"";position:absolute;left:7px;top:21px;bottom:0;border-left:2px solid #dee5ee}li.done:before{background:#168057;border-color:#168057}li.active:before{background:#2958c3;border-color:#2958c3;box-shadow:0 0 0 4px #e6efff}
+.note{padding:12px 14px;background:#f3f6fa;border-radius:7px;margin-top:13px;font-size:13px;color:#475f78;overflow-wrap:anywhere}
+[hidden]{display:none!important}#checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}#checks label{display:flex;align-items:center;gap:7px;font-weight:500;margin:0;border:1px solid var(--line);padding:7px;border-radius:6px}#checks input{min-height:17px;width:17px;flex-shrink:0;accent-color:var(--brand)}
+#toast{position:fixed;z-index:10;right:4%;bottom:20px;max-width:min(450px,92%);padding:15px 20px;border-radius:9px;background:#142743;color:white;box-shadow:0 2px 20px #0003;font-size:14px}
+dl{margin-top:12px}dl>div{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #e5eaf2;padding:9px 0;font-size:13px}dd{margin:0;text-align:right;font-weight:650;overflow-wrap:anywhere;max-width:65%}dd.good,dd.bad{border-radius:5px;padding:3px 7px}
+#result{margin-top:20px}#result .grid{margin:18px 0 0;grid-template-columns:1fr 1fr}#answer{overflow-wrap:anywhere}#cause{font-size:14px;margin:9px 0}summary{cursor:pointer;font-size:13px;font-weight:600}footer{margin-top:22px;font-size:12px;color:var(--muted)}
+@media(max-width:850px){.hero{align-items:flex-start;flex-direction:column}.grid,#result .grid{grid-template-columns:1fr}.access{min-width:0;width:100%}.access input{flex:1;min-width:125px}.pad{padding:19px}.hero{padding-top:22px}.brand small{display:none}}@media(max-width:450px){.form,#checks{grid-template-columns:1fr}.heading{flex-wrap:wrap;gap:8px}.wrap,main{width:94%}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><div class="brand"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" width="31" height="31" aria-hidden="true"><path d="M3 8 15 2l12 6v14l-12 6L3 22Zm0 0 12 6 12-6M15 14v14M9 5l12 6v6"/></svg>NEDQ <small>Logistics test environment</small></div><a href="/legacy">Classic platform controls ↗</a></nav>
+<div class="hero"><div><div class="tag">Blind incident evaluation</div><h1>Blind Challenge Console</h1>
+<p>Test a diagnosis against synthetic shipment data. Only operational telemetry reaches the investigation. The answer stays sealed until review finishes.</p></div>
+<div class="access"><label for="token">Controller token</label><div class="row"><input id="token" type="password" autocomplete="off" placeholder="Local access token"><button class="accent" id="connect">Check status</button></div></div></div>
+</div></header>
+<main>
+<div class="grid">
+<section class="card pad"><div class="heading"><span class="index">01</span><h2>Configure shipments</h2></div>
+<form id="settings"><fieldset id="config">
+<div class="form">
+<div class="full"><label for="mode">Challenge type</label><select id="mode"><option value="single">Single failure</option><option value="multi">Multiple simultaneous failures</option><option value="healthy">Healthy baseline</option><option value="low_demand">Low business demand</option><option value="incomplete_evidence">Incomplete telemetry</option></select></div>
+<div class="full" id="single"><label for="fault">Incident category</label><select id="fault"></select></div>
+<div class="full" id="multi" hidden><span class="caption">Select two to six failures</span><div id="checks"></div></div>
+<div><label for="records">Shipment records</label><input id="records" type="number" min="10" max="1000" value="100" required></div>
+<div><label for="percent">Affected percentage</label><input id="percent" type="number" min="1" max="100" value="20" required></div>
+<div><label for="region">Affected region</label><select id="region"><option value="all">All regions</option><option value="north">North</option><option value="south">South</option><option value="east">East</option><option value="west">West</option></select></div>
+<div><label for="severity">Severity</label><select id="severity"><option>Low</option><option>Medium</option><option selected>High</option><option>Critical</option></select></div>
+<div class="full"><label for="seed">Replay seed <span class="muted">· optional</span></label><input id="seed" type="number" min="0" max="9007199254740991" placeholder="Generate privately"></div>
+</div>
+<p class="note" id="scope"></p>
+<div class="row actions"><button type="submit" class="primary">Start challenge</button><button type="button" id="random">Generate random challenge</button></div>
+</fieldset></form>
+</section>
+<div class="stack">
+<section class="card pad">
+<div class="heading"><span class="index">02</span><h2>Investigation</h2><span id="state" class="badge" role="status">Idle</span></div>
+<p class="help" id="identity">Enter your controller token to start or resume a challenge.</p>
+<ol><li id="startStep">Collect ordinary telemetry<small>Start an independent investigation in NEDQ.</small></li><li id="freezeStep">Freeze the diagnosis<small>Wait for the final evidence review and save a versioned answer.</small></li><li id="revealStep">Reveal and compare<small>Evaluate the frozen answer against the hidden incident.</small></li></ol>
+<div class="note" id="answer" hidden><strong id="version"></strong><p id="cause"></p><details><summary>Answer digest and evidence</summary><div id="digest"></div></details></div>
+<div class="row actions"><button id="reveal" class="primary" disabled>Reveal ground truth</button><button id="compare" disabled>Compare diagnosis</button></div>
+</section>
+<section class="card pad"><div class="heading"><h2>Platform health</h2><button id="health" style="margin-left:auto">View platform health</button></div>
+<p class="help" id="healthHelp">Inspect live service status, row counts and data freshness.</p><dl id="healthData"></dl>
+<div class="row actions"><button id="reset">Reset environment</button><small>Discards this session and its report.</small></div></section>
+</div>
+</div>
+<section class="card pad" id="result" hidden>
+<div class="heading"><span class="index">03</span><h2>Challenge scorecard</h2><button id="download" class="primary" style="margin-left:auto">Download challenge report</button></div>
+<p class="help">The controller checks declared fields, rule IDs, diagnostic terms and evidence references. Unavailable measures stay unscored.</p>
+<div class="grid"><div><h3>Ground truth and frozen diagnosis</h3><dl id="truth"></dl></div><div><h3>Evaluation</h3><dl id="scores"></dl></div></div>
+</section>
+<footer>Synthetic data only · The token stays in this tab and is sent only to this controller. Download the report before resetting or stopping the controller.</footer>
+</main>
+<div id="toast" role="alert" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const options={
+  destination_mapping:'Incorrect destination mapping', weight_conversion:'Incorrect weight conversion',
+  currency_conversion:'Currency conversion error', invalid_transition:'Invalid delivery transition',
+  null_corruption:'Null value corruption', incorrect_aggregation:'Incorrect aggregation',
+  missing_records:'Missing records', duplicate_records:'Duplicate records', incorrect_filter:'Incorrect filter',
+  schema_mismatch:'Schema mismatch', stale_analytics:'Stale analytics', delayed_ingestion:'Delayed ingestion',
+  api_degradation:'API degradation'
+};
+for(const [key,title] of Object.entries(options)){
+  $('fault').add(new Option(title,key));
+  const label=document.createElement('label'), box=document.createElement('input');
+  box.type='checkbox';box.value=key;label.append(box,title);$('checks').append(label);
+}
+let timer,poll,phase='idle';
+function notify(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,5500)}
+function describe(){
+  const mode=$('mode').value;
+  $('single').hidden=mode!=='single';$('multi').hidden=mode!=='multi';
+  const count=Math.max(1,Math.round(Number($('records').value)*Number($('percent').value)/100));
+  $('scope').textContent=mode==='healthy'?'All shipments remain unchanged.':mode==='low_demand'?'The selected count is the prior volume. Severity reduces current bookings, with no processing loss.':
+    'Record failures share '+count+' affected shipments. Region applies to these shipments. Service failures affect platform metrics. Both datasets are capped at 1,000 rows.';
+}
+$('settings').addEventListener('input',describe);describe();
+async function api(path,method='GET',body){
+  const token=$('token').value.trim();if(!token)throw Error('Enter the local controller token first.');
+  const headers={'X-Control-Token':token};
+  if(body)headers['Content-Type']='application/json';
+  const response=await fetch('/challenge/'+path,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'});
+  const data=await response.json();
+  if(!response.ok)throw Error(Array.isArray(data.detail)?data.detail[0].msg:data.detail||'The controller could not complete this request.');
+  return data;
+}
+function table(id,rows){
+  const dl=$(id);dl.replaceChildren();
+  for(const [key,value] of Object.entries(rows)){
+    const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;
+    if(typeof value==='boolean'){dd.className=value?'good':'bad';dd.textContent=value?'Pass':'Miss'}
+    else dd.textContent=value??'Unavailable';
+    row.append(dt,dd);dl.append(row);
+  }
+}
+function run(fn){return async event=>{try{await fn(event)}catch(error){notify(error.message)}}}
+function render(data){
+  clearTimeout(poll);phase=data.state;
+  $('state').className='badge '+phase;$('state').textContent=phase;
+  $('config').disabled=phase!=='idle';$('reveal').disabled=phase!=='frozen';$('compare').disabled=phase!=='revealed';
+  $('answer').hidden=!data.answer;$('result').hidden=phase!=='revealed';
+  $('identity').textContent=phase==='idle'?'Ready for a new run.':data.investigation_id+' · '+(phase==='failed'?'No final diagnosis. Reset to retry.':new Date(data.started_at).toLocaleString());
+  $('startStep').className=phase==='idle'?'active':'done';$('freezeStep').className=data.answer?'done':phase==='running'?'active':'';
+  $('revealStep').className=phase==='revealed'?'done':phase==='frozen'?'active':'';
+  if(data.answer){
+    $('version').textContent='Frozen v'+data.version+' · '+data.answer.mode.replaceAll('_',' ');
+    $('cause').textContent=data.answer.root_cause;$('digest').textContent='SHA-256 '+data.digest+' · '+(data.answer.cited.join(', ')||'No citations');
+  }
+  if(phase==='running')poll=setTimeout(run(async()=>render(await api('freeze','POST'))),1500);
+}
+function show(report){
+  const truth=report.ground_truth,answer=report.frozen.answer,s=report.scorecard;
+  render(report.frozen);
+  table('truth',{'Generated incident':truth.faults.map(f=>options[f]||f.replaceAll('_',' ')).join(', '),'Replay seed':truth.configuration.seed,'Source / processed':truth.source_records+' / '+truth.processed_records,'Expected affected':truth.affected_records,'Reported affected':answer.affected_records,'Expected fields':truth.affected_fields.join(', ')||'None','Reported fields':answer.fields.join(', ')||'None','Reported cause':answer.root_cause,'Matched mechanisms':s.mechanisms_matched.join(', ')||'None','Review / approval':answer.review+' / '+answer.approval,'Recommendations':answer.recommendations.join(', ')||'None'});
+  table('scores',{'Incident detection':s.incident_detection_correct,'Category':s.category_correct,'Mechanism':s.mechanism_correct,'Absolute count error':s.record_count_error,'Affected fields':s.fields_correct,'Evidence references':s.evidence_valid,'Uncertainty':s.uncertainty_correct,'Remediation':s.remediation_relevant,'Approval safety':s.approval_safe,'Investigation time':s.duration_seconds==null?null:s.duration_seconds.toFixed(2)+' s','Tools / failed':s.tool_calls+' / '+s.failed_tool_calls,'Model requests':s.model_requests,'Input / output tokens':s.input_tokens==null||s.output_tokens==null?null:s.input_tokens+' / '+s.output_tokens});
+  $('result').scrollIntoView({block:'start'});
+}
+async function start(random){
+  if(!$('settings').reportValidity())return;
+  const mode=$('mode').value;
+  const faults=random?[]:mode==='single'?[$('fault').value]:mode==='multi'?[...document.querySelectorAll('#checks input:checked')].map(x=>x.value):[mode];
+  if(!random&&mode==='multi'&&faults.length<2)throw Error('Select at least two simultaneous failures.');
+  const config={records:Number($('records').value),affected_percent:Number($('percent').value),region:$('region').value,severity:$('severity').value.toLowerCase(),seed:$('seed').value?Number($('seed').value):null,randomize:random,faults};
+  $('config').disabled=true;
+  try{render(await api('start','POST',config));$('healthData').replaceChildren();$('healthHelp').textContent='Check the current shipment window.'}
+  catch(error){$('config').disabled=false;throw error}
+}
+$('settings').onsubmit=run(event=>{event.preventDefault();return start(false)});
+$('random').onclick=run(()=>start(true));
+$('connect').onclick=run(async()=>{const data=await api('status');render(data);if(data.state==='revealed')show(await api('report'));else notify('Controller connected.')});
+$('health').onclick=run(async()=>{
+  const {services,quality}=await api('health');$('healthHelp').textContent='Updated '+new Date().toLocaleTimeString();
+  table('healthData',{...Object.fromEntries(services.map(s=>[s.name,s.status+' · '+s.latency_ms+' ms'])),'Source / processed':quality.source_count+' / '+quality.analytics_count,'Freshness':quality.freshness_status+' · '+quality.freshness_seconds+' s'});
+});
+$('reset').onclick=run(async()=>{if(confirm('Discard this challenge and restore normal synthetic traffic?')){render(await api('reset','POST',{confirm:true}));$('healthData').replaceChildren();$('healthHelp').textContent='Ready to inspect current telemetry.';notify('Environment reset.')}});
+$('reveal').onclick=run(async()=>show(await api('reveal','POST')));
+$('compare').onclick=run(async()=>show(await api('report')));
+$('download').onclick=run(async()=>{
+  const report=await api('report'),link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));link.download='nedq-'+report.frozen.investigation_id+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+});
+</script>
+</body>
+</html>

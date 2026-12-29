@@ -158,7 +158,7 @@ SPECS: dict[str, ToolSpec] = {
         SnapshotArgs,
         ToolResult,
         ("record_snapshot",),
-        max_output_bytes=1_048_576,
+        max_output_bytes=2_097_152,
     ),
     "get_service_health": ToolSpec(
         "get_service_health",

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="460" viewBox="0 0 1600 460" role="img" aria-labelledby="title desc">
+  <title id="title">NEDQ — evidence-led incident investigation</title>
+  <desc id="desc">An original illustration of telemetry flowing through evidence review, semantic checks, isolated simulation, and human approval.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071521"/>
+      <stop offset="0.56" stop-color="#102b3a"/>
+      <stop offset="1" stop-color="#123a45"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#53d6c8" stop-opacity=".18"/>
+      <stop offset=".52" stop-color="#53d6c8" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#b0f5d4" stop-opacity=".4"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#a4e6df" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="460" rx="28" fill="url(#bg)"/>
+  <rect width="1600" height="460" rx="28" fill="url(#grid)"/>
+  <circle cx="1330" cy="112" r="230" fill="#42cabb" opacity=".055"/>
+  <circle cx="1480" cy="385" r="270" fill="#50a9d4" opacity=".055"/>
+
+  <g font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g transform="translate(92 90)">
+      <rect x="0" y="0" width="54" height="54" rx="16" fill="#54d4c1"/>
+      <path d="M15 38V16h5l14 15V16h5v22h-5L20 23v15z" fill="#09202c"/>
+      <text x="74" y="41" fill="#f3fbfa" font-size="31" font-weight="720" letter-spacing="4">NEDQ</text>
+    </g>
+    <text x="92" y="228" fill="#f5fbfc" font-size="66" font-weight="730" letter-spacing="-2">Explain incidents</text>
+    <text x="92" y="302" fill="#f5fbfc" font-size="66" font-weight="730" letter-spacing="-2">with evidence.</text>
+    <text x="96" y="360" fill="#b5d2d7" font-size="24" font-weight="430">Read-only investigation · semantic checks · safe simulation</text>
+    <g transform="translate(96 394)" font-size="13" font-weight="650" letter-spacing="1.4">
+      <rect width="110" height="29" rx="14" fill="#173b48" stroke="#397a7d"/>
+      <text x="55" y="19" fill="#9ce9d8" text-anchor="middle">NEDQ 2.1</text>
+      <rect x="122" width="176" height="29" rx="14" fill="#173b48" stroke="#397a7d"/>
+      <text x="210" y="19" fill="#9ce9d8" text-anchor="middle">EVIDENCE FIRST</text>
+      <rect x="310" width="171" height="29" rx="14" fill="#173b48" stroke="#397a7d"/>
+      <text x="395" y="19" fill="#9ce9d8" text-anchor="middle">HUMAN REVIEW</text>
+    </g>
+  </g>
+
+  <g transform="translate(745 94)">
+    <path d="M68 146H197M255 146H383M441 146H568" fill="none" stroke="url(#beam)" stroke-width="3"/>
+    <path d="M192 140l10 6-10 6M378 140l10 6-10 6M563 140l10 6-10 6" fill="none" stroke="#76e2d0" stroke-width="2"/>
+    <path d="M320 146V248H445" fill="none" stroke="#54d4c1" stroke-opacity=".42" stroke-width="2" stroke-dasharray="5 7"/>
+    <circle cx="138" cy="146" r="65" fill="#113341" stroke="#2d7880" stroke-width="2"/>
+    <circle cx="324" cy="146" r="65" fill="#113341" stroke="#49c7b6" stroke-width="2" filter="url(#glow)"/>
+    <circle cx="510" cy="146" r="65" fill="#113341" stroke="#4c9bc1" stroke-width="2"/>
+    <circle cx="446" cy="248" r="42" fill="#10323a" stroke="#8acdae" stroke-width="2"/>
+    <g fill="none" stroke="#a8e8dd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M119 126h38M119 138h27M119 150h34M119 162h20"/>
+      <path d="M302 118h44v37h-44zM309 111v7M339 111v7M311 131l8 8 17-18"/>
+      <path d="M497 126h26v39h-26zM504 135h12M504 144h12M504 153h8"/>
+      <path d="M434 248l8 8 16-18"/>
+    </g>
+    <g font-family="Inter, ui-sans-serif, system-ui, sans-serif" text-anchor="middle">
+      <text x="138" y="236" fill="#c4dfe1" font-size="14" font-weight="620">TELEMETRY</text>
+      <text x="324" y="236" fill="#c4dfe1" font-size="14" font-weight="620">EVIDENCE</text>
+      <text x="510" y="236" fill="#c4dfe1" font-size="14" font-weight="620">SIMULATION</text>
+      <text x="446" y="309" fill="#bfe9d0" font-size="13" font-weight="650">HUMAN REVIEW</text>
+    </g>
+    <g fill="#81e2d1" opacity=".75">
+      <circle cx="54" cy="46" r="3"/><circle cx="582" cy="56" r="3"/><circle cx="602" cy="224" r="2.5"/>
+      <circle cx="190" cy="322" r="2.5"/><circle cx="542" cy="344" r="3"/><circle cx="282" cy="48" r="2"/>
+    </g>
+    <path d="M79 294c58 29 115 28 167 1M508 60c36-18 68-14 97 8" fill="none" stroke="#54d4c1" stroke-opacity=".32" stroke-width="1.5" stroke-dasharray="3 8"/>
+  </g>
+</svg>

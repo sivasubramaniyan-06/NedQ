@@ -1,10 +1,10 @@
 {
-  "id": "inv-05aab7b2",
+  "id": "inv-1d56e846",
   "status": "completed",
   "mode": "local_diagnostic",
   "provider": "local_diagnostic",
   "model": null,
-  "tool_calls": 9,
+  "tool_calls": 11,
   "llm_calls": 0,
   "token_usage": {
     "input": null,
@@ -13,40 +13,40 @@
   },
   "events": [
     {
-      "id": "bbffe675-133e-43d5-9ec8-6edb48152a0d",
+      "id": "a65fbb6e-0d04-4e34-b073-fa48fa0a3a88",
       "stage": "queued",
       "kind": "accepted",
       "message": "Investigation accepted; configured telemetry access is read-only.",
-      "created_at": "2026-12-27T16:27:41.630196+00:00",
+      "created_at": "2026-12-29T10:57:58.457694+00:00",
       "evidence_id": null,
       "data": {}
     },
     {
-      "id": "a491afa3-3dd7-4515-a94c-e5e08e506faa",
+      "id": "2e70037f-7141-41e5-bbea-8140c50c81e5",
       "stage": "validate_signal",
       "kind": "signal_validated",
       "message": "Signal passed required-field validation.",
-      "created_at": "2026-12-27T16:27:41.640559Z",
+      "created_at": "2026-12-29T10:57:58.466728Z",
       "evidence_id": null,
       "data": {},
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "e6d556c5-a70a-40dc-8b74-0e66904185e1",
+      "id": "d7bf0a83-a997-4d8a-ab8d-a5792bca91b5",
       "stage": "classify_incident",
       "kind": "incident_classified",
       "message": "Stored the signal's service, failure domain, and severity as initial context.",
-      "created_at": "2026-12-27T16:27:41.641690Z",
+      "created_at": "2026-12-29T10:57:58.467646Z",
       "evidence_id": null,
       "data": {},
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "038f38c6-8510-4d7b-b103-80b3a587962d",
+      "id": "37443ef3-7d14-4e95-b8de-8d9048122fb6",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool get_service_health.",
-      "created_at": "2026-12-27T16:27:41.642470Z",
+      "created_at": "2026-12-29T10:57:58.468500Z",
       "evidence_id": null,
       "data": {
         "tool_name": "get_service_health",
@@ -55,29 +55,29 @@
         },
         "reason": "Collect minimal service context."
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "840b3ae5-cc3d-4337-9564-2f25bc2c594c",
+      "id": "1a738f71-3933-4c52-9f87-da9028c87cc7",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from get_service_health.",
-      "created_at": "2026-12-27T16:27:41.654337Z",
-      "evidence_id": "ev-272be3cdec0b16cb",
+      "created_at": "2026-12-29T10:57:58.480477Z",
+      "evidence_id": "ev-e7f0f764506452ad",
       "data": {
         "tool_name": "get_service_health",
         "evidence_ids": [
-          "ev-272be3cdec0b16cb"
+          "ev-e7f0f764506452ad"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "771c015c-5bda-4f26-9772-b57f32f684f3",
+      "id": "4b3a2b6e-2ebb-436c-901e-ded18473074b",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool get_service_dependencies.",
-      "created_at": "2026-12-27T16:27:41.655237Z",
+      "created_at": "2026-12-29T10:57:58.481416Z",
       "evidence_id": null,
       "data": {
         "tool_name": "get_service_dependencies",
@@ -86,39 +86,39 @@
         },
         "reason": "Collect minimal service context."
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "a64e9c8c-06e8-4fc8-87de-b1de68acb6ba",
+      "id": "9d716746-8c1e-47d6-8685-c5d571c13448",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from get_service_dependencies.",
-      "created_at": "2026-12-27T16:27:41.664216Z",
-      "evidence_id": "ev-b41e7eb4097c6a26",
+      "created_at": "2026-12-29T10:57:58.491579Z",
+      "evidence_id": "ev-197882e66ed07209",
       "data": {
         "tool_name": "get_service_dependencies",
         "evidence_ids": [
-          "ev-b41e7eb4097c6a26"
+          "ev-197882e66ed07209"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "bbb81077-9b3c-43d4-abf3-f7b9f842a336",
+      "id": "3872b8de-2a31-4e22-b570-7400178f9355",
       "stage": "generate_hypotheses",
       "kind": "hypothesis_planning",
       "message": "Generating competing explanations from the signal and initial context.",
-      "created_at": "2026-12-27T16:27:41.665076Z",
+      "created_at": "2026-12-29T10:57:58.492577Z",
       "evidence_id": null,
       "data": {},
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "b7a4f1b7-f95c-495b-9164-941d1f9441f5",
+      "id": "03ff9c25-507e-48d1-be59-38074c7c31f6",
       "stage": "generate_hypotheses",
       "kind": "hypotheses_generated",
       "message": "Created 3 competing hypotheses for investigation.",
-      "created_at": "2026-12-27T16:27:41.668229Z",
+      "created_at": "2026-12-29T10:57:58.494959Z",
       "evidence_id": null,
       "data": {
         "hypothesis_ids": [
@@ -127,27 +127,27 @@
           "local-consumer-path"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "d1e32ff1-b800-45c6-aa60-e8e585dea540",
+      "id": "5229553d-085e-4a18-8d1a-5bddb9314e51",
       "stage": "plan_next_action",
       "kind": "local_action_selected",
       "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
-      "created_at": "2026-12-27T16:27:41.669027Z",
+      "created_at": "2026-12-29T10:57:58.495758Z",
       "evidence_id": null,
       "data": {
         "tool_name": "reconcile_records",
         "reason": "Local deterministic policy: compare source and processed records for a data signal"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "5ce9d6b5-4eba-4f77-83e4-336df2880c0c",
+      "id": "2dc828db-5697-4882-ae20-3b732ca6d3a1",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool reconcile_records.",
-      "created_at": "2026-12-27T16:27:41.669803Z",
+      "created_at": "2026-12-29T10:57:58.496678Z",
       "evidence_id": null,
       "data": {
         "tool_name": "reconcile_records",
@@ -156,42 +156,42 @@
         },
         "reason": "Local deterministic policy: compare source and processed records for a data signal"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "b9fef446-ac7d-47eb-aeaa-5d2540cf98f8",
+      "id": "bc839e4d-f306-4f5b-abc4-26be4b12e74a",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from reconcile_records.",
-      "created_at": "2026-12-27T16:27:41.680050Z",
-      "evidence_id": "ev-dee4a9a3d6f0f3dc",
+      "created_at": "2026-12-29T10:57:58.507895Z",
+      "evidence_id": "ev-67ba71a9c124fff4",
       "data": {
         "tool_name": "reconcile_records",
         "evidence_ids": [
-          "ev-dee4a9a3d6f0f3dc"
+          "ev-67ba71a9c124fff4"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "8fe1628b-1c53-4975-8981-df18fe7ea257",
+      "id": "7af60bf7-b24b-4fe2-8a27-d23a3b1122d4",
       "stage": "plan_next_action",
       "kind": "local_action_selected",
       "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
-      "created_at": "2026-12-27T16:27:41.681207Z",
+      "created_at": "2026-12-29T10:57:58.509282Z",
       "evidence_id": null,
       "data": {
         "tool_name": "read_application_logs",
         "reason": "Local deterministic policy: check transformation log observations after a record mismatch"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "c76c9368-b0dd-499b-b4f5-a688f14855f3",
+      "id": "3c64e0d4-b7d2-428e-b45e-b70a4b444d96",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool read_application_logs.",
-      "created_at": "2026-12-27T16:27:41.682186Z",
+      "created_at": "2026-12-29T10:57:58.510190Z",
       "evidence_id": null,
       "data": {
         "tool_name": "read_application_logs",
@@ -200,42 +200,42 @@
         },
         "reason": "Local deterministic policy: check transformation log observations after a record mismatch"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "938abf26-19cb-4233-aa01-3b4db35e2b95",
+      "id": "99d88286-c115-47aa-b91e-cf0898ab3692",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from read_application_logs.",
-      "created_at": "2026-12-27T16:27:41.693676Z",
-      "evidence_id": "ev-43bcf37ec6be2951",
+      "created_at": "2026-12-29T10:57:58.520985Z",
+      "evidence_id": "ev-52e32a3b1fe1c04e",
       "data": {
         "tool_name": "read_application_logs",
         "evidence_ids": [
-          "ev-43bcf37ec6be2951"
+          "ev-52e32a3b1fe1c04e"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "eee7eae3-5d15-438b-9c6f-d234a79272c4",
+      "id": "c23cfe7c-e9ca-4b65-b4e8-b12fcd577f10",
       "stage": "plan_next_action",
       "kind": "local_action_selected",
       "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
-      "created_at": "2026-12-27T16:27:41.694919Z",
+      "created_at": "2026-12-29T10:57:58.522336Z",
       "evidence_id": null,
       "data": {
         "tool_name": "get_pipeline_status",
         "reason": "Local deterministic policy: check whether a record mismatch coincides with a pipeline failure"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "9bee2d77-c3a5-433c-98ac-0e1bfb85cc28",
+      "id": "4307ad72-9593-4be5-8203-90b8fb38f66b",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool get_pipeline_status.",
-      "created_at": "2026-12-27T16:27:41.695841Z",
+      "created_at": "2026-12-29T10:57:58.523600Z",
       "evidence_id": null,
       "data": {
         "tool_name": "get_pipeline_status",
@@ -244,42 +244,42 @@
         },
         "reason": "Local deterministic policy: check whether a record mismatch coincides with a pipeline failure"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "df6e521d-6833-4bd7-aeef-0271a1b9ddda",
+      "id": "05dcc15e-e3ce-4f62-926a-625c53ebfb53",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from get_pipeline_status.",
-      "created_at": "2026-12-27T16:27:41.706369Z",
-      "evidence_id": "ev-0c04769d21e9c6df",
+      "created_at": "2026-12-29T10:57:58.534356Z",
+      "evidence_id": "ev-3f391f7627dc80b3",
       "data": {
         "tool_name": "get_pipeline_status",
         "evidence_ids": [
-          "ev-0c04769d21e9c6df"
+          "ev-3f391f7627dc80b3"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "e9b6cc04-f6db-49fb-8a89-4ab9c65307a7",
+      "id": "10935faf-df7f-42cf-877c-9e6a507308b6",
       "stage": "plan_next_action",
       "kind": "local_action_selected",
       "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
-      "created_at": "2026-12-27T16:27:41.707849Z",
+      "created_at": "2026-12-29T10:57:58.535678Z",
       "evidence_id": null,
       "data": {
         "tool_name": "compare_schema_versions",
         "reason": "Local deterministic policy: check for a schema change after a record mismatch"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "96b791d3-01e2-4c87-8b38-13baba72cdad",
+      "id": "3cc68b45-a9d3-4e2f-a6ea-631ea57ed0eb",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool compare_schema_versions.",
-      "created_at": "2026-12-27T16:27:41.708781Z",
+      "created_at": "2026-12-29T10:57:58.538022Z",
       "evidence_id": null,
       "data": {
         "tool_name": "compare_schema_versions",
@@ -288,42 +288,128 @@
         },
         "reason": "Local deterministic policy: check for a schema change after a record mismatch"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "65cde64d-afa3-4fb1-9d30-7764a9149589",
+      "id": "09404800-026a-4153-aa03-f40729b87917",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from compare_schema_versions.",
-      "created_at": "2026-12-27T16:27:41.723427Z",
-      "evidence_id": "ev-fcdb7bb562df652b",
+      "created_at": "2026-12-29T10:57:58.550814Z",
+      "evidence_id": "ev-d5c4282754e3a043",
       "data": {
         "tool_name": "compare_schema_versions",
         "evidence_ids": [
-          "ev-fcdb7bb562df652b"
+          "ev-d5c4282754e3a043"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "e7f55ff4-4a30-4e7b-93cd-a8afc733b03e",
+      "id": "5b20fd73-894e-458c-b8a1-c84f50540430",
       "stage": "plan_next_action",
       "kind": "local_action_selected",
       "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
-      "created_at": "2026-12-27T16:27:41.724548Z",
+      "created_at": "2026-12-29T10:57:58.552160Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_pipeline_runs",
+        "reason": "Local deterministic policy: Compare output multiplicities and observed processing totals."
+      },
+      "investigation_id": "inv-1d56e846"
+    },
+    {
+      "id": "f9fdbeb6-8042-4cbd-913b-0d34a7bba4e4",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool get_pipeline_runs.",
+      "created_at": "2026-12-29T10:57:58.553574Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_pipeline_runs",
+        "arguments": {},
+        "reason": "Local deterministic policy: Compare output multiplicities and observed processing totals."
+      },
+      "investigation_id": "inv-1d56e846"
+    },
+    {
+      "id": "bdd1d60e-7df9-43d2-b35a-2f394a1eefa3",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from get_pipeline_runs.",
+      "created_at": "2026-12-29T10:57:58.565425Z",
+      "evidence_id": "ev-7962920bc6f9052c",
+      "data": {
+        "tool_name": "get_pipeline_runs",
+        "evidence_ids": [
+          "ev-7962920bc6f9052c"
+        ]
+      },
+      "investigation_id": "inv-1d56e846"
+    },
+    {
+      "id": "f4dd460f-3ef2-4d9d-ba8f-2be4928a7840",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-29T10:57:58.567017Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_recent_deployments",
+        "reason": "Local deterministic policy: check for competing changes after a record mismatch"
+      },
+      "investigation_id": "inv-1d56e846"
+    },
+    {
+      "id": "df339136-6bf3-4fbb-8fac-6472256028ab",
+      "stage": "execute_tool",
+      "kind": "tool_started",
+      "message": "Executing approved read-only tool get_recent_deployments.",
+      "created_at": "2026-12-29T10:57:58.568438Z",
+      "evidence_id": null,
+      "data": {
+        "tool_name": "get_recent_deployments",
+        "arguments": {
+          "service": "analytics-pipeline"
+        },
+        "reason": "Local deterministic policy: check for competing changes after a record mismatch"
+      },
+      "investigation_id": "inv-1d56e846"
+    },
+    {
+      "id": "4214db42-c76a-4a30-b240-064f88fa2a31",
+      "stage": "verify_evidence",
+      "kind": "evidence_verified",
+      "message": "Verified 1 new evidence record(s) from get_recent_deployments.",
+      "created_at": "2026-12-29T10:57:58.584839Z",
+      "evidence_id": "ev-b13a002f2ebaa589",
+      "data": {
+        "tool_name": "get_recent_deployments",
+        "evidence_ids": [
+          "ev-b13a002f2ebaa589"
+        ]
+      },
+      "investigation_id": "inv-1d56e846"
+    },
+    {
+      "id": "f1db1840-0403-40f7-a3a9-9b495c767d37",
+      "stage": "plan_next_action",
+      "kind": "local_action_selected",
+      "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
+      "created_at": "2026-12-29T10:57:58.586437Z",
       "evidence_id": null,
       "data": {
         "tool_name": "check_data_freshness",
         "reason": "Local deterministic policy: check freshness after source and processed records were compared"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "e97b322a-ad20-4d58-8d4f-fd223b6572a7",
+      "id": "92de9351-d939-4b12-b388-b5dec487ec15",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool check_data_freshness.",
-      "created_at": "2026-12-27T16:27:41.725624Z",
+      "created_at": "2026-12-29T10:57:58.587756Z",
       "evidence_id": null,
       "data": {
         "tool_name": "check_data_freshness",
@@ -332,42 +418,42 @@
         },
         "reason": "Local deterministic policy: check freshness after source and processed records were compared"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "8970af62-bdc7-4500-b241-51e68e8d4808",
+      "id": "2a90901b-5a85-4757-b86b-45d80717b929",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from check_data_freshness.",
-      "created_at": "2026-12-27T16:27:41.741380Z",
-      "evidence_id": "ev-27ee461425cddfec",
+      "created_at": "2026-12-29T10:57:58.600941Z",
+      "evidence_id": "ev-a7acd0d57112794d",
       "data": {
         "tool_name": "check_data_freshness",
         "evidence_ids": [
-          "ev-27ee461425cddfec"
+          "ev-a7acd0d57112794d"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "404a2e8d-5e1f-4e29-88c2-8279ca26e75a",
+      "id": "da095d61-1a9d-4a51-a67b-5891ce67aac9",
       "stage": "plan_next_action",
       "kind": "local_action_selected",
       "message": "Local deterministic policy selected a tool from the signal and retrieved evidence.",
-      "created_at": "2026-12-27T16:27:41.742726Z",
+      "created_at": "2026-12-29T10:57:58.602424Z",
       "evidence_id": null,
       "data": {
         "tool_name": "inspect_data_quality",
         "reason": "Local deterministic policy: check completeness after the primary data observations"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "65d505af-b519-4cde-90b2-73b446c8150d",
+      "id": "638fce07-f3d5-41a7-9889-9c4d6897d535",
       "stage": "execute_tool",
       "kind": "tool_started",
       "message": "Executing approved read-only tool inspect_data_quality.",
-      "created_at": "2026-12-27T16:27:41.743846Z",
+      "created_at": "2026-12-29T10:57:58.603872Z",
       "evidence_id": null,
       "data": {
         "tool_name": "inspect_data_quality",
@@ -376,65 +462,69 @@
         },
         "reason": "Local deterministic policy: check completeness after the primary data observations"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "33c71fd6-6c2b-4d41-b51d-7af2fe085049",
+      "id": "b63cd2f3-0c61-434e-a1bf-1563e3a7384b",
       "stage": "verify_evidence",
       "kind": "evidence_verified",
       "message": "Verified 1 new evidence record(s) from inspect_data_quality.",
-      "created_at": "2026-12-27T16:27:41.752178Z",
-      "evidence_id": "ev-f9e883436391ff77",
+      "created_at": "2026-12-29T10:57:58.615878Z",
+      "evidence_id": "ev-597237ba24083efe",
       "data": {
         "tool_name": "inspect_data_quality",
         "evidence_ids": [
-          "ev-f9e883436391ff77"
+          "ev-597237ba24083efe"
         ]
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "92a89805-632c-4247-bd55-233b0ec237af",
+      "id": "629a6e38-4575-4a99-b889-84a0763b7cfc",
       "stage": "diagnose",
       "kind": "diagnosis_started",
       "message": "Evaluating causal claims against retrieved evidence.",
-      "created_at": "2026-12-27T16:27:41.753286Z",
+      "created_at": "2026-12-29T10:57:58.617448Z",
       "evidence_id": null,
       "data": {},
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     },
     {
-      "id": "0fbd3f32-7d60-4a9c-b10c-da3fb2376c0b",
+      "id": "f448a92a-9563-4486-a1dd-4c7d7144636e",
       "stage": "completed",
       "kind": "report_ready",
       "message": "Investigation report is ready with evidence references and explicit uncertainty.",
-      "created_at": "2026-12-27T16:27:41.767896Z",
+      "created_at": "2026-12-29T10:57:58.622581Z",
       "evidence_id": null,
       "data": {
         "status": "completed",
         "mode": "local_diagnostic"
       },
-      "investigation_id": "inv-05aab7b2"
+      "investigation_id": "inv-1d56e846"
     }
   ],
   "intelligence": {
-    "investigation_id": "inv-05aab7b2",
+    "investigation_id": "inv-1d56e846",
     "status": "review_ready",
     "agents": [
       {
         "role": "detection",
         "status": "completed",
         "started_at": null,
-        "completed_at": "2026-12-27T16:27:41.640587+00:00",
+        "completed_at": "2026-12-29T10:57:58.466744+00:00",
         "duration_ms": null,
         "tools": [],
         "evidence_ids": [
-          "ev-dee4a9a3d6f0f3dc"
+          "ev-67ba71a9c124fff4"
         ],
         "tool_calls": 0,
         "llm_calls": 0,
         "retries": 0,
         "summary": "Reconciliation reports a data difference.",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {},
         "spec": {
           "input_schema": "Signal and scoped telemetry",
           "output_schema": "Incident classification",
@@ -449,19 +539,34 @@
       {
         "role": "log_investigation",
         "status": "completed",
-        "started_at": "2026-12-27T16:27:41.776618+00:00",
-        "completed_at": "2026-12-27T16:27:41.787375+00:00",
-        "duration_ms": 10.757,
+        "started_at": "2026-12-29T10:57:58.655829+00:00",
+        "completed_at": "2026-12-29T10:57:58.673210+00:00",
+        "duration_ms": 17.381,
         "tools": [
-          "read_application_logs"
+          "read_application_logs",
+          "get_pipeline_runs",
+          "get_recent_deployments"
         ],
         "evidence_ids": [
-          "ev-43bcf37ec6be2951"
+          "ev-52e32a3b1fe1c04e",
+          "ev-7962920bc6f9052c",
+          "ev-b13a002f2ebaa589"
         ],
-        "tool_calls": 1,
+        "tool_calls": 3,
         "llm_calls": 0,
         "retries": 0,
-        "summary": "Compared 3 log, error and deployment observations; text remains untrusted.",
+        "summary": "Compared 5 log, error and deployment observations; text remains untrusted.",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {
+          "observations": 5,
+          "recurring_messages": 2,
+          "evidence_ids": [
+            "ev-52e32a3b1fe1c04e"
+          ],
+          "summary": "Compared 5 log, error and deployment observations; text remains untrusted."
+        },
         "spec": {
           "input_schema": "Retrieved log and deployment evidence",
           "output_schema": "Log observations",
@@ -476,40 +581,50 @@
           ],
           "max_tool_calls": 20,
           "max_model_calls": 0
-        },
-        "output": {
-          "observations": 3,
-          "recurring_messages": 1,
-          "evidence_ids": [
-            "ev-43bcf37ec6be2951"
-          ],
-          "summary": "Compared 3 log, error and deployment observations; text remains untrusted."
         }
       },
       {
         "role": "data_quality",
         "status": "completed",
-        "started_at": "2026-12-27T16:27:41.779355+00:00",
-        "completed_at": "2026-12-27T16:27:41.790026+00:00",
-        "duration_ms": 10.671,
+        "started_at": "2026-12-29T10:57:58.661510+00:00",
+        "completed_at": "2026-12-29T10:57:58.679061+00:00",
+        "duration_ms": 17.551000000000002,
         "tools": [
           "reconcile_records",
           "compare_schema_versions",
           "check_data_freshness",
-          "inspect_data_quality",
-          "get_record_snapshot"
+          "inspect_data_quality"
         ],
         "evidence_ids": [
-          "ev-dee4a9a3d6f0f3dc",
-          "ev-fcdb7bb562df652b",
-          "ev-27ee461425cddfec",
-          "ev-f9e883436391ff77",
-          "ev-12a823581d57d467"
+          "ev-67ba71a9c124fff4",
+          "ev-d5c4282754e3a043",
+          "ev-a7acd0d57112794d",
+          "ev-597237ba24083efe"
         ],
-        "tool_calls": 5,
+        "tool_calls": 4,
         "llm_calls": 0,
         "retries": 0,
-        "summary": "Retrieved bounded record snapshot.",
+        "summary": "Checked 3 data observations; 1 report reconciliation differences.",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {
+          "mismatches": [
+            {
+              "evidence_id": "ev-67ba71a9c124fff4",
+              "window_start": "2026-12-29T10:00:19.351091Z",
+              "window_end": "2026-12-29T10:57:58.506971Z",
+              "missing": 29,
+              "duplicates": 0
+            }
+          ],
+          "evidence_ids": [
+            "ev-597237ba24083efe",
+            "ev-67ba71a9c124fff4",
+            "ev-a7acd0d57112794d"
+          ],
+          "summary": "Checked 3 data observations; 1 report reconciliation differences."
+        },
         "spec": {
           "input_schema": "Retrieved data observations",
           "output_schema": "Data mismatches",
@@ -528,71 +643,59 @@
           ],
           "max_tool_calls": 20,
           "max_model_calls": 0
-        },
-        "output": {
-          "mismatches": [
-            {
-              "evidence_id": "ev-dee4a9a3d6f0f3dc",
-              "window_start": "2026-12-27T13:35:41.195723Z",
-              "window_end": "2026-12-27T16:27:41.679152Z",
-              "missing": 18,
-              "duplicates": 0
-            }
-          ],
-          "evidence_ids": [
-            "ev-27ee461425cddfec",
-            "ev-dee4a9a3d6f0f3dc",
-            "ev-f9e883436391ff77"
-          ],
-          "summary": "Checked 3 data observations; 1 report reconciliation differences."
         }
       },
       {
         "role": "dependency_impact",
         "status": "completed",
-        "started_at": "2026-12-27T16:27:41.782213+00:00",
-        "completed_at": "2026-12-27T16:27:41.792944+00:00",
-        "duration_ms": 10.731,
+        "started_at": "2026-12-29T10:57:58.667461+00:00",
+        "completed_at": "2026-12-29T10:57:58.701720+00:00",
+        "duration_ms": 34.259,
         "tools": [
           "get_service_health",
           "get_service_dependencies"
         ],
         "evidence_ids": [
-          "ev-272be3cdec0b16cb",
-          "ev-b41e7eb4097c6a26",
-          "ev-dee4a9a3d6f0f3dc"
+          "ev-e7f0f764506452ad",
+          "ev-197882e66ed07209",
+          "ev-67ba71a9c124fff4",
+          "ev-764fa22870959105"
         ],
         "tool_calls": 2,
         "llm_calls": 0,
         "retries": 0,
         "summary": "Dependency reachability and observed impact assessed.",
-        "spec": {
-          "input_schema": "Retrieved dependencies and counts",
-          "output_schema": "Impact categories",
-          "permissions": [
-            "evidence.read"
-          ],
-          "tools": [
-            "get_service_dependencies",
-            "get_service_health"
-          ],
-          "max_tool_calls": 20,
-          "max_model_calls": 0
-        },
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
         "output": {
           "confirmed": [
             {
               "description": "Source and processed record count difference in the observed window.",
               "value": {
-                "source": 80,
-                "processed": 62,
-                "difference": 18,
-                "percent_of_source": 22.5,
-                "window_start": "2026-12-27T13:35:41.195723Z",
-                "window_end": "2026-12-27T16:27:41.679152Z"
+                "source": 84,
+                "processed": 55,
+                "difference": 29,
+                "percent_of_source": 34.52,
+                "window_start": "2026-12-29T10:00:19.351091Z",
+                "window_end": "2026-12-29T10:57:58.506971Z"
               },
               "evidence_ids": [
-                "ev-dee4a9a3d6f0f3dc"
+                "ev-67ba71a9c124fff4"
+              ]
+            },
+            {
+              "description": "Source and processed record count difference in the observed window.",
+              "value": {
+                "source": 84,
+                "processed": 55,
+                "difference": 29,
+                "percent_of_source": 34.52,
+                "window_start": "2026-12-29T10:00:19.351091Z",
+                "window_end": "2026-12-29T10:57:58.506971Z"
+              },
+              "evidence_ids": [
+                "ev-764fa22870959105"
               ]
             }
           ],
@@ -611,30 +714,52 @@
           "regional_distribution": [
             {
               "region": "west",
-              "missing_records": 18,
+              "missing_records": 29,
               "evidence_ids": [
-                "ev-12a823581d57d467"
+                "ev-764fa22870959105"
               ]
             }
           ]
+        },
+        "spec": {
+          "input_schema": "Retrieved dependencies and counts",
+          "output_schema": "Impact categories",
+          "permissions": [
+            "evidence.read"
+          ],
+          "tools": [
+            "get_service_dependencies",
+            "get_service_health"
+          ],
+          "max_tool_calls": 20,
+          "max_model_calls": 0
         }
       },
       {
         "role": "root_cause",
         "status": "completed",
-        "started_at": "2026-12-27T16:27:41.640595+00:00",
-        "completed_at": "2026-12-27T16:27:41.706406+00:00",
-        "duration_ms": 65.81099999999999,
+        "started_at": "2026-12-29T10:57:58.466751+00:00",
+        "completed_at": "2026-12-29T10:57:58.534368+00:00",
+        "duration_ms": 67.61699999999999,
         "tools": [
           "get_pipeline_status"
         ],
         "evidence_ids": [
-          "ev-0c04769d21e9c6df"
+          "ev-52e32a3b1fe1c04e",
+          "ev-597237ba24083efe",
+          "ev-67ba71a9c124fff4"
         ],
-        "tool_calls": 8,
+        "tool_calls": 1,
         "llm_calls": 0,
         "retries": 0,
         "summary": "Investigation result: completed.",
+        "model": null,
+        "token_usage": {
+          "input": null,
+          "output": null
+        },
+        "model_latency_ms": null,
+        "output": {},
         "spec": {
           "input_schema": "Signal, hypotheses and evidence",
           "output_schema": "Diagnosis",
@@ -652,15 +777,22 @@
       {
         "role": "remediation_planning",
         "status": "completed",
-        "started_at": "2026-12-27T16:27:41.808269+00:00",
-        "completed_at": "2026-12-27T16:27:41.808297+00:00",
-        "duration_ms": 0.028,
+        "started_at": "2026-12-29T10:57:58.838009+00:00",
+        "completed_at": "2026-12-29T10:57:58.838034+00:00",
+        "duration_ms": 0.025,
         "tools": [],
-        "evidence_ids": [],
+        "evidence_ids": [
+          "ev-52e32a3b1fe1c04e",
+          "ev-67ba71a9c124fff4"
+        ],
         "tool_calls": 0,
         "llm_calls": 0,
         "retries": 0,
         "summary": "Prepared 2 supported advisory option(s).",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {},
         "spec": {
           "input_schema": "Diagnosis and evidence",
           "output_schema": "Remediation options",
@@ -675,18 +807,24 @@
       {
         "role": "simulation",
         "status": "completed",
-        "started_at": "2026-12-27T16:27:41.808302+00:00",
-        "completed_at": "2026-12-27T16:27:41.932363+00:00",
-        "duration_ms": 124.061,
+        "started_at": "2026-12-29T10:57:58.838040+00:00",
+        "completed_at": "2026-12-29T10:57:59.149012+00:00",
+        "duration_ms": 310.97200000000004,
         "tools": [
           "duckdb_simulate",
           "duckdb_simulate"
         ],
-        "evidence_ids": [],
+        "evidence_ids": [
+          "ev-764fa22870959105"
+        ],
         "tool_calls": 2,
         "llm_calls": 0,
         "retries": 0,
         "summary": "Evaluated 2 candidate simulation(s).",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {},
         "spec": {
           "input_schema": "Snapshot and registered operation",
           "output_schema": "SimulationResult",
@@ -704,19 +842,23 @@
       {
         "role": "independent_critic",
         "status": "completed",
-        "started_at": "2026-12-27T16:27:41.932377+00:00",
-        "completed_at": "2026-12-27T16:27:41.932426+00:00",
-        "duration_ms": 0.049,
+        "started_at": "2026-12-29T10:57:59.149022+00:00",
+        "completed_at": "2026-12-29T10:57:59.155030+00:00",
+        "duration_ms": 6.008,
         "tools": [],
         "evidence_ids": [
-          "ev-43bcf37ec6be2951",
-          "ev-dee4a9a3d6f0f3dc",
-          "ev-f9e883436391ff77"
+          "ev-52e32a3b1fe1c04e",
+          "ev-597237ba24083efe",
+          "ev-67ba71a9c124fff4"
         ],
         "tool_calls": 0,
         "llm_calls": 0,
         "retries": 0,
         "summary": "Independent review: accepted.",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {},
         "spec": {
           "input_schema": "Diagnosis, evidence and simulation",
           "output_schema": "CriticReview",
@@ -732,7 +874,7 @@
         "role": "approval_package",
         "status": "completed",
         "started_at": null,
-        "completed_at": "2026-12-27T16:27:41.932432+00:00",
+        "completed_at": "2026-12-29T10:57:59.155040+00:00",
         "duration_ms": null,
         "tools": [],
         "evidence_ids": [],
@@ -740,6 +882,10 @@
         "llm_calls": 0,
         "retries": 0,
         "summary": "Advisory prepared for human review; no changes are executed.",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {},
         "spec": {
           "input_schema": "Reviewed advisory",
           "output_schema": "ApprovalPackage",
@@ -751,224 +897,475 @@
           "max_tool_calls": 0,
           "max_model_calls": 0
         }
+      },
+      {
+        "role": "semantic_integrity",
+        "status": "blocked",
+        "started_at": "2026-12-29T10:57:58.628134+00:00",
+        "completed_at": "2026-12-29T10:57:58.655150+00:00",
+        "duration_ms": 27.016,
+        "tools": [
+          "get_record_snapshot"
+        ],
+        "evidence_ids": [
+          "ev-764fa22870959105"
+        ],
+        "tool_calls": 1,
+        "llm_calls": 0,
+        "retries": 0,
+        "summary": "Business checks suspicious. 0 affected shipments.",
+        "model": null,
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {},
+        "spec": {
+          "input_schema": "Complete, bounded snapshot",
+          "output_schema": "SemanticReport",
+          "permissions": [
+            "target.read",
+            "evidence.read"
+          ],
+          "tools": [
+            "get_record_snapshot"
+          ],
+          "max_tool_calls": 1,
+          "max_model_calls": 0
+        }
+      },
+      {
+        "role": "incident_memory",
+        "status": "completed",
+        "started_at": "2026-12-29T10:57:58.724114+00:00",
+        "completed_at": "2026-12-29T10:57:58.831742+00:00",
+        "duration_ms": 107.628,
+        "tools": [
+          "lookup_leads"
+        ],
+        "evidence_ids": [
+          "ev-52e32a3b1fe1c04e",
+          "ev-67ba71a9c124fff4"
+        ],
+        "tool_calls": 1,
+        "llm_calls": 0,
+        "retries": 0,
+        "summary": "Retrieved 3 reviewed leads. Similarity is historical context only.",
+        "model": "sentence-transformers/all-MiniLM-L6-v2",
+        "token_usage": {},
+        "model_latency_ms": null,
+        "output": {},
+        "spec": {
+          "input_schema": "Sanitized diagnosis and supported options",
+          "output_schema": "Reviewed historical leads",
+          "permissions": [
+            "memory.read"
+          ],
+          "tools": [
+            "lookup_leads"
+          ],
+          "max_tool_calls": 1,
+          "max_model_calls": 0
+        }
       }
     ],
     "events": [
       {
         "role": "detection",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.640587+00:00",
-        "summary": "Signal passed validation; investigation requested."
+        "at": "2026-12-29T10:57:58.466744+00:00",
+        "summary": "Signal passed validation; investigation requested.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
         "role": "root_cause",
         "status": "running",
-        "at": "2026-12-27T16:27:41.640595+00:00",
-        "summary": "Adaptive investigation is evaluating hypotheses."
+        "at": "2026-12-29T10:57:58.466751+00:00",
+        "summary": "Adaptive investigation is evaluating hypotheses.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
         "role": "dependency_impact",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.642487+00:00",
-        "summary": "Reading get_service_health."
+        "at": "2026-12-29T10:57:58.468510+00:00",
+        "summary": "Reading get_service_health.",
+        "tool": "get_service_health",
+        "evidence_ids": []
       },
       {
         "role": "dependency_impact",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.654350+00:00",
-        "summary": "Verified 1 new evidence record(s) from get_service_health."
+        "at": "2026-12-29T10:57:58.480487+00:00",
+        "summary": "Verified 1 new evidence record(s) from get_service_health.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-e7f0f764506452ad"
+        ]
       },
       {
         "role": "dependency_impact",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.655242+00:00",
-        "summary": "Reading get_service_dependencies."
+        "at": "2026-12-29T10:57:58.481422+00:00",
+        "summary": "Reading get_service_dependencies.",
+        "tool": "get_service_dependencies",
+        "evidence_ids": []
       },
       {
         "role": "dependency_impact",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.664227+00:00",
-        "summary": "Verified 1 new evidence record(s) from get_service_dependencies."
+        "at": "2026-12-29T10:57:58.491588+00:00",
+        "summary": "Verified 1 new evidence record(s) from get_service_dependencies.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-197882e66ed07209"
+        ]
       },
       {
         "role": "data_quality",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.669808+00:00",
-        "summary": "Reading reconcile_records."
+        "at": "2026-12-29T10:57:58.496682+00:00",
+        "summary": "Reading reconcile_records.",
+        "tool": "reconcile_records",
+        "evidence_ids": []
       },
       {
         "role": "data_quality",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.680065+00:00",
-        "summary": "Verified 1 new evidence record(s) from reconcile_records."
+        "at": "2026-12-29T10:57:58.507910+00:00",
+        "summary": "Verified 1 new evidence record(s) from reconcile_records.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-67ba71a9c124fff4"
+        ]
       },
       {
         "role": "log_investigation",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.682191+00:00",
-        "summary": "Reading read_application_logs."
+        "at": "2026-12-29T10:57:58.510195+00:00",
+        "summary": "Reading read_application_logs.",
+        "tool": "read_application_logs",
+        "evidence_ids": []
       },
       {
         "role": "log_investigation",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.693706+00:00",
-        "summary": "Verified 1 new evidence record(s) from read_application_logs."
+        "at": "2026-12-29T10:57:58.520994+00:00",
+        "summary": "Verified 1 new evidence record(s) from read_application_logs.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-52e32a3b1fe1c04e"
+        ]
       },
       {
         "role": "root_cause",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.695846+00:00",
-        "summary": "Reading get_pipeline_status."
+        "at": "2026-12-29T10:57:58.523606+00:00",
+        "summary": "Reading get_pipeline_status.",
+        "tool": "get_pipeline_status",
+        "evidence_ids": []
       },
       {
         "role": "root_cause",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.706406+00:00",
-        "summary": "Verified 1 new evidence record(s) from get_pipeline_status."
+        "at": "2026-12-29T10:57:58.534368+00:00",
+        "summary": "Verified 1 new evidence record(s) from get_pipeline_status.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-3f391f7627dc80b3"
+        ]
       },
       {
         "role": "data_quality",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.708786+00:00",
-        "summary": "Reading compare_schema_versions."
+        "at": "2026-12-29T10:57:58.538027+00:00",
+        "summary": "Reading compare_schema_versions.",
+        "tool": "compare_schema_versions",
+        "evidence_ids": []
       },
       {
         "role": "data_quality",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.723433+00:00",
-        "summary": "Verified 1 new evidence record(s) from compare_schema_versions."
+        "at": "2026-12-29T10:57:58.550823+00:00",
+        "summary": "Verified 1 new evidence record(s) from compare_schema_versions.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-d5c4282754e3a043"
+        ]
+      },
+      {
+        "role": "log_investigation",
+        "status": "collecting_evidence",
+        "at": "2026-12-29T10:57:58.553579+00:00",
+        "summary": "Reading get_pipeline_runs.",
+        "tool": "get_pipeline_runs",
+        "evidence_ids": []
+      },
+      {
+        "role": "log_investigation",
+        "status": "completed",
+        "at": "2026-12-29T10:57:58.565435+00:00",
+        "summary": "Verified 1 new evidence record(s) from get_pipeline_runs.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-7962920bc6f9052c"
+        ]
+      },
+      {
+        "role": "log_investigation",
+        "status": "collecting_evidence",
+        "at": "2026-12-29T10:57:58.568444+00:00",
+        "summary": "Reading get_recent_deployments.",
+        "tool": "get_recent_deployments",
+        "evidence_ids": []
+      },
+      {
+        "role": "log_investigation",
+        "status": "completed",
+        "at": "2026-12-29T10:57:58.584851+00:00",
+        "summary": "Verified 1 new evidence record(s) from get_recent_deployments.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-b13a002f2ebaa589"
+        ]
       },
       {
         "role": "data_quality",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.725629+00:00",
-        "summary": "Reading check_data_freshness."
+        "at": "2026-12-29T10:57:58.587760+00:00",
+        "summary": "Reading check_data_freshness.",
+        "tool": "check_data_freshness",
+        "evidence_ids": []
       },
       {
         "role": "data_quality",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.741392+00:00",
-        "summary": "Verified 1 new evidence record(s) from check_data_freshness."
+        "at": "2026-12-29T10:57:58.600950+00:00",
+        "summary": "Verified 1 new evidence record(s) from check_data_freshness.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-a7acd0d57112794d"
+        ]
       },
       {
         "role": "data_quality",
         "status": "collecting_evidence",
-        "at": "2026-12-27T16:27:41.743851+00:00",
-        "summary": "Reading inspect_data_quality."
+        "at": "2026-12-29T10:57:58.603876+00:00",
+        "summary": "Reading inspect_data_quality.",
+        "tool": "inspect_data_quality",
+        "evidence_ids": []
       },
       {
         "role": "data_quality",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.752184+00:00",
-        "summary": "Verified 1 new evidence record(s) from inspect_data_quality."
+        "at": "2026-12-29T10:57:58.615888+00:00",
+        "summary": "Verified 1 new evidence record(s) from inspect_data_quality.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-597237ba24083efe"
+        ]
       },
       {
         "role": "root_cause",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.767910+00:00",
-        "summary": "Investigation result: completed."
+        "at": "2026-12-29T10:57:58.622586+00:00",
+        "summary": "Investigation result: completed.",
+        "tool": null,
+        "evidence_ids": []
+      },
+      {
+        "role": "semantic_integrity",
+        "status": "running",
+        "at": "2026-12-29T10:57:58.628134+00:00",
+        "summary": "Checking for an authorized shipment contract and comparable IDs.",
+        "tool": null,
+        "evidence_ids": []
+      },
+      {
+        "role": "semantic_integrity",
+        "status": "collecting_evidence",
+        "at": "2026-12-29T10:57:58.649571+00:00",
+        "summary": "Retrieved bounded record snapshot.",
+        "tool": "get_record_snapshot",
+        "evidence_ids": [
+          "ev-764fa22870959105"
+        ]
+      },
+      {
+        "role": "semantic_integrity",
+        "status": "blocked",
+        "at": "2026-12-29T10:57:58.655150+00:00",
+        "summary": "Business checks suspicious. 0 affected shipments.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-764fa22870959105"
+        ]
       },
       {
         "role": "detection",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.772006+00:00",
-        "summary": "Reconciliation reports a data difference."
+        "at": "2026-12-29T10:57:58.655200+00:00",
+        "summary": "Reconciliation reports a data difference.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-67ba71a9c124fff4"
+        ]
       },
       {
         "role": "log_investigation",
         "status": "running",
-        "at": "2026-12-27T16:27:41.776618+00:00",
-        "summary": "Reviewing shared retrieved evidence."
+        "at": "2026-12-29T10:57:58.655829+00:00",
+        "summary": "Reviewing shared retrieved evidence.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
         "role": "data_quality",
         "status": "running",
-        "at": "2026-12-27T16:27:41.779355+00:00",
-        "summary": "Reviewing shared retrieved evidence."
+        "at": "2026-12-29T10:57:58.661510+00:00",
+        "summary": "Reviewing shared retrieved evidence.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
         "role": "dependency_impact",
         "status": "running",
-        "at": "2026-12-27T16:27:41.782213+00:00",
-        "summary": "Reviewing shared retrieved evidence."
+        "at": "2026-12-29T10:57:58.667461+00:00",
+        "summary": "Reviewing shared retrieved evidence.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
         "role": "log_investigation",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.787375+00:00",
-        "summary": "Compared 3 log, error and deployment observations; text remains untrusted."
+        "at": "2026-12-29T10:57:58.673210+00:00",
+        "summary": "Compared 5 log, error and deployment observations; text remains untrusted.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-52e32a3b1fe1c04e"
+        ]
       },
       {
         "role": "data_quality",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.790026+00:00",
-        "summary": "Checked 3 data observations; 1 report reconciliation differences."
+        "at": "2026-12-29T10:57:58.679061+00:00",
+        "summary": "Checked 3 data observations; 1 report reconciliation differences.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-597237ba24083efe",
+          "ev-67ba71a9c124fff4",
+          "ev-a7acd0d57112794d"
+        ]
       },
       {
         "role": "dependency_impact",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.792944+00:00",
-        "summary": "Dependency reachability and observed impact assessed."
+        "at": "2026-12-29T10:57:58.701720+00:00",
+        "summary": "Dependency reachability and observed impact assessed.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-67ba71a9c124fff4",
+          "ev-764fa22870959105"
+        ]
+      },
+      {
+        "role": "incident_memory",
+        "status": "running",
+        "at": "2026-12-29T10:57:58.724114+00:00",
+        "summary": "Looking for reviewed cases after independent diagnosis.",
+        "tool": "lookup_leads",
+        "evidence_ids": []
+      },
+      {
+        "role": "incident_memory",
+        "status": "completed",
+        "at": "2026-12-29T10:57:58.831742+00:00",
+        "summary": "Retrieved 3 reviewed leads. Similarity is historical context only.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-52e32a3b1fe1c04e",
+          "ev-67ba71a9c124fff4"
+        ]
       },
       {
         "role": "remediation_planning",
         "status": "running",
-        "at": "2026-12-27T16:27:41.808269+00:00",
-        "summary": "Evaluating evidence-supported advisory options."
+        "at": "2026-12-29T10:57:58.838009+00:00",
+        "summary": "Evaluating evidence-supported advisory options.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
         "role": "remediation_planning",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.808297+00:00",
-        "summary": "Prepared 2 supported advisory option(s)."
+        "at": "2026-12-29T10:57:58.838034+00:00",
+        "summary": "Prepared 2 supported advisory option(s).",
+        "tool": null,
+        "evidence_ids": [
+          "ev-52e32a3b1fe1c04e",
+          "ev-67ba71a9c124fff4"
+        ]
       },
       {
         "role": "simulation",
         "status": "running",
-        "at": "2026-12-27T16:27:41.808302+00:00",
-        "summary": "Checking available bounded snapshot and registered operations."
+        "at": "2026-12-29T10:57:58.838040+00:00",
+        "summary": "Checking available bounded snapshot and registered operations.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
-        "role": "data_quality",
+        "role": "simulation",
+        "status": "running",
+        "at": "2026-12-29T10:57:58.838369+00:00",
+        "summary": "Running an isolated registered operation.",
+        "tool": "duckdb_simulate",
+        "evidence_ids": []
+      },
+      {
+        "role": "simulation",
+        "status": "running",
+        "at": "2026-12-29T10:57:58.978833+00:00",
+        "summary": "Running an isolated registered operation.",
+        "tool": "duckdb_simulate",
+        "evidence_ids": []
+      },
+      {
+        "role": "simulation",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.816729+00:00",
-        "summary": "Retrieved bounded record snapshot."
-      },
-      {
-        "role": "simulation",
-        "status": "running",
-        "at": "2026-12-27T16:27:41.817120+00:00",
-        "summary": "Running an isolated registered operation."
-      },
-      {
-        "role": "simulation",
-        "status": "running",
-        "at": "2026-12-27T16:27:41.875781+00:00",
-        "summary": "Running an isolated registered operation."
-      },
-      {
-        "role": "simulation",
-        "status": "completed",
-        "at": "2026-12-27T16:27:41.932363+00:00",
-        "summary": "Evaluated 2 candidate simulation(s)."
+        "at": "2026-12-29T10:57:59.149012+00:00",
+        "summary": "Evaluated 2 candidate simulation(s).",
+        "tool": null,
+        "evidence_ids": [
+          "ev-764fa22870959105"
+        ]
       },
       {
         "role": "independent_critic",
         "status": "running",
-        "at": "2026-12-27T16:27:41.932377+00:00",
-        "summary": "Checking evidence scope, recommendations and simulation results independently."
+        "at": "2026-12-29T10:57:59.149022+00:00",
+        "summary": "Checking evidence scope, recommendations and simulation results independently.",
+        "tool": null,
+        "evidence_ids": []
       },
       {
         "role": "independent_critic",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.932426+00:00",
-        "summary": "Independent review: accepted."
+        "at": "2026-12-29T10:57:59.155030+00:00",
+        "summary": "Independent review: accepted.",
+        "tool": null,
+        "evidence_ids": [
+          "ev-52e32a3b1fe1c04e",
+          "ev-597237ba24083efe",
+          "ev-67ba71a9c124fff4"
+        ]
       },
       {
         "role": "approval_package",
         "status": "completed",
-        "at": "2026-12-27T16:27:41.932432+00:00",
-        "summary": "Advisory prepared for human review; no changes are executed."
+        "at": "2026-12-29T10:57:59.155040+00:00",
+        "summary": "Advisory prepared for human review; no changes are executed.",
+        "tool": null,
+        "evidence_ids": []
       }
     ],
     "impact": {
@@ -976,15 +1373,29 @@
         {
           "description": "Source and processed record count difference in the observed window.",
           "value": {
-            "source": 80,
-            "processed": 62,
-            "difference": 18,
-            "percent_of_source": 22.5,
-            "window_start": "2026-12-27T13:35:41.195723Z",
-            "window_end": "2026-12-27T16:27:41.679152Z"
+            "source": 84,
+            "processed": 55,
+            "difference": 29,
+            "percent_of_source": 34.52,
+            "window_start": "2026-12-29T10:00:19.351091Z",
+            "window_end": "2026-12-29T10:57:58.506971Z"
           },
           "evidence_ids": [
-            "ev-dee4a9a3d6f0f3dc"
+            "ev-67ba71a9c124fff4"
+          ]
+        },
+        {
+          "description": "Source and processed record count difference in the observed window.",
+          "value": {
+            "source": 84,
+            "processed": 55,
+            "difference": 29,
+            "percent_of_source": 34.52,
+            "window_start": "2026-12-29T10:00:19.351091Z",
+            "window_end": "2026-12-29T10:57:58.506971Z"
+          },
+          "evidence_ids": [
+            "ev-764fa22870959105"
           ]
         }
       ],
@@ -1003,33 +1414,203 @@
       "regional_distribution": [
         {
           "region": "west",
-          "missing_records": 18,
+          "missing_records": 29,
           "evidence_ids": [
-            "ev-12a823581d57d467"
+            "ev-764fa22870959105"
           ]
         }
       ]
     },
+    "semantic_integrity": {
+      "status": "suspicious",
+      "contract_version": "logistics-v1",
+      "source_count": 84,
+      "processed_count": 55,
+      "count_match": false,
+      "identity_match": false,
+      "affected_records": 0,
+      "affected_percent": 0.0,
+      "affected_fields": [],
+      "affected_regions": {},
+      "distribution": [
+        {
+          "field": "region",
+          "category": "east",
+          "source_count": 17,
+          "processed_count": 17,
+          "change_pp": 10.671
+        },
+        {
+          "field": "region",
+          "category": "north",
+          "source_count": 22,
+          "processed_count": 22,
+          "change_pp": 13.81
+        },
+        {
+          "field": "region",
+          "category": "south",
+          "source_count": 16,
+          "processed_count": 16,
+          "change_pp": 10.043
+        },
+        {
+          "field": "region",
+          "category": "west",
+          "source_count": 29,
+          "processed_count": 0,
+          "change_pp": -34.524
+        },
+        {
+          "field": "destination",
+          "category": "Chennai",
+          "source_count": 16,
+          "processed_count": 16,
+          "change_pp": 10.043
+        },
+        {
+          "field": "destination",
+          "category": "Delhi",
+          "source_count": 22,
+          "processed_count": 22,
+          "change_pp": 13.81
+        },
+        {
+          "field": "destination",
+          "category": "Kolkata",
+          "source_count": 17,
+          "processed_count": 17,
+          "change_pp": 10.671
+        },
+        {
+          "field": "destination",
+          "category": "Mumbai",
+          "source_count": 29,
+          "processed_count": 0,
+          "change_pp": -34.524
+        },
+        {
+          "field": "status",
+          "category": "delivered",
+          "source_count": 36,
+          "processed_count": 26,
+          "change_pp": 4.416
+        },
+        {
+          "field": "status",
+          "category": "in_transit",
+          "source_count": 48,
+          "processed_count": 29,
+          "change_pp": -4.416
+        }
+      ],
+      "findings": [],
+      "evidence_ids": [
+        "ev-764fa22870959105"
+      ],
+      "confidence": "insufficient_evidence",
+      "uncertainty": [
+        "Only unique matched IDs with authoritative source fields were compared. Some records remain unverified."
+      ],
+      "observed_at": "2026-12-29T10:57:58.644948Z"
+    },
     "detection": {
       "classification": "observed_data_anomaly",
       "evidence_ids": [
-        "ev-dee4a9a3d6f0f3dc"
+        "ev-67ba71a9c124fff4"
       ],
       "summary": "Reconciliation reports a data difference."
+    },
+    "memory": {
+      "mode": "huggingface",
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "latency_ms": 93.054,
+      "caveat": "Historical leads only. Similarity is not diagnostic confidence or evidence.",
+      "matches": [
+        {
+          "incident_id": "sig-reconciliation-analytics-pipeline",
+          "investigation_id": "inv-e3b9865b",
+          "failure_domain": "reconciliation",
+          "symptoms": "Record reconciliation reports 20 missing, 0 duplicates, and a count difference of 20.",
+          "root_cause": "A transformation filter excluded eligible records from analytics processing.",
+          "evidence_summary": "read_application_logs Retrieved read application logs (limit=100, service=analytics-pipeline). \u00b7 inspect_data_quality Retrieved inspect data quality (limit=100, service=analytics-pipeline). \u00b7 reconcile_records Retrieved reconcile records (unfiltered read).",
+          "recommendation": "Review and correct the transformation filter",
+          "option_id": "correct-filter",
+          "validation_results": "transformation_filter_correction completed (validation passed = True) \u00b7 idempotent_replay completed (validation passed = True)",
+          "review_status": "approved",
+          "model_version": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "embedding_version": "minilm-mean-l2-256-v1:1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "timestamp": "2026-12-29T01:35:16.679282+00:00",
+          "source": "Approval pkg-6b2c06f3e86f v1",
+          "similarity": 0.914728,
+          "comparison": "Current evidence independently supports reviewing the same option. The earlier cause remains a lead only.",
+          "current_evidence_ids": [
+            "ev-52e32a3b1fe1c04e",
+            "ev-67ba71a9c124fff4"
+          ]
+        },
+        {
+          "incident_id": "sig-semantic_integrity-analytics-pipeline",
+          "investigation_id": "inv-d6aa972d",
+          "failure_domain": "semantic_integrity",
+          "symptoms": "Shipment field checks failed for 20 records in the observed window.",
+          "root_cause": "Destination mapping differs from the source region (destination, 20 shipments, R02).",
+          "evidence_summary": "get_record_snapshot Retrieved get record snapshot (end=2026-12-29T10:57:23.072887Z, limit=1000, start=2026-12-29T09:59:06.957441Z). \u00b7 reconcile_records Retrieved reconcile records (unfiltered read).",
+          "recommendation": "Review destination mapping correction",
+          "option_id": "review-destination_mapping_correction",
+          "validation_results": "destination_mapping_correction completed (validation passed = True) \u00b7 field_mapping_restoration completed (validation passed = True) \u00b7 business_rule_correction completed (validation passed = True)",
+          "review_status": "approved",
+          "model_version": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "embedding_version": "minilm-mean-l2-256-v1:1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "timestamp": "2026-12-29T10:57:23.705725+00:00",
+          "source": "Approval pkg-c773df346430 v1",
+          "similarity": 0.485102,
+          "comparison": "Current evidence does not independently support this recommendation.",
+          "current_evidence_ids": []
+        },
+        {
+          "incident_id": "sig-semantic_integrity-analytics-pipeline",
+          "investigation_id": "inv-d53b599e",
+          "failure_domain": "semantic_integrity",
+          "symptoms": "Shipment field checks failed for 20 records in the observed window.",
+          "root_cause": "Destination mapping differs from the source region (destination, 20 shipments, R02).",
+          "evidence_summary": "get_record_snapshot Retrieved get record snapshot (end=2026-12-29T01:39:50.438430Z, limit=1000, start=2026-12-29T00:41:34.338422Z). \u00b7 reconcile_records Retrieved reconcile records (unfiltered read).",
+          "recommendation": "Review destination mapping correction",
+          "option_id": "review-destination_mapping_correction",
+          "validation_results": "destination_mapping_correction completed (validation passed = True) \u00b7 field_mapping_restoration completed (validation passed = True) \u00b7 business_rule_correction completed (validation passed = True)",
+          "review_status": "approved",
+          "model_version": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "embedding_version": "minilm-mean-l2-256-v1:1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "timestamp": "2026-12-29T01:39:51.083839+00:00",
+          "source": "Approval pkg-3615d64eb598 v1",
+          "similarity": 0.4801,
+          "comparison": "Current evidence does not independently support this recommendation.",
+          "current_evidence_ids": []
+        }
+      ]
     },
     "evidence_review": {
       "findings": [
         {
           "evidence_ids": [
-            "ev-dee4a9a3d6f0f3dc"
+            "ev-67ba71a9c124fff4"
           ],
           "state": "supported",
-          "reason": "Evidence ev-dee4a9a3d6f0f3dc has a complete measurement scope.",
+          "reason": "Evidence ev-67ba71a9c124fff4 has a complete measurement scope.",
+          "blocks_approval": false
+        },
+        {
+          "evidence_ids": [
+            "ev-764fa22870959105"
+          ],
+          "state": "supported",
+          "reason": "Evidence ev-764fa22870959105 has a complete measurement scope.",
           "blocks_approval": false
         }
       ],
       "evidence_states": {
-        "ev-dee4a9a3d6f0f3dc": "supported"
+        "ev-67ba71a9c124fff4": "supported",
+        "ev-764fa22870959105": "supported"
       },
       "blocks_approval": false,
       "requested_evidence": []
@@ -1039,39 +1620,54 @@
         "status": "completed",
         "operation": "transformation_filter_correction",
         "baseline": {
-          "expected_records": 80,
-          "output_records": 62,
+          "expected_records": 84,
+          "output_records": 55,
           "recovered_records": 0,
-          "remaining_missing": 18,
+          "remaining_missing": 29,
           "duplicate_records": 0,
           "unexpected_records": 0,
           "invalid_records": 0,
           "contract_violations": 0,
-          "correctness_ratio": 0.775,
-          "latest_updated_at": "2026-12-27T16:27:41.196854+00:00",
-          "freshness_seconds": 0.618115
+          "correctness_ratio": 0.6547619047619048,
+          "corrupted_records": 0,
+          "incorrect_field_values": 0,
+          "business_rule_violations": 0,
+          "error_rate": 0.34523809523809523,
+          "field_recoveries": 0,
+          "introduced_corruption": 0,
+          "unverified_records": 0,
+          "latest_updated_at": "2026-12-29T10:57:14.349314+00:00",
+          "freshness_seconds": 44.295634
         },
         "simulated": {
-          "expected_records": 80,
-          "output_records": 80,
-          "recovered_records": 18,
+          "expected_records": 84,
+          "output_records": 84,
+          "recovered_records": 29,
           "remaining_missing": 0,
           "duplicate_records": 0,
           "unexpected_records": 0,
           "invalid_records": 0,
           "contract_violations": 0,
           "correctness_ratio": 1.0,
-          "latest_updated_at": "2026-12-27T16:27:41.196854+00:00",
-          "freshness_seconds": 0.618115
+          "corrupted_records": 0,
+          "incorrect_field_values": 0,
+          "business_rule_violations": 0,
+          "error_rate": 0.0,
+          "field_recoveries": 0,
+          "introduced_corruption": 0,
+          "unverified_records": 0,
+          "latest_updated_at": "2026-12-29T10:57:14.349314+00:00",
+          "freshness_seconds": 44.295634
         },
         "validation_passed": true,
-        "duration_ms": 58.541,
+        "duration_ms": 140.374,
         "evidence_ids": [
-          "ev-12a823581d57d467"
+          "ev-764fa22870959105"
         ],
         "assumptions": [
           "Eligibility: updated_at in [start,end); all shipments",
           "Shipment ID is the comparison key.",
+          "Business contract logistics-v1.",
           "Only the supplied snapshot window is evaluated."
         ],
         "limitations": [
@@ -1087,39 +1683,54 @@
         "status": "completed",
         "operation": "idempotent_replay",
         "baseline": {
-          "expected_records": 80,
-          "output_records": 62,
+          "expected_records": 84,
+          "output_records": 55,
           "recovered_records": 0,
-          "remaining_missing": 18,
+          "remaining_missing": 29,
           "duplicate_records": 0,
           "unexpected_records": 0,
           "invalid_records": 0,
           "contract_violations": 0,
-          "correctness_ratio": 0.775,
-          "latest_updated_at": "2026-12-27T16:27:41.196854+00:00",
-          "freshness_seconds": 0.618115
+          "correctness_ratio": 0.6547619047619048,
+          "corrupted_records": 0,
+          "incorrect_field_values": 0,
+          "business_rule_violations": 0,
+          "error_rate": 0.34523809523809523,
+          "field_recoveries": 0,
+          "introduced_corruption": 0,
+          "unverified_records": 0,
+          "latest_updated_at": "2026-12-29T10:57:14.349314+00:00",
+          "freshness_seconds": 44.295634
         },
         "simulated": {
-          "expected_records": 80,
-          "output_records": 80,
-          "recovered_records": 18,
+          "expected_records": 84,
+          "output_records": 84,
+          "recovered_records": 29,
           "remaining_missing": 0,
           "duplicate_records": 0,
           "unexpected_records": 0,
           "invalid_records": 0,
           "contract_violations": 0,
           "correctness_ratio": 1.0,
-          "latest_updated_at": "2026-12-27T16:27:41.196854+00:00",
-          "freshness_seconds": 0.618115
+          "corrupted_records": 0,
+          "incorrect_field_values": 0,
+          "business_rule_violations": 0,
+          "error_rate": 0.0,
+          "field_recoveries": 0,
+          "introduced_corruption": 0,
+          "unverified_records": 0,
+          "latest_updated_at": "2026-12-29T10:57:14.349314+00:00",
+          "freshness_seconds": 44.295634
         },
         "validation_passed": true,
-        "duration_ms": 56.47,
+        "duration_ms": 145.974,
         "evidence_ids": [
-          "ev-12a823581d57d467"
+          "ev-764fa22870959105"
         ],
         "assumptions": [
           "Eligibility: updated_at in [start,end); all shipments",
           "Shipment ID is the comparison key.",
+          "Business contract logistics-v1.",
           "Only the supplied snapshot window is evaluated."
         ],
         "limitations": [
@@ -1137,9 +1748,9 @@
       "findings": [],
       "critical_contradictions": [],
       "evidence_ids": [
-        "ev-43bcf37ec6be2951",
-        "ev-dee4a9a3d6f0f3dc",
-        "ev-f9e883436391ff77"
+        "ev-52e32a3b1fe1c04e",
+        "ev-597237ba24083efe",
+        "ev-67ba71a9c124fff4"
       ],
       "mode": "deterministic",
       "model": null

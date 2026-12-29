@@ -18,10 +18,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.approval.models import CriticFinding, CriticReview
 from app.approval.planner import plan_options
 from app.connectors.reference import redact
+from app.intelligence.corroborate import corroborate
 from app.intelligence.state import SPECS, AgentExecution, IntelligenceState, Status
+from app.memory import lookup_leads
 from app.providers.budget import reserve_model_request
 from app.providers.factory import get_provider
+from app.semantic import aligned, report
 from app.simulation import SimulationRequest, Snapshot, simulate
+from app.simulation.twin import CORRECTIONS, Operation
 from app.storage import save_investigation
 from app.tools import registry
 
@@ -35,6 +39,8 @@ ROLES = (
     "simulation",
     "independent_critic",
     "approval_package",
+    "semantic_integrity",
+    "incident_memory",
 )
 TOOL_ROLES = {
     "read_application_logs": "log_investigation",
@@ -43,7 +49,7 @@ TOOL_ROLES = {
     "get_pipeline_runs": "log_investigation",
     "reconcile_records": "data_quality",
     "get_record_counts": "data_quality",
-    "get_record_snapshot": "data_quality",
+    "get_record_snapshot": "semantic_integrity",
     "inspect_data_quality": "data_quality",
     "check_data_freshness": "data_quality",
     "inspect_database_schema": "data_quality",
@@ -107,7 +113,16 @@ def transition(
         agent["tool_calls"] += 1
     if evidence_ids:
         agent["evidence_ids"] = list(dict.fromkeys(agent["evidence_ids"] + evidence_ids))
-    state["events"].append({"role": role, "status": status, "at": at, "summary": agent["summary"]})
+    state["events"].append(
+        {
+            "role": role,
+            "status": status,
+            "at": at,
+            "summary": agent["summary"],
+            "tool": tool,
+            "evidence_ids": evidence_ids or [],
+        }
+    )
     state["events"] = state["events"][-300:]
 
 
@@ -306,7 +321,65 @@ async def analyze_investigation(inv: dict[str, Any]) -> None:
         state["status"] = "blocked"
         save_investigation(inv)
         return
+    signal = inv.get("signal") or {}
+    relevant = signal.get("domain") not in {
+        "service_health",
+        "dependency",
+        "availability",
+        "latency",
+    } or bool(_rows(inv, {"reconcile_records", "inspect_data_quality"}))
+    snapshot = None
+    if relevant:
+        transition(
+            state,
+            "semantic_integrity",
+            "running",
+            "Checking for an authorized shipment contract and comparable IDs.",
+        )
+        snapshot = await obtain_snapshot(inv)
+        integrity = await asyncio.to_thread(report, snapshot)
+        state["semantic_integrity"] = integrity.model_dump(mode="json")
+        corroborate(inv, snapshot, integrity)
+        transition(
+            state,
+            "semantic_integrity",
+            "completed" if integrity.status in {"violations", "verified"} else "blocked",
+            f"Business checks {integrity.status}. "
+            + (
+                f"{integrity.affected_records} affected shipments."
+                if integrity.affected_records is not None
+                else "Insufficient comparable records."
+            ),
+            evidence_ids=integrity.evidence_ids,
+        )
+        if inv.get('hypotheses') and inv['hypotheses'][0].get('id')=='verified-divergence':
+            transition(
+                state,
+                "root_cause",
+                "completed",
+                "Updated the diagnosis from the current identity and contract comparison.",
+                evidence_ids=integrity.evidence_ids,
+            )
+    else:
+        transition(state, "semantic_integrity", "skipped", "No shipment signal or data evidence.")
+    labels = {
+        "selected": 0,
+        "supported": 1,
+        "investigating": 2,
+        "proposed": 3,
+        "inconclusive": 4,
+        "contradicted": 5,
+    }
+    inv.setdefault("hypotheses", []).sort(
+        key=lambda h: (labels.get(h.get("status"), 5), -len(h.get("evidence_ids", [])))
+    )
     detection = classify_incident(inv)
+    if state.get("semantic_integrity", {}).get("status") == "violations":
+        detection = {
+            "classification": "semantic_integrity",
+            "summary": "Field-level verification identified shipment divergence.",
+            "evidence_ids": snapshot.evidence_ids,
+        }
     state["detection"] = detection
     transition(
         state,
@@ -322,6 +395,11 @@ async def analyze_investigation(inv: dict[str, Any]) -> None:
     ]
 
     async def run(role: str, fn: Callable) -> tuple[str, dict[str, Any]]:
+        if role != "dependency_impact" and not any(
+            TOOL_ROLES.get(e.get("tool")) == role for e in inv.get("evidence", [])
+        ):
+            transition(state, role, "skipped", "No observations were returned for this specialist.")
+            return role, {}
         transition(state, role, "running", "Reviewing shared retrieved evidence.")
         save_investigation(inv)
         result = await asyncio.to_thread(fn, inv)
@@ -352,7 +430,55 @@ async def analyze_investigation(inv: dict[str, Any]) -> None:
             state["impact"] = result[1]
     root = next(a for a in state["agents"] if a["role"] == "root_cause")
     root["llm_calls"] = inv.get("llm_calls", 0)
-    root["tool_calls"] = inv.get("tool_calls", 0)
+    root["model"] = inv.get("model")
+    root["token_usage"] = {k: (inv.get("token_usage") or {}).get(k) for k in ("input", "output")}
+    root["evidence_ids"] = (inv.get("diagnosis") or {}).get("supporting_evidence_ids", [])
+    if state.get("semantic_integrity", {}).get("status") == "violations":
+        state["impact"]["confirmed"].append(
+            {
+                "description": "Shipments with incorrect business values in the measured window.",
+                "value": {
+                    "records": integrity.affected_records,
+                    "percent": integrity.affected_percent,
+                    "regions": integrity.affected_regions,
+                },
+                "evidence_ids": integrity.evidence_ids,
+            }
+        )
+    if inv.get("status") == "completed" and root["evidence_ids"]:
+        transition(
+            state,
+            "incident_memory",
+            "running",
+            "Looking for reviewed cases after independent diagnosis.",
+            tool="lookup_leads",
+        )
+        save_investigation(inv)
+        try:
+            leads = await asyncio.wait_for(asyncio.to_thread(lookup_leads, inv), timeout=8)
+            leads['matches']=leads.pop('results',[])
+            state['memory']=leads
+            memory = next(a for a in state["agents"] if a["role"] == "incident_memory")
+            memory["model"] = leads.get("model")
+            hits = state["memory"]["matches"]
+            transition(
+                state,
+                "incident_memory",
+                "skipped" if leads.get("mode") == "disabled" else "completed",
+                f"Retrieved {len(hits)} reviewed leads. Similarity is historical context only.",
+                evidence_ids=sorted(
+                    {i for hit in hits for i in hit.get("current_evidence_ids", [])}
+                ),
+            )
+        except Exception as exc:  # noqa: BLE001 - isolate an optional local encoder
+            transition(
+                state,
+                "incident_memory",
+                "failed",
+                f"Historical lookup unavailable ({type(exc).__name__}).",
+            )
+    else:
+        transition(state, "incident_memory", "skipped", "No supported diagnosis to compare.")
     state["status"] = "investigated"
     save_investigation(inv)
 
@@ -395,6 +521,28 @@ def evidence_review(inv: dict[str, Any]) -> dict[str, Any]:
             )
         except (ValueError, TypeError):
             continue
+    semantic = inv.get("intelligence", {}).get("semantic_integrity") or {}
+    for evidence, row in _rows(inv, {"get_record_snapshot"}):
+        if (
+            evidence["id"] in semantic.get("evidence_ids", [])
+            and semantic.get("affected_records") is not None
+        ):
+            observations.append(
+                Observation(
+                    id=evidence["id"],
+                    metric="corrupted_records",
+                    value=semantic["affected_records"],
+                    source=evidence["source"],
+                    stage="shipment_contract",
+                    unit="records",
+                    aggregation="unique_ids",
+                    sampling="complete",
+                    eligibility=row["eligibility"],
+                    window_start=row["window_start"],
+                    window_end=row["window_end"],
+                    observed_at=row["observed_at"],
+                )
+            )
     # The same evidence can contain only one reconciliation observation.
     unique = list({item.id: item for item in observations}.values())
     return verify_evidence(unique).model_dump(mode="json")
@@ -413,6 +561,17 @@ async def obtain_snapshot(inv: dict[str, Any]) -> Snapshot | None:
             return None
     if inv.get("tool_calls", 0) >= (inv.get("budget") or {}).get("max_tool_calls", 20):
         return None
+    if any(t.get("tool_name") == "get_record_snapshot" for t in inv.get("tool_history", [])):
+        return None
+    args = {"limit": 1000}
+    for _, row in _rows(inv, {"reconcile_records", "get_record_counts"}):
+        if (
+            row.get("window_start")
+            and row.get("window_end")
+            and type(row.get('source_count')) is int and 0 < row['source_count'] <= 1000
+        ):
+            args.update(start=row["window_start"], end=row["window_end"])
+            break
     try:
         from app.connectors.reference import ReferenceConnector
 
@@ -422,7 +581,7 @@ async def obtain_snapshot(inv: dict[str, Any]) -> Snapshot | None:
             return None
         result = await registry.execute(
             "get_record_snapshot",
-            {"limit": 1000},
+            args,
             {
                 "capabilities": capabilities,
                 "permissions": ["target.read"],
@@ -438,7 +597,7 @@ async def obtain_snapshot(inv: dict[str, Any]) -> Snapshot | None:
         inv["budget"]["tool_calls"] = inv["tool_calls"]
     entry = {
         "tool_name": "get_record_snapshot",
-        "arguments": {"limit": 1000},
+        "arguments": args,
         "status": result.status,
         "duration_ms": result.duration_ms,
         "evidence_ids": [result.evidence.id] if result.evidence else [],
@@ -463,8 +622,8 @@ async def obtain_snapshot(inv: dict[str, Any]) -> Snapshot | None:
     if inv.get("intelligence"):
         transition(
             inv["intelligence"],
-            "data_quality",
-            "completed",
+            "semantic_integrity",
+            "collecting_evidence",
             "Retrieved bounded record snapshot.",
             tool="get_record_snapshot",
             evidence_ids=[ev.id],
@@ -476,6 +635,11 @@ async def obtain_snapshot(inv: dict[str, Any]) -> Snapshot | None:
 
 
 def simulation_request(option: Any, snapshot: Snapshot) -> SimulationRequest | None:
+    if option.simulation_operation in CORRECTIONS or option.simulation_operation in {
+        "freshness_replay",
+        "missing_record_reconciliation",
+    }:
+        return SimulationRequest(operation=option.simulation_operation)
     operation = {
         "filter_correction": "transformation_filter_correction",
         "transformation_filter_correction": "transformation_filter_correction",
@@ -524,12 +688,18 @@ async def independent_critic(
             add("critical", "A proposed option lacks valid evidence citations.")
     if not options:
         add("critical", "No supported remediation option is available.")
+    semantic=(inv.get("intelligence") or {}).get("semantic_integrity") or {}
+    if semantic.get("status")=="violations" and (not semantic.get("identity_match") or not set(semantic.get("evidence_ids",[]))<=support):
+        add("critical","Resolve incomplete identity alignment or unsupported field differences first.")
     if inv.get("reviewer_feedback"):
         add(
-            "critical",
-            "Reviewer feedback requires a fresh investigation or explicit evidence reassessment before approval.",
+            "warning",
+            "Reviewer feedback was supplied for reassessment. Confirm it is resolved before deciding.",
         )
     for result in simulations:
+        outcome=result.get("simulated") or {}
+        if any(outcome.get(k) for k in ("introduced_corruption","corrupted_records","unverified_records","business_rule_violations","remaining_missing","unexpected_records","invalid_records","duplicate_records","contract_violations")):
+            add("critical","Simulation retained or introduced record errors.",result.get("evidence_ids") or [])
         if result.get("status") in {"completed", "rejected"} and not result.get(
             "validation_passed"
         ):
@@ -539,7 +709,7 @@ async def independent_critic(
                 result.get("evidence_ids") or [],
             )
         elif result.get("status") == "unavailable":
-            add("warning", "Simulation is unavailable; production outcomes remain unknown.")
+            add('critical','A required simulation could not be verified.')
     if critical:
         add("critical", "Resolve the listed evidence contradictions before approval.")
     status = "needs_evidence" if any(f.severity == "critical" for f in findings) else "accepted"
@@ -558,6 +728,7 @@ async def independent_critic(
                 raise ValueError("Independent review model budget exhausted")
             payload = {
                 "diagnosis": diagnosis,
+                "contract_findings": (inv.get("intelligence") or {}).get("semantic_integrity"),
                 "evidence": [
                     {
                         **{k: e.get(k) for k in ("id", "tool", "summary")},
@@ -613,6 +784,11 @@ async def independent_critic(
                     a for a in inv["intelligence"]["agents"] if a["role"] == "independent_critic"
                 )
                 agent["llm_calls"] += calls
+                agent["model"] = model
+                agent["token_usage"] = {
+                    "input": getattr(usage, "input_tokens", None),
+                    "output": getattr(usage, "output_tokens", None),
+                }
                 agent["model_latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
     elif getattr(provider, "mode", "") == "provider_unavailable":
         mode = "unavailable"
@@ -636,6 +812,9 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
     state = inv.setdefault("intelligence", initial_state(inv["id"]))
     if not state.get("agents"):
         state.update(initial_state(inv["id"]))
+    # Add roles to legacy records only when preparing a new revision.
+    existing={agent["role"] for agent in state["agents"]}
+    state["agents"].extend(a for a in initial_state(inv["id"])["agents"] if a["role"] not in existing)
     state["status"] = "reviewing"
     review = evidence_review(inv)
     state["evidence_review"] = review
@@ -645,6 +824,7 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
         if finding.get("state") == "contradicted"
         for identifier in finding.get("evidence_ids", [])
     }
+    contradictions.update(state.get("identity_conflicts", []))
     if contradictions and inv.get("diagnosis"):
         diagnosis = inv["diagnosis"]
         inv["status"] = "insufficient_evidence"
@@ -669,6 +849,7 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
         "remediation_planning",
         "completed" if options else "blocked",
         f"Prepared {len(options)} supported advisory option(s).",
+        evidence_ids=sorted({i for option in options for i in option.evidence_ids}),
     )
     transition(
         state,
@@ -677,7 +858,7 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
         "Checking available bounded snapshot and registered operations.",
     )
     snapshot = await obtain_snapshot(inv) if options else None
-    if snapshot and snapshot.complete:
+    if snapshot and aligned(snapshot):
         available = Counter(r.shipment_id for r in snapshot.processed_records)
         regions: Counter[str] = Counter()
         for record in snapshot.source_records:
@@ -703,14 +884,18 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
             result = await asyncio.to_thread(simulate, snapshot, request)
         else:
             from app.simulation import SimulationResult
-            from app.simulation.twin import Operation
 
             operation = {
                 "filter_correction": Operation.FILTER,
                 "duplicate_handling": Operation.DEDUPLICATE,
                 "schema_mapping": Operation.SCHEMA,
                 "idempotent_replay": Operation.REPLAY,
-            }.get(option.simulation_operation, Operation.RECONCILE)
+            }.get(
+                option.simulation_operation,
+                option.simulation_operation
+                if option.simulation_operation in Operation._value2member_map_
+                else Operation.RECONCILE,
+            )
             result = SimulationResult(
                 status="unavailable",
                 operation=operation,
@@ -721,8 +906,11 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
     transition(
         state,
         "simulation",
-        "completed" if any(r["status"] == "completed" for r in results) else "blocked",
+        ("completed" if all(r.get("validation_passed") for r in results) else "blocked")
+        if results
+        else "skipped",
         f"Evaluated {len(results)} candidate simulation(s).",
+        evidence_ids=sorted({i for result in results for i in result.get('evidence_ids',[])}),
     )
     transition(
         state,
@@ -730,6 +918,7 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
         "running",
         "Checking evidence scope, recommendations and simulation results independently.",
     )
+    save_investigation(inv)
     critic = await independent_critic(inv, review, results)
     state["critic"] = critic.model_dump(mode="json")
     transition(

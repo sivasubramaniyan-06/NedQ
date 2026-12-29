@@ -7,9 +7,9 @@
 - [x] Add evidence-linked advisory options, versioned decisions and export routes.
 - [x] Add specialist execution state, impact analysis and independent review.
 - [x] Add Agent Control Room, Simulation Lab, Impact Intelligence and Approval Center.
-- [ ] Record the final integrated regression and browser results.
-- [ ] Record held-out evaluation results and their limitations.
-- [ ] Capture actual Level 2 advisory and trace artifacts; review before submission.
+- [x] Record the final integrated regression and browser results.
+- [x] Record held-out evaluation results and their limitations.
+- [x] Capture actual Level 2 advisory and trace artifacts; review before submission.
 - [ ] Verify live model criticism with an authorized provider if configured.
 
 ## Completed
@@ -57,5 +57,5 @@
 - [x] Add the four Level 2 workspace pages and verify responsive navigation.
 - [x] Run the three local demonstration scenarios and the synthetic evaluation.
 - [x] Record test results, limitations and submission artifacts.
-- [ ] Reach the 85% mechanism accuracy target; the recorded result is 66.67%.
+- [x] Reach the 85% mechanism accuracy target; rerun reached 95.83% (23/24).
 - [ ] Verify live model criticism with an authorized provider and Compose startup with a running Docker daemon.

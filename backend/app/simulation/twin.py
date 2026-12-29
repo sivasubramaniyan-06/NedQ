@@ -7,12 +7,15 @@ file paths, commands or network destinations are accepted from callers.
 from __future__ import annotations
 
 import time
+from collections import Counter
 from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
 import duckdb
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.semantic import RULES, VERSION, compare, expected_values
 
 MAX_RECORDS = 10_000
 Scalar = str | int | float | bool | None
@@ -46,6 +49,7 @@ class SnapshotRecord(BaseModel):
 
 
 class Snapshot(StrictModel):
+    contract_version: str | None = Field(default=None, max_length=80)
     window_start: datetime
     window_end: datetime
     eligibility: str = Field(min_length=1, max_length=300)
@@ -90,6 +94,30 @@ class Operation(StrEnum):
     FRESHNESS = "freshness_replay"
     CONVERT = "type_conversion_validation"
     NULLS = "null_handling"
+    DESTINATION = "destination_mapping_correction"
+    WEIGHT = "unit_conversion_correction"
+    CURRENCY = "currency_conversion_correction"
+    MAPPING = "field_mapping_restoration"
+    BUSINESS = "business_rule_correction"
+    AGGREGATE = "aggregation_correction"
+
+
+CORRECTIONS = {
+    Operation.DESTINATION: ("region", "destination"),
+    Operation.WEIGHT: ("weight_kg", "weight_lb"),
+    Operation.CURRENCY: ("amount_usd", "amount_inr"),
+    Operation.MAPPING: (
+        "region",
+        "origin",
+        "destination",
+        "status",
+        "previous_status",
+        "dispatched_at",
+        "delivered_at",
+    ),
+    Operation.BUSINESS: tuple(RULES),
+    Operation.AGGREGATE: ("quantity", "unit_price", "total_price"),
+}
 
 
 class SimulationRequest(StrictModel):
@@ -113,6 +141,13 @@ class Measurements(StrictModel):
     invalid_records: int
     contract_violations: int
     correctness_ratio: float | None
+    corrupted_records: int | None = None
+    incorrect_field_values: int | None = None
+    business_rule_violations: int | None = None
+    error_rate: float | None = None
+    field_recoveries: int = 0
+    introduced_corruption: int = 0
+    unverified_records: int = 0
     latest_updated_at: str | None = None
     freshness_seconds: float | None = None
 
@@ -283,7 +318,32 @@ def simulate(snapshot: Snapshot | None, request: SimulationRequest) -> Simulatio
     output = [dict(row) for row in processed]
     operation = request.operation
     message = ""
-    if operation == Operation.FILTER:
+    if (
+        len({r["shipment_id"] for r in source}) != len(source)
+        or snapshot.contract_version not in (None, VERSION)
+        or (operation in CORRECTIONS and snapshot.contract_version != VERSION)
+    ):
+        return SimulationResult(
+            status="unavailable",
+            operation=operation,
+            evidence_ids=snapshot.evidence_ids,
+            message="Unique source identities and a supported contract are required for this operation.",
+        )
+    if operation in CORRECTIONS:
+        expected = {r["shipment_id"]: expected_values(r) for r in source}
+        if None in expected.values():
+            return SimulationResult(
+                status="unavailable",
+                operation=operation,
+                evidence_ids=snapshot.evidence_ids,
+                message="Authoritative source fields are incomplete or invalid.",
+            )
+        for row in output:
+            values = expected.get(row["shipment_id"])
+            if values:
+                for name in CORRECTIONS[operation]:
+                    row[name] = values[name]
+    elif operation == Operation.FILTER:
         if (
             not request.field
             or not request.allowed_values
@@ -403,6 +463,48 @@ def simulate(snapshot: Snapshot | None, request: SimulationRequest) -> Simulatio
     after_ids = {row.get("shipment_id") for row in output}
     source_ids = {row.get("shipment_id") for row in source if row.get("shipment_id")}
     simulated.recovered_records = len((after_ids - before_ids) & source_ids)
+    if snapshot.contract_version == VERSION:
+        before, after = compare(source, processed), compare(source, output)
+        for measurement, check, rows in [(baseline, before, processed), (simulated, after, output)]:
+            measurement.incorrect_field_values = len(check.errors)
+            measurement.business_rule_violations = len(check.errors)
+            measurement.corrupted_records = len(check.affected)
+            measurement.unverified_records = len(check.unknown)
+            counts = Counter(r.get("shipment_id") for r in rows)
+            invalid_ids = {
+                r.get("shipment_id")
+                for r in rows
+                if any(r.get(k) is None for k in validation_snapshot.required_fields)
+                or any(
+                    not _type_matches(r.get(k), t)
+                    for k, t in validation_snapshot.field_types.items()
+                )
+            }
+            bad = (
+                check.affected
+                | check.unknown
+                | invalid_ids
+                | {key for key in source_ids if counts[key] != 1}
+            )
+            measurement.correctness_ratio = 1 - len(bad & source_ids) / len(source_ids)
+            measurement.error_rate = 1 - measurement.correctness_ratio
+        simulated.recovered_records += len(
+            (before.affected - after.affected - after.unknown) & after_ids
+        )
+        simulated.field_recoveries = sum(
+            key in after_ids and key not in after.unknown
+            for key, _ in before.errors.keys() - after.errors.keys()
+        )
+        simulated.introduced_corruption = len(
+            {key for key, _ in after.errors.keys() - before.errors.keys()}
+        )
+    else:
+        for measurement in [baseline, simulated]:
+            measurement.error_rate = (
+                1 - measurement.correctness_ratio
+                if measurement.correctness_ratio is not None
+                else None
+            )
     passed = not any(
         (
             simulated.remaining_missing,
@@ -410,6 +512,9 @@ def simulate(snapshot: Snapshot | None, request: SimulationRequest) -> Simulatio
             simulated.unexpected_records,
             simulated.invalid_records,
             simulated.contract_violations,
+            simulated.business_rule_violations,
+            simulated.unverified_records,
+            simulated.introduced_corruption,
         )
     )
     return SimulationResult(
@@ -424,6 +529,9 @@ def simulate(snapshot: Snapshot | None, request: SimulationRequest) -> Simulatio
         assumptions=[
             f"Eligibility: {snapshot.eligibility}",
             "Shipment ID is the comparison key.",
+            f"Business contract {VERSION}."
+            if snapshot.contract_version
+            else "Legacy snapshot. Only identity and declared type/null constraints were validated.",
             "Only the supplied snapshot window is evaluated.",
         ],
         limitations=[

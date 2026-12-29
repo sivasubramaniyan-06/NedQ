@@ -265,9 +265,47 @@ async def test_local_mode_uses_transparent_deterministic_policy_and_stays_conser
     assert state.budget.llm_calls == 0
     assert any(event.kind == "local_action_selected" for event in state.events)
     assert state.diagnosis is not None
-    assert state.diagnosis.confidence_band.value == "insufficient_evidence"
-    assert "Insufficient evidence" in state.diagnosis.root_cause
+    assert state.diagnosis.confidence_band.value == "medium"
+    assert "Missing shipment records" in state.diagnosis.root_cause
     assert state.diagnosis.causal_chain[-1]["status"] == "supported"
+
+
+@pytest.mark.asyncio
+async def test_incomplete_log_evidence_does_not_promote_reconciliation_mechanism() -> None:
+    class IncompleteRegistry(Registry):
+        async def execute(
+            self, name: str, arguments: dict[str, Any], context: dict[str, Any]
+        ) -> Any:
+            if name == "read_application_logs":
+                return SimpleNamespace(
+                    status="unavailable",
+                    duration_ms=2,
+                    data={"error": "structured log source unavailable"},
+                    evidence=None,
+                )
+            result = await super().execute(name, arguments, context)
+            if name == "reconcile_records":
+                result.evidence.raw = {
+                    "service": "analytics",
+                    "match": False,
+                    "missing": 3,
+                    "duplicates": 0,
+                    "difference": 3,
+                }
+            return result
+
+    registry = IncompleteRegistry(dynamic="reconcile_records")
+    state = await InvestigationEngine(registry, LocalDiagnosticProvider()).run(
+        {
+            "service": "analytics",
+            "domain": "reconciliation",
+            "summary": "Source and processed shipment record counts differ.",
+        }
+    )
+
+    assert state.diagnosis is not None
+    assert state.diagnosis.confidence_band.value == "insufficient_evidence"
+    assert state.diagnosis.root_cause == "Insufficient evidence to establish a root cause."
 
 
 @pytest.mark.asyncio

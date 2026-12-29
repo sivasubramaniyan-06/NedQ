@@ -12,19 +12,19 @@ Mode: deterministic local diagnostic; in-process synthetic telemetry. No languag
 | precision | 1.0 |
 | recall | 1.0 |
 | false_positive_rate | 0.0 |
-| mechanism_accuracy | 0.75 |
+| mechanism_accuracy | 1.0 |
 | citation_validity | 1.0 |
 | structural_unsupported_claim_rate | 0.0 |
 | correct_abstention_rate | 1.0 |
-| remediation_relevance_on_supported_categories | 0.6667 |
+| remediation_relevance_on_supported_categories | 1.0 |
 | simulation_correctness | 1.0 |
 | critic_invalid_proposal_rejection_rate | 1.0 |
 | invalid_approval_acceptances | 0 |
 | approval_policy_checks | 12 |
-| latency_ms_mean | 1.19 |
-| latency_ms_p95 | 1.49 |
-| tool_calls_total | 30 |
-| tool_calls_mean | 7.5 |
+| latency_ms_mean | 1.94 |
+| latency_ms_p95 | 2.51 |
+| tool_calls_total | 39 |
+| tool_calls_mean | 9.75 |
 | model_calls | 0 |
 | model_tokens | 0 |
 | provider_failure_rate | null |
@@ -37,14 +37,14 @@ Mode: deterministic local diagnostic; in-process synthetic telemetry. No languag
 
 ## Measurement counts
 
-{"mechanism_correct": 3, "mechanism_cases": 4, "valid_citations": 8, "citations": 8, "structurally_supported_claims": 11, "claims": 11, "correct_abstentions": 1, "abstention_cases": 1, "relevant_options": 2, "supported_category_cases": 3, "correct_simulations": 4, "simulation_cases": 4, "invalid_critic_blocked": 4}
+{"mechanism_correct": 4, "mechanism_cases": 4, "valid_citations": 9, "citations": 9, "structurally_supported_claims": 14, "claims": 14, "correct_abstentions": 1, "abstention_cases": 1, "relevant_options": 3, "supported_category_cases": 3, "correct_simulations": 4, "simulation_cases": 4, "invalid_critic_blocked": 4}
 
 ## Cases
 
 | Case | Detected | Expected | Reported | Status |
 | --- | --- | --- | --- | --- |
 | dev-filter | True | filter | filter | completed |
-| dev-duplicate | True | duplicate | abstain | insufficient_evidence |
+| dev-duplicate | True | duplicate | duplicate | completed |
 | dev-schema | True | schema | schema | completed |
 | dev-healthy | False | abstain | abstain | insufficient_evidence |
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import secrets
 import sqlite3
@@ -20,7 +19,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from .state import ReferenceState, iso, now_utc
+from .control import (
+    authorize_control,
+    read_controller_command,
+    write_controller_command,
+)
+from .judge import judge, router
+from .shipments import SNAPSHOT_FIELDS, iso, now_utc
+from .state import ReferenceState
 
 state = ReferenceState()
 
@@ -94,8 +100,9 @@ telemetry_app = FastAPI(
     lifespan=telemetry_lifespan,
 )
 controller_app = FastAPI(
-    title="Reference Platform Demo Controller", docs_url=None, redoc_url=None
+    title="Reference Platform Demo Controller", docs_url=None, redoc_url=None, openapi_url=None
 )
+controller_app.include_router(router)
 CONTROLLER_FAULTS = {
     "schema_mismatch",
     "missing_records",
@@ -259,7 +266,7 @@ def logs(
     limit: int = Query(100, ge=1, le=500),
     cursor: str | None = None,
 ) -> dict[str, Any]:
-    if state.fault_name in {"telemetry_unavailable", "incomplete_evidence"}:
+    if not state.logs_available:
         raise HTTPException(503, "structured log source is temporarily unavailable")
     items = list(reversed(state.logs))
     if service:
@@ -332,13 +339,15 @@ def schema(service: str | None = None) -> dict[str, Any]:
             404, "schema capability unavailable for the requested service"
         )
     current = state.schema_versions[-1]
-    types = {"created_at": "timestamp", "updated_at": "timestamp"}
+    types = {name: "timestamp" for name in ("created_at", "updated_at", "dispatched_at", "delivered_at")}
+    types.update({name: "number" for name in ("weight_kg", "weight_lb", "amount_usd", "amount_inr", "unit_price", "total_price")})
+    types["quantity"] = "integer"
     return {
         "service": service or "shipment-api",
         "version": f"schema-{current['version']}",
         "columns": current["columns"],
         "fields": [
-            {"name": name, "type": types.get(name, "string"), "nullable": False}
+            {"name": name, "type": types.get(name, "string"), "nullable": name == "delivered_at"}
             for name in current["columns"]
         ],
         "observed_at": current["observed_at"],
@@ -466,7 +475,7 @@ def shipment_snapshot(
         return (lower is None or at >= lower) and (upper is None or at < upper)
 
     def project(record: dict[str, Any]) -> dict[str, Any]:
-        return {key: record.get(key) for key in ("shipment_id", "region", "status", "updated_at")}
+        return {key: record.get(key) for key in SNAPSHOT_FIELDS}
 
     source = [project(row) for row in state.source_records if eligible(row)]
     processed = [project(row) for row in state.analytics_records if eligible(row)]
@@ -474,6 +483,7 @@ def shipment_snapshot(
         "window_start": iso(lower) if lower else None,
         "window_end": iso(upper) if upper else None,
         "eligibility": "updated_at in [start,end); all shipments",
+        "contract_version": "logistics-v1",
         "source_records": source[:limit],
         "processed_records": processed[:limit],
         "source_total": len(source),
@@ -517,63 +527,33 @@ class RevealRequest(BaseModel):
     confirm_after_investigation: bool = False
 
 
-def authorize_control(token: str | None) -> None:
-    expected = os.environ.get("REFERENCE_CONTROL_TOKEN", "local-demo-control-token")
-    if not token or not secrets.compare_digest(token, expected):
-        raise HTTPException(401, "valid X-Control-Token required")
-
-
-def read_controller_command() -> dict[str, Any]:
-    path = Path(
-        os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json")
-    )
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-        return value if isinstance(value, dict) else {}
-    except (FileNotFoundError, OSError, json.JSONDecodeError):
-        return {}
-
-
-def write_controller_command(
-    name: str | None,
-    options: dict[str, object] | None = None,
-    reset: bool = False,
-    mode: str = "selected",
-) -> None:
-    path = Path(
-        os.environ.get("REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json")
-    )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    command = {
-        "command_id": uuid.uuid4().hex,
-        "name": name,
-        "options": options or {},
-        "reset": reset,
-        "mode": mode,
-        "updated_at": iso(now_utc()),
-    }
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(command), encoding="utf-8")
-    temporary.replace(path)
-
-
 @controller_app.get("/control/status")
 def control_status(
     x_control_token: str | None = Header(default=None),
 ) -> dict[str, Any]:
     authorize_control(x_control_token)
-    command = read_controller_command()
-    active = command.get("name") is not None and not command.get("reset", False)
-    return {
-        "platform_state": "fault_active" if active else "normal",
-        "mode": command.get("mode", "healthy"),
-        "command_id": command.get("command_id"),
-        "ground_truth_available": active,
-        "updated_at": command.get("updated_at"),
-    }
+    with judge.lock:
+        judge.require_idle()
+        command = read_controller_command()
+        active = command.get("name") is not None and not command.get("reset", False)
+        return {
+            "platform_state": "fault_active" if active else "normal",
+            "mode": command.get("mode", "healthy"),
+            "command_id": command.get("command_id"),
+            "ground_truth_available": active,
+            "updated_at": command.get("updated_at"),
+        }
 
 
 @controller_app.get("/", response_class=HTMLResponse)
+def challenge_console() -> HTMLResponse:
+    return HTMLResponse(CONTROLLER_CONSOLE.with_name("challenge.html").read_text(encoding="utf-8"),
+                        headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY",
+                                 "Referrer-Policy": "no-referrer",
+                                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"})
+
+
+@controller_app.get("/legacy", response_class=HTMLResponse)
 def controller_console() -> HTMLResponse:
     return HTMLResponse(CONTROLLER_CONSOLE.read_text(encoding="utf-8"))
 
@@ -583,16 +563,18 @@ def control_fault(
     body: FaultRequest, x_control_token: str | None = Header(default=None)
 ) -> dict[str, Any]:
     authorize_control(x_control_token)
-    if body.name is not None and body.name not in CONTROLLER_FAULTS:
-        raise HTTPException(400, "unsupported fault type")
-    mode = "healthy" if body.name is None else "selected"
-    write_controller_command(body.name, body.options, mode=mode)
-    return {
-        "accepted": True,
-        "platform_state": "normal" if body.name is None else "fault_active",
-        "mode": mode,
-        "changed_at": iso(now_utc()),
-    }
+    with judge.lock:
+        judge.require_idle()
+        if body.name is not None and body.name not in CONTROLLER_FAULTS:
+            raise HTTPException(400, "unsupported fault type")
+        mode = "healthy" if body.name is None else "selected"
+        write_controller_command(body.name, body.options, mode=mode)
+        return {
+            "accepted": True,
+            "platform_state": "normal" if body.name is None else "fault_active",
+            "mode": mode,
+            "changed_at": iso(now_utc()),
+        }
 
 
 @controller_app.post("/control/random")
@@ -600,14 +582,16 @@ def control_random(
     x_control_token: str | None = Header(default=None),
 ) -> dict[str, Any]:
     authorize_control(x_control_token)
-    selected = secrets.choice(sorted(CONTROLLER_FAULTS))
-    write_controller_command(selected, mode="random")
-    return {
-        "accepted": True,
-        "platform_state": "fault_active",
-        "mode": "random",
-        "changed_at": iso(now_utc()),
-    }
+    with judge.lock:
+        judge.require_idle()
+        selected = secrets.choice(sorted(CONTROLLER_FAULTS))
+        write_controller_command(selected, mode="random")
+        return {
+            "accepted": True,
+            "platform_state": "fault_active",
+            "mode": "random",
+            "changed_at": iso(now_utc()),
+        }
 
 
 @controller_app.post("/control/reveal")
@@ -616,19 +600,21 @@ def control_reveal(
     x_control_token: str | None = Header(default=None),
 ) -> dict[str, Any]:
     authorize_control(x_control_token)
-    if not body.confirm_after_investigation:
-        raise HTTPException(
-            400, "confirm that the NEDQ investigation is complete before reveal"
-        )
-    command = read_controller_command()
-    if command.get("name") is None:
-        raise HTTPException(409, "there is no active fault to reveal")
-    return {
-        "revealed": True,
-        "selection_mode": command.get("mode", "selected"),
-        "ground_truth": command.get("name"),
-        "revealed_at": iso(now_utc()),
-    }
+    with judge.lock:
+        judge.require_idle()
+        if not body.confirm_after_investigation:
+            raise HTTPException(
+                400, "confirm that the NEDQ investigation is complete before reveal"
+            )
+        command = read_controller_command()
+        if command.get("name") is None:
+            raise HTTPException(409, "there is no active fault to reveal")
+        return {
+            "revealed": True,
+            "selection_mode": command.get("mode", "selected"),
+            "ground_truth": command.get("name"),
+            "revealed_at": iso(now_utc()),
+        }
 
 
 @controller_app.post("/control/reset")
@@ -636,10 +622,12 @@ def control_reset(
     body: ResetRequest, x_control_token: str | None = Header(default=None)
 ) -> dict[str, Any]:
     authorize_control(x_control_token)
-    if not body.confirm:
-        raise HTTPException(400, "set confirm=true to reset reference data")
-    write_controller_command(None, reset=True, mode="reset")
-    return {"reset": True, "timestamp": iso(now_utc())}
+    with judge.lock:
+        judge.require_idle()
+        if not body.confirm:
+            raise HTTPException(400, "set confirm=true to reset reference data")
+        write_controller_command(None, reset=True, mode="reset")
+        return {"reset": True, "timestamp": iso(now_utc())}
 
 
 async def serve() -> None:
