@@ -1,0 +1,276 @@
+{
+  "k": 3,
+  "threshold": 0.2,
+  "documents": 15,
+  "queries": 20,
+  "controls": 3,
+  "semantic": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "version": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "recall_at_k": 1,
+    "precision_at_k": 0.3333,
+    "mrr_at_k": 0.9412,
+    "incorrect_top_1_rate": 0.1176,
+    "unrelated_false_match_rate": 0.3333,
+    "mean_warm_latency_ms": 1.5021,
+    "abstentions_on_relevant_queries": 0,
+    "ranking": [
+      {
+        "index": 0,
+        "rank": 1,
+        "hits": [
+          "routing",
+          "transition",
+          "weight"
+        ]
+      },
+      {
+        "index": 1,
+        "rank": 1,
+        "hits": [
+          "duplicates",
+          "throttle",
+          "aggregation"
+        ]
+      },
+      {
+        "index": 2,
+        "rank": 1,
+        "hits": [
+          "weight",
+          "aggregation",
+          "currency"
+        ]
+      },
+      {
+        "index": 3,
+        "rank": 1,
+        "hits": [
+          "null",
+          "routing",
+          "currency"
+        ]
+      },
+      {
+        "index": 4,
+        "rank": 2,
+        "hits": [
+          "null",
+          "schema",
+          "routing"
+        ]
+      },
+      {
+        "index": 5,
+        "rank": 1,
+        "hits": [
+          "freshness",
+          "clock",
+          "aggregation"
+        ]
+      },
+      {
+        "index": 6,
+        "rank": 1,
+        "hits": [
+          "currency",
+          "transition",
+          "routing"
+        ]
+      },
+      {
+        "index": 7,
+        "rank": 2,
+        "hits": [
+          "routing",
+          "filter",
+          "null"
+        ]
+      },
+      {
+        "index": 8,
+        "rank": 1,
+        "hits": [
+          "database",
+          "credential"
+        ]
+      },
+      {
+        "index": 9,
+        "rank": 1,
+        "hits": [
+          "throttle",
+          "database",
+          "aggregation"
+        ]
+      },
+      {
+        "index": 10,
+        "rank": 1,
+        "hits": [
+          "transition",
+          "duplicates",
+          "freshness"
+        ]
+      },
+      {
+        "index": 11,
+        "rank": 1,
+        "hits": [
+          "volume",
+          "freshness",
+          "aggregation"
+        ]
+      },
+      {
+        "index": 12,
+        "rank": 1,
+        "hits": [
+          "credential"
+        ]
+      },
+      {
+        "index": 13,
+        "rank": 1,
+        "hits": [
+          "clock",
+          "freshness",
+          "routing"
+        ]
+      },
+      {
+        "index": 14,
+        "rank": 1,
+        "hits": [
+          "aggregation",
+          "duplicates",
+          "currency"
+        ]
+      },
+      {
+        "index": 15,
+        "rank": 1,
+        "hits": [
+          "freshness",
+          "transition",
+          "volume"
+        ]
+      },
+      {
+        "index": 16,
+        "rank": 1,
+        "hits": [
+          "weight",
+          "currency",
+          "aggregation"
+        ]
+      }
+    ]
+  },
+  "keyword": {
+    "model": "Keyword cosine (local fallback)",
+    "version": "v1",
+    "recall_at_k": 0.2353,
+    "precision_at_k": 0.0784,
+    "mrr_at_k": 0.2353,
+    "incorrect_top_1_rate": 0,
+    "unrelated_false_match_rate": 0.3333,
+    "mean_warm_latency_ms": 0.0374,
+    "abstentions_on_relevant_queries": 13,
+    "ranking": [
+      {
+        "index": 0,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 1,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 2,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 3,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 4,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 5,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 6,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 7,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 8,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 9,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 10,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 11,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 12,
+        "rank": 1,
+        "hits": [
+          "credential"
+        ]
+      },
+      {
+        "index": 13,
+        "rank": null,
+        "hits": []
+      },
+      {
+        "index": 14,
+        "rank": 1,
+        "hits": [
+          "aggregation"
+        ]
+      },
+      {
+        "index": 15,
+        "rank": 1,
+        "hits": [
+          "freshness"
+        ]
+      },
+      {
+        "index": 16,
+        "rank": 1,
+        "hits": [
+          "weight"
+        ]
+      }
+    ]
+  }
+}

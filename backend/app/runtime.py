@@ -112,7 +112,13 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
         await analyze_investigation(inv)
         if inv.get("status") in {"completed", "insufficient_evidence"}:
             await prepare_intelligence(inv)
+            inv["completed_at"] = now()
+            inv["duration_seconds"] = (
+                datetime.fromisoformat(inv["completed_at"])
+                - datetime.fromisoformat(inv["created_at"])
+            ).total_seconds()
             save_new(build_package(inv))
+            save_investigation(inv)
     except asyncio.CancelledError:
         inv["status"] = "cancelled"
         inv["completed_at"] = now()
@@ -125,13 +131,17 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
         save_investigation(inv)
         raise
     except Exception as exc:  # noqa: BLE001 - a failed run is persisted for inspection
-        inv["status"] = "failed"
+        if inv.get("status") not in {"completed", "insufficient_evidence"}:
+            inv["status"] = "failed"
+        inv["intelligence"]["status"] = "blocked"
+        inv["intelligence"]["error"] = type(exc).__name__
         inv["error"] = type(exc).__name__
         inv["completed_at"] = now()
         save_investigation(inv)
     finally:
         CANCEL_EVENTS.pop(identifier, None)
         TASKS.pop(identifier, None)
+        ACTIVE.pop(identifier, None)
 
 
 def _complete_record(
@@ -225,7 +235,8 @@ def _complete_record(
             "fallback_reason": state.service_context.get("fallback_reason"),
             "duration_seconds": (
                 (state.completed_at - state.created_at).total_seconds()
-                if state.completed_at else None
+                if state.completed_at
+                else None
             ),
             "timeline": state.timeline,
             "agent_state": state_data,
@@ -268,8 +279,13 @@ def fetch(identifier: str) -> dict[str, Any] | None:
 def recent() -> list[dict[str, Any]]:
     persisted = list_investigations()
     by_id = {item.get("id"): item for item in persisted}
-    by_id.update({key: value for key, value in ACTIVE.items()
-                  if value.get("status") in {"queued", "investigating", "cancelling"}})
+    by_id.update(
+        {
+            key: value
+            for key, value in ACTIVE.items()
+            if value.get("status") in {"queued", "investigating", "cancelling"}
+        }
+    )
     return sorted(by_id.values(), key=lambda item: item.get("created_at", ""), reverse=True)
 
 
@@ -284,7 +300,9 @@ def cancel(identifier: str) -> str | None:
         inv["status"] = "cancelling"
         save_investigation(inv)
     elif identifier in TASKS and (inv.get("intelligence") or {}).get("status") in {
-        "running", "investigated", "reviewing"
+        "running",
+        "investigated",
+        "reviewing",
     }:
         TASKS[identifier].cancel()
         inv["status"] = "cancelling"

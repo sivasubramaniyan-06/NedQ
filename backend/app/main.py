@@ -14,10 +14,13 @@ from pydantic import BaseModel, Field
 from app.approval.api import router as approval_router
 from app.config import settings
 from app.connectors.reference import ReferenceConnector, redact
-from app.intelligence.workflow import run_simulation
+from app.intelligence.workflow import obtain_snapshot, run_simulation
+from app.memory import router as memory_router
 from app.monitoring import AutonomousMonitor, RollingCountBaseline
 from app.providers.factory import provider_health, validate_provider_connection
 from app.runtime import cancel, fetch, recent, start
+from app.semantic import REGISTRY, Rule, SemanticReport
+from app.semantic import report as semantic_report
 from app.simulation import SimulationRequest
 from app.storage import connection
 
@@ -34,16 +37,28 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="NEDQ",
     description="Read-only evidence-backed platform incident investigation",
-    version="0.1.0",
+    version="2.1.0",
     lifespan=lifespan,
 )
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )
 app.include_router(approval_router)
+app.include_router(memory_router)
+
+
+@app.get("/api/v1/semantic-integrity")
+async def semantic_integrity() -> SemanticReport:
+    snapshot = await obtain_snapshot({"id": "monitor", "budget": {"max_tool_calls": 1}})
+    return await asyncio.to_thread(semantic_report, snapshot)
+
+
+@app.get("/api/v1/semantic-integrity/rules")
+async def business_rules() -> dict[str, tuple[Rule, ...]]:
+    return REGISTRY
 
 
 class SignalInput(BaseModel):
@@ -89,7 +104,8 @@ async def current_signals() -> list[dict[str, Any]]:
         metrics_data,
         recon_data,
         quality,
-    ) = await asyncio.gather(*(get_data(p) for p in paths))
+        integrity,
+    ) = await asyncio.gather(*(get_data(p) for p in paths), semantic_integrity())
     found: list[dict[str, Any]] = []
     unhealthy: dict[str, dict[str, Any]] = {}
     for service in items(service_data):
@@ -174,19 +190,29 @@ async def current_signals() -> list[dict[str, Any]]:
             )
     if quality and (
         str(quality.get("status", quality.get("freshness_status", ""))).lower()
-        in {"degraded", "failed", "critical", "stale"}
+        in {"degraded", "failed", "critical", "stale", "delayed"}
         or quality.get("issues")
         or float(quality.get("completeness_ratio", 1) or 0) < 0.99
     ):
         found.append(
             _signal(
-                "analytics",
+                quality.get('service') or 'analytics-pipeline',
                 "data_quality",
                 "The platform reports a data quality concern.",
                 "medium",
             )
         )
+    if integrity.status == "violations":
+        found.append(
+            _signal(
+                "analytics-pipeline",
+                "semantic_integrity",
+                f"Shipment field checks failed for {integrity.affected_records} records in the observed window.",
+                "high",
+            )
+        )
     priority = {
+        "semantic_integrity": -1,
         "reconciliation": 0,
         "freshness": 1,
         "pipeline": 2,
@@ -290,6 +316,7 @@ async def providers() -> list[dict[str, Any]]:
     modes = (
         ("local_diagnostic", "Local"),
         ("gemini", "Gemini"),
+        ("openai", "OpenAI"),
         ("hybrid", "Hybrid"),
         ("ollama", "Ollama"),
     )
@@ -305,9 +332,15 @@ async def providers() -> list[dict[str, Any]]:
                 "configured": health.configured,
                 "reachable": health.reachable,
                 "reason": health.reason,
-                "active": settings.llm_provider.strip().lower() in {mode, "google_gemini", "google", "hybrid_gemini"}
-                if mode in {"gemini", "hybrid"}
-                else settings.llm_provider.strip().lower() == mode,
+                "active": settings.llm_provider.strip().lower()
+                in {
+                    mode,
+                    *{
+                        "gemini": ("google_gemini", "google"),
+                        "hybrid": ("hybrid_gemini",),
+                        "local_diagnostic": ("local", "deterministic"),
+                    }.get(mode, ()),
+                },
             }
         )
     return result
@@ -393,7 +426,7 @@ async def overview() -> dict[str, Any]:
         "investigations": [_summary(x) for x in investigations],
         "metric_series": [
             {
-                "label": str(x.get("timestamp", ""))[-8:],
+                "label": x.get("service") or x.get("name") or str(x.get("timestamp", ""))[11:19],
                 "latency_ms": float(x.get("latency_ms", 0) or 0),
                 "error_rate": float(x.get("error_rate", 0) or 0),
             }
@@ -409,6 +442,9 @@ def _summary(inv: dict[str, Any]) -> dict[str, Any]:
         "status": inv["status"],
         "created_at": inv["created_at"],
         "service": (inv.get("signal") or {}).get("service", "unknown"),
+        "signal": redact(inv.get("signal") or {}),
+        "mode": inv.get("mode"),
+        "confidence_band": diagnosis.get("confidence_band"),
         "confidence": diagnosis.get("confidence"),
         "root_cause": diagnosis.get("root_cause"),
     }
@@ -492,15 +528,20 @@ async def intelligence_stream(identifier: str) -> StreamingResponse:
             for event in events[sent:]:
                 yield f"data: {json.dumps(event)}\n\n"
             sent = len(events)
-            if state.get("status") in {"review_ready", "blocked"} or inv.get("status") in {
-                "failed", "cancelled", "provider_unavailable"
-            } or not state:
+            if (
+                state.get("status") in {"review_ready", "blocked"}
+                or inv.get("status") in {"failed", "cancelled", "provider_unavailable"}
+                or not state
+            ):
                 yield "event: done\ndata: {}\n\n"
                 break
             await asyncio.sleep(0.5)
 
-    return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.post("/api/v1/investigations/{identifier}/simulate")
@@ -556,43 +597,21 @@ async def investigation_stream(identifier: str) -> StreamingResponse:
 @app.get("/api/v1/usage")
 async def usage() -> dict[str, Any]:
     runs = recent()
-    live = next((x for x in runs if x.get("mode") in {"live_ai", "hybrid"}), None)
+    latencies=[r["duration_seconds"] for r in runs if isinstance(r.get("duration_seconds"),(int,float))]
+    def total(key: str) -> int | None:
+        values=[(r.get("token_usage") or {}).get(key) for r in runs]
+        measured=[n for n in values if isinstance(n,int)]
+        return sum(measured) if measured else None
     health = provider_health()
     return {
         "mode": health.state,
         "provider": health.provider,
         "model": health.model,
-        "fallback_status": (
-            "degraded"
-            if any(x.get("fallback_status") == "degraded" for x in runs)
-            else "active"
-            if health.state in {"live_ai", "hybrid"}
-            else "inactive"
-        ),
-        "mean_latency_seconds": (
-            round(
-                sum(
-                    float(x["duration_seconds"])
-                    for x in runs
-                    if isinstance(x.get("duration_seconds"), (int, float))
-                )
-                / max(
-                    1,
-                    sum(
-                        1
-                        for x in runs
-                        if isinstance(x.get("duration_seconds"), (int, float))
-                    ),
-                ),
-                3,
-            )
-        ),
-        "input_tokens": sum((x.get("token_usage") or {}).get("input") or 0 for x in runs)
-        if live
-        else None,
-        "output_tokens": sum((x.get("token_usage") or {}).get("output") or 0 for x in runs)
-        if live
-        else None,
+        "fallback_status": next((r.get("fallback_status","inactive") for r in runs if r.get("provider")==health.provider),"inactive"),
+        "mean_latency_seconds": round(sum(latencies)/len(latencies),3) if latencies else None,
+        "input_tokens":total("input"),
+        "output_tokens":total("output"),
+        "model_requests":sum((r.get("token_usage") or {}).get("requests") or 0 for r in runs),
         "tool_calls": sum(x.get("tool_calls", 0) for x in runs),
     }
 
@@ -627,14 +646,9 @@ async def evaluations() -> list[dict[str, Any]]:
 
 @app.get("/api/v1/evaluations/{name}")
 async def evaluation_report(name: str) -> dict[str, Any]:
-    if not name.replace("-", "").replace("_", "").isalnum():
+    if not all(part.replace('-', '').replace('_', '').isalnum() for part in name.split('.')):
         raise HTTPException(400, "Invalid evaluation report name")
-    path = (
-        Path(__file__).resolve().parents[2]
-        / "evaluation"
-        / "reports"
-        / f"{name}.json"
-    )
+    path = Path(__file__).resolve().parents[2] / "evaluation" / "reports" / f"{name}.json"
     if not path.is_file():
         raise HTTPException(404, "Evaluation report not found")
     try:

@@ -16,6 +16,8 @@ Role = Literal[
     "simulation",
     "independent_critic",
     "approval_package",
+    "semantic_integrity",
+    "incident_memory",
 ]
 Status = Literal[
     "waiting",
@@ -40,6 +42,20 @@ class SpecialistSpec(BaseModel):
 
 
 SPECS: dict[Role, SpecialistSpec] = {
+    "semantic_integrity": SpecialistSpec(
+        input_schema="Complete, bounded snapshot",
+        output_schema="SemanticReport",
+        permissions=("target.read", "evidence.read"),
+        tools=("get_record_snapshot",),
+        max_tool_calls=1,
+    ),
+    "incident_memory": SpecialistSpec(
+        input_schema="Sanitized diagnosis and supported options",
+        output_schema="Reviewed historical leads",
+        permissions=("memory.read",),
+        tools=("lookup_leads",),
+        max_tool_calls=1,
+    ),
     "detection": SpecialistSpec(
         input_schema="Signal and scoped telemetry", output_schema="Incident classification"
     ),
@@ -120,6 +136,10 @@ class AgentExecution(BaseModel):
     llm_calls: int = 0
     retries: int = 0
     summary: str = "Awaiting input."
+    model: str | None = None
+    token_usage: dict[str, int | None] = Field(default_factory=dict)
+    model_latency_ms: float | None = None
+    output: dict[str, Any] = Field(default_factory=dict)
     spec: SpecialistSpec
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.approval.models import ApprovalDecision, ApprovalPackage, DecisionInput
@@ -33,9 +34,15 @@ def get_package(package_id: str) -> ApprovalPackage | None:
         return _latest(db, package_id)
 
 
-def list_packages() -> list[ApprovalPackage]:
+def list_packages(investigation_id: str | None = None) -> list[ApprovalPackage]:
     with session() as db:
         _schema(db)
+        if investigation_id is not None:
+            row = db.execute(
+                "SELECT payload FROM approval_versions WHERE investigation_id=? ORDER BY version DESC LIMIT 1",
+                (investigation_id,),
+            ).fetchone()
+            return [ApprovalPackage.model_validate_json(row["payload"])] if row else []
         rows = db.execute(
             "SELECT v.payload FROM approval_versions v WHERE v.version=(SELECT MAX(w.version) FROM approval_versions w WHERE w.package_id=v.package_id) ORDER BY v.rowid DESC"
         ).fetchall()
@@ -87,6 +94,17 @@ def decide(
                 raise ApprovalConflict("Approval is blocked by evidence or review policy.")
             if investigation is None or source_digest(investigation) != package.source_digest:
                 raise ApprovalConflict("The investigation changed. Request a new package version.")
+            current = datetime.now(UTC)
+            for stamp in [
+                package.created_at,
+                *(e["retrieved_at"] for e in package.supporting_evidence if e.get("retrieved_at")),
+            ]:
+                try:
+                    age = current - datetime.fromisoformat(stamp)
+                except (TypeError, ValueError) as exc:
+                    raise ApprovalConflict("Invalid advisory timestamp.") from exc
+                if age > timedelta(minutes=15) or age < timedelta(0):
+                    raise ApprovalConflict("The advisory is stale. Run a fresh investigation.")
             package.status = "approved"
         elif decision.action == "reject":
             package.status = "rejected"

@@ -84,6 +84,7 @@ _SENSITIVE_KEY = re.compile(
     r"(?:secret|token|password|credential|authorization|api[_-]?key)", re.IGNORECASE
 )
 _SENSITIVE_TEXT = [
+    (re.compile(r"\b(?:sk-|AIza|ghp_|github_pat_|hf_)[A-Za-z0-9_-]{12,}"),"[REDACTED]"),
     (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]+"), r"\1[REDACTED]"),
     (re.compile(r"(?i)(api[_-]?key|password|secret|token)(\s*[=:]\s*)[^\s,;]+"), r"\1\2[REDACTED]"),
     (re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
@@ -95,7 +96,9 @@ def sanitize_for_prompt(value: Any, depth: int = 0) -> Any:
         return "[TRUNCATED_DEPTH]"
     if isinstance(value, Mapping):
         return {
-            str(key)[:100]: "[REDACTED]"
+            str(key)[:100]: "[WITHHELD RECORD SET]"
+            if key in {"source_records","processed_records"} and isinstance(item,list)
+            else "[REDACTED]"
             if _SENSITIVE_KEY.search(str(key))
             else sanitize_for_prompt(item, depth + 1)
             for key, item in list(value.items())[:100]

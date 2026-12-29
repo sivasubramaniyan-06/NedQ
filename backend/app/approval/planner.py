@@ -71,7 +71,8 @@ def plan_options(investigation: dict[str, Any]) -> list[RemediationOption]:
                     "filter" in message
                     and "exclud" in message
                     and isinstance(attributes, dict)
-                    and attributes.get("excluded_records", 0)
+                    and type(attributes.get('excluded_records')) is int and attributes['excluded_records']>0
+                    and identifier in supported
                 ):
                     filter_ids.append(identifier)
                     break
@@ -97,6 +98,58 @@ def plan_options(investigation: dict[str, Any]) -> list[RemediationOption]:
         ) in {"delayed", "stale"}:
             freshness_ids.append(identifier)
     options: list[RemediationOption] = []
+    semantic = (investigation.get("intelligence") or {}).get("semantic_integrity") or {}
+    if semantic.get("status") == "violations" and semantic.get("affected_fields"):
+        from app.simulation.twin import CORRECTIONS, Operation
+
+        fields = set(semantic["affected_fields"])
+        eligible = [op for op, columns in CORRECTIONS.items() if fields <= set(columns)]
+        for op in sorted(eligible, key=lambda op: len(CORRECTIONS[op]))[:3]:
+            names = ", ".join(sorted(fields))
+            scope = (
+                "all contracted fields" if op == Operation.BUSINESS else ", ".join(CORRECTIONS[op])
+            )
+            options.append(
+                _option(
+                    f"review-{op}",
+                    f"Review {op.value.replace('_', ' ')}",
+                    f"Matched shipment IDs diverge in {names}. Check {scope} against the versioned source contract.",
+                    semantic.get("evidence_ids", []),
+                    op.value,
+                    [
+                        "Confirm contract version, effective date, units, eligibility and authoritative source values."
+                    ],
+                    ["An out-of-date conversion or mapping could replace valid business values."],
+                    [
+                        "Recompute affected fields over the frozen window and compare missing IDs, duplicates and regional drift."
+                    ],
+                    [
+                        "No remaining differences, introduced field errors, unexpected IDs or lost shipments."
+                    ],
+                    [
+                        "Preserve the previous mapping and reconcile the untouched snapshot before restoring the prior version."
+                    ],
+                )
+            )
+    if (
+        reconciliation_ids
+        and not (filter_ids or duplicate_ids or schema_ids)
+        and (investigation.get('intelligence') or {}).get('identity_loss',{}).get('missing')
+    ):
+        options.append(
+            _option(
+                "reconcile",
+                "Review bounded missing record reconciliation",
+                "Complete source and output identities establish eligible records absent from processing.",
+                sorted(supported),
+                "missing_record_reconciliation",
+                ["Confirm the loss window and source eligibility."],
+                ["Replaying a late record could duplicate an in-flight shipment."],
+                ["Check downstream identities and counts."],
+                ["Every eligible shipment occurs exactly once."],
+                ["Retain an untouched snapshot and the previous replay watermark."],
+            )
+        )
     if filter_ids and reconciliation_ids:
         ids = list(dict.fromkeys(filter_ids + reconciliation_ids))
         options.append(
@@ -178,7 +231,7 @@ def plan_options(investigation: dict[str, Any]) -> list[RemediationOption]:
                 "Review a bounded ingestion replay",
                 "Retrieved quality telemetry reports delayed or stale data.",
                 freshness_ids,
-                "idempotent_replay",
+                "freshness_replay",
                 ["Confirm source availability, replay bounds, and idempotency."],
                 ["Replay can increase load or create duplicate records."],
                 ["Check processing watermarks and reconcile identifiers in the bounded window."],

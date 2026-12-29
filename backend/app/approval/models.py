@@ -97,6 +97,10 @@ class ApprovalPackage(Record):
     simulations: list[dict[str, Any]]
     critic: CriticReview
     usage: dict[str, Any]
+    semantic_integrity: dict[str, Any] | None = None
+    historical_incidents: list[dict[str, Any]] = Field(default_factory=list)
+    counterevidence: list[dict[str, Any]] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
     investigation_trace: list[dict[str, Any]] = Field(default_factory=list)
     usage_declaration: str = "NEDQ is advisory only. Model and tool use are reported from the investigation record. Approval does not execute changes."
     status: Literal["pending", "blocked", "approved", "rejected", "revision_requested"]

@@ -72,8 +72,8 @@ async def create_package(body: PackageInput):
 
 
 @router.get("")
-async def packages():
-    return list_packages()
+async def packages(investigation_id: str | None = Query(None, max_length=120)):
+    return list_packages(investigation_id)
 
 
 @router.get("/{identifier}")
@@ -92,7 +92,20 @@ async def record_decision(identifier: str, body: DecisionInput):
     package = _package(identifier)
     investigation = get_investigation(package.investigation_id)
     try:
-        return decide(identifier, body, investigation)
+        result = decide(identifier, body, investigation)
+        if result.status == "approved":
+            from app.memory import index_approved
+
+            try:
+                await asyncio.wait_for(asyncio.to_thread(index_approved, result), timeout=8)
+            except Exception:  # noqa: BLE001 - optional memory must not undo the decision
+                # Decision is durable, optional memory can be rebuilt independently.
+                import logging
+
+                logging.getLogger(__name__).warning(
+                    "Incident indexing unavailable. Rebuild the index to retry."
+                )
+        return result
     except ApprovalConflict as exc:
         raise HTTPException(409, str(exc)) from exc
 
@@ -112,6 +125,7 @@ async def revise(identifier: str, body: RevisionInput):
         feedback = f"{body.reviewer}: {body.comment}"
         review_input = {**investigation, "reviewer_feedback": feedback}
         intelligence = await _prepare(review_input)
+        investigation.update(review_input)
         investigation["intelligence"] = intelligence
         save_investigation(investigation)
         revised = build_package(
