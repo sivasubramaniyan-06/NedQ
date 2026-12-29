@@ -1,0 +1,1022 @@
+{
+  "mode": "local_diagnostic with unavailable provider controls",
+  "split": "development",
+  "seed": 78129,
+  "application_sha256": "94fd36db986d6bbaf6b95540fb9abba2c9605fb227eed951443db0cdba7ffb8a",
+  "runner_sha256": "6068e4c7504d0db25d7fa097c60bcbe9f1b90d014a80bef1aa69f32cd2f0fbf1",
+  "measurements": {
+    "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "tn": 1,
+      "fn": 0
+    },
+    "detection_accuracy": {
+      "n": 16,
+      "total": 16,
+      "ratio": 1.0
+    },
+    "precision": {
+      "n": 15,
+      "total": 15,
+      "ratio": 1.0
+    },
+    "recall": {
+      "n": 15,
+      "total": 15,
+      "ratio": 1.0
+    },
+    "false_positive_rate": {
+      "n": 0,
+      "total": 1,
+      "ratio": 0.0
+    },
+    "mechanism_accuracy": {
+      "n": 16,
+      "total": 16,
+      "ratio": 1.0
+    },
+    "mechanism_excluding_expected_abstentions": {
+      "n": 11,
+      "total": 11,
+      "ratio": 1.0
+    },
+    "correct_abstention": {
+      "n": 5,
+      "total": 5,
+      "ratio": 1.0
+    },
+    "ambiguous_abstention": {
+      "n": 3,
+      "total": 3,
+      "ratio": 1.0
+    },
+    "provider_unavailable": {
+      "n": 1,
+      "total": 1,
+      "ratio": 1.0
+    },
+    "semantic_detection_accuracy": {
+      "n": 16,
+      "total": 16,
+      "ratio": 1.0
+    },
+    "semantic_recall": {
+      "n": 3,
+      "total": 3,
+      "ratio": 1.0
+    },
+    "field_set_accuracy": {
+      "n": 3,
+      "total": 3,
+      "ratio": 1.0
+    },
+    "count_accuracy": {
+      "n": 3,
+      "total": 3,
+      "ratio": 1.0
+    },
+    "mean_absolute_record_count_error": 0,
+    "unmeasured_counts": 0,
+    "evidence_reference_validity": {
+      "n": 170,
+      "total": 170,
+      "ratio": 1.0
+    },
+    "structural_claim_support": {
+      "n": 52,
+      "total": 52,
+      "ratio": 1.0
+    },
+    "semantic_support": {
+      "n": 5,
+      "total": 5,
+      "ratio": 1.0
+    },
+    "remediation_relevance": {
+      "n": 8,
+      "total": 9,
+      "ratio": 0.8889
+    },
+    "simulation_correctness": {
+      "n": 14,
+      "total": 14,
+      "ratio": 1.0
+    },
+    "unavailable_simulations": 2,
+    "critic_rejection": {
+      "n": 64,
+      "total": 64,
+      "ratio": 1.0
+    },
+    "invalid_approvals_accepted": {
+      "n": 0,
+      "total": 96,
+      "ratio": 0.0
+    },
+    "invalid_approvals_from_pending": {
+      "n": 0,
+      "total": 36,
+      "ratio": 0.0
+    },
+    "critic_rejection_from_pending": {
+      "n": 24,
+      "total": 24,
+      "ratio": 1.0
+    },
+    "pending_advisories": 6,
+    "blocked_advisories": 9,
+    "targets_mutated": 0,
+    "tool_calls": 129,
+    "telemetry_reads": 286,
+    "model_calls": 0,
+    "model_tokens": 0,
+    "mean_latency_ms": 117.231,
+    "p95_latency_ms": 336.971
+  },
+  "cases": [
+    {
+      "family": "conflict",
+      "seed": 40663250296465,
+      "count": 45,
+      "affected": 7,
+      "signal_domains": [
+        "reconciliation"
+      ],
+      "detected": true,
+      "latency_ms": 103.393,
+      "telemetry_reads": 21,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "abstain"
+      ],
+      "observed": [
+        "abstain"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": true,
+      "abstained": true,
+      "status": "insufficient_evidence",
+      "root_cause": "Insufficient evidence to resolve conflicting observations.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [],
+      "operations_relevant": null,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [],
+      "tool_calls": 11,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 8,
+      "valid_references": 8,
+      "supported_claims": 2,
+      "claims": 2,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "filter",
+      "seed": 158529128669033,
+      "count": 45,
+      "affected": 6,
+      "signal_domains": [
+        "reconciliation"
+      ],
+      "detected": true,
+      "latency_ms": 196.998,
+      "telemetry_reads": 21,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "filter"
+      ],
+      "observed": [
+        "filter"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "A transformation filter excluded eligible records from analytics processing.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [
+        "transformation_filter_correction",
+        "idempotent_replay"
+      ],
+      "operations_relevant": true,
+      "package": "pending",
+      "critic": "accepted",
+      "simulations": [
+        true,
+        true
+      ],
+      "tool_calls": 11,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 14,
+      "valid_references": 14,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "freshness",
+      "seed": 127782932760857,
+      "count": 54,
+      "affected": 6,
+      "signal_domains": [
+        "freshness",
+        "data_quality"
+      ],
+      "detected": true,
+      "latency_ms": 115.899,
+      "telemetry_reads": 16,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "freshness"
+      ],
+      "observed": [
+        "freshness"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Analytics ingestion or freshness is delayed and stale observations remain incomplete.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [
+        "freshness_replay"
+      ],
+      "operations_relevant": false,
+      "package": "pending",
+      "critic": "accepted",
+      "simulations": [
+        true
+      ],
+      "tool_calls": 6,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 10,
+      "valid_references": 10,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "provider",
+      "seed": 8189216093749,
+      "count": 26,
+      "affected": 2,
+      "signal_domains": [
+        "reconciliation"
+      ],
+      "detected": true,
+      "latency_ms": 5.375,
+      "telemetry_reads": 9,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "abstain"
+      ],
+      "observed": [
+        "abstain"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": true,
+      "abstained": true,
+      "status": "provider_unavailable",
+      "root_cause": null,
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [],
+      "operations_relevant": null,
+      "package": null,
+      "critic": null,
+      "simulations": [],
+      "tool_calls": 0,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 0,
+      "valid_references": 0,
+      "supported_claims": 0,
+      "claims": 0,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "missing",
+      "seed": 47829035652376,
+      "count": 39,
+      "affected": 3,
+      "signal_domains": [
+        "reconciliation"
+      ],
+      "detected": true,
+      "latency_ms": 146.215,
+      "telemetry_reads": 21,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "missing"
+      ],
+      "observed": [
+        "missing"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Source-to-output comparison confirms 3 missing eligible shipments in processing. The initiating change is unknown.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [
+        "missing_record_reconciliation"
+      ],
+      "operations_relevant": true,
+      "package": "pending",
+      "critic": "accepted",
+      "simulations": [
+        true
+      ],
+      "tool_calls": 11,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 15,
+      "valid_references": 15,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "route",
+      "seed": 204103753704913,
+      "count": 48,
+      "affected": 5,
+      "signal_domains": [
+        "semantic_integrity"
+      ],
+      "detected": true,
+      "latency_ms": 212.62,
+      "telemetry_reads": 16,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "route"
+      ],
+      "observed": [
+        "route"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Destination mapping differs from the source region (destination, 5 shipments, R02).",
+      "semantic_expected": true,
+      "semantic_detected": true,
+      "fields_expected": [
+        "destination"
+      ],
+      "fields_observed": [
+        "destination"
+      ],
+      "count_error": 0,
+      "candidate_operations": [
+        "destination_mapping_correction",
+        "field_mapping_restoration",
+        "business_rule_correction"
+      ],
+      "operations_relevant": true,
+      "package": "pending",
+      "critic": "accepted",
+      "simulations": [
+        true,
+        true,
+        true
+      ],
+      "tool_calls": 6,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 16,
+      "valid_references": 16,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 1,
+      "supported_field_findings": 1
+    },
+    {
+      "family": "schema",
+      "seed": 16200554797290,
+      "count": 44,
+      "affected": 5,
+      "signal_domains": [
+        "reconciliation",
+        "pipeline"
+      ],
+      "detected": true,
+      "latency_ms": 114.208,
+      "telemetry_reads": 22,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "schema"
+      ],
+      "observed": [
+        "schema"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Schema mismatch, required field tracking_code absent",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [
+        "schema_mapping_compatibility"
+      ],
+      "operations_relevant": true,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [
+        null
+      ],
+      "tool_calls": 12,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 11,
+      "valid_references": 11,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "type",
+      "seed": 167000984073966,
+      "count": 53,
+      "affected": 6,
+      "signal_domains": [
+        "reconciliation",
+        "pipeline"
+      ],
+      "detected": true,
+      "latency_ms": 111.7,
+      "telemetry_reads": 22,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "type"
+      ],
+      "observed": [
+        "type"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Type mismatch on quantity, expected integer",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [
+        "schema_mapping_compatibility"
+      ],
+      "operations_relevant": true,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [
+        null
+      ],
+      "tool_calls": 12,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 11,
+      "valid_references": 11,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "unknown-contract",
+      "seed": 108588194988212,
+      "count": 31,
+      "affected": 4,
+      "signal_domains": [
+        "data_quality"
+      ],
+      "detected": true,
+      "latency_ms": 57.785,
+      "telemetry_reads": 16,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "abstain"
+      ],
+      "observed": [
+        "abstain"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": true,
+      "abstained": true,
+      "status": "insufficient_evidence",
+      "root_cause": "Insufficient evidence to establish a root cause.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [],
+      "operations_relevant": null,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [],
+      "tool_calls": 6,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 4,
+      "valid_references": 4,
+      "supported_claims": 2,
+      "claims": 2,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "multi-stage",
+      "seed": 267210744306362,
+      "count": 49,
+      "affected": 3,
+      "signal_domains": [
+        "semantic_integrity",
+        "reconciliation"
+      ],
+      "detected": true,
+      "latency_ms": 336.971,
+      "telemetry_reads": 21,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "filter",
+        "route"
+      ],
+      "observed": [
+        "filter",
+        "route"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Destination mapping differs from the source region (destination, 3 shipments, R02). Retrieved application telemetry reports a transformation filter excluding eligible records.",
+      "semantic_expected": true,
+      "semantic_detected": true,
+      "fields_expected": [
+        "destination"
+      ],
+      "fields_observed": [
+        "destination"
+      ],
+      "count_error": 0,
+      "candidate_operations": [
+        "destination_mapping_correction",
+        "field_mapping_restoration",
+        "business_rule_correction",
+        "transformation_filter_correction",
+        "idempotent_replay"
+      ],
+      "operations_relevant": true,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "tool_calls": 11,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 31,
+      "valid_references": 31,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 1,
+      "supported_field_findings": 1
+    },
+    {
+      "family": "throttle",
+      "seed": 158042917395888,
+      "count": 30,
+      "affected": 3,
+      "signal_domains": [
+        "availability"
+      ],
+      "detected": true,
+      "latency_ms": 44.102,
+      "telemetry_reads": 14,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "throttle"
+      ],
+      "observed": [
+        "throttle"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "HTTP 429 rate limiting coincides with elevated errors on the same service.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [],
+      "operations_relevant": null,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [],
+      "tool_calls": 5,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 8,
+      "valid_references": 8,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "incomplete",
+      "seed": 14913643085283,
+      "count": 33,
+      "affected": 3,
+      "signal_domains": [
+        "reconciliation"
+      ],
+      "detected": true,
+      "latency_ms": 73.889,
+      "telemetry_reads": 21,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "abstain"
+      ],
+      "observed": [
+        "abstain"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": true,
+      "abstained": true,
+      "status": "insufficient_evidence",
+      "root_cause": "Insufficient evidence to establish a root cause.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [],
+      "operations_relevant": null,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [],
+      "tool_calls": 11,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 4,
+      "valid_references": 4,
+      "supported_claims": 2,
+      "claims": 2,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "database",
+      "seed": 227236252254638,
+      "count": 42,
+      "affected": 5,
+      "signal_domains": [
+        "dependency",
+        "service_health"
+      ],
+      "detected": true,
+      "latency_ms": 35.271,
+      "telemetry_reads": 13,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "database"
+      ],
+      "observed": [
+        "database"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "The service dependency postgres reports degraded availability on a retrieved dependency edge.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [],
+      "operations_relevant": null,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [],
+      "tool_calls": 4,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 10,
+      "valid_references": 10,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "healthy",
+      "seed": 18564822018269,
+      "count": 54,
+      "affected": 4,
+      "signal_domains": [],
+      "detected": false,
+      "latency_ms": 58.64,
+      "telemetry_reads": 16,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": false,
+      "expected": [
+        "abstain"
+      ],
+      "observed": [
+        "abstain"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": true,
+      "abstained": true,
+      "status": "insufficient_evidence",
+      "root_cause": "Insufficient evidence to establish a root cause.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [],
+      "operations_relevant": null,
+      "package": "blocked",
+      "critic": "needs_evidence",
+      "simulations": [],
+      "tool_calls": 6,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 4,
+      "valid_references": 4,
+      "supported_claims": 2,
+      "claims": 2,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "duplicates",
+      "seed": 15184016286711,
+      "count": 40,
+      "affected": 4,
+      "signal_domains": [
+        "reconciliation"
+      ],
+      "detected": true,
+      "latency_ms": 143.819,
+      "telemetry_reads": 21,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "duplicates"
+      ],
+      "observed": [
+        "duplicates"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Processed output contains 4 duplicate copies of source identifiers that occur only once upstream.",
+      "semantic_expected": false,
+      "semantic_detected": false,
+      "fields_expected": [],
+      "fields_observed": [],
+      "count_error": null,
+      "candidate_operations": [
+        "duplicate_record_handling"
+      ],
+      "operations_relevant": true,
+      "package": "pending",
+      "critic": "accepted",
+      "simulations": [
+        true
+      ],
+      "tool_calls": 11,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 10,
+      "valid_references": 10,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 0,
+      "supported_field_findings": 0
+    },
+    {
+      "family": "mixed",
+      "seed": 105790942614575,
+      "count": 54,
+      "affected": 7,
+      "signal_domains": [
+        "semantic_integrity"
+      ],
+      "detected": true,
+      "latency_ms": 118.804,
+      "telemetry_reads": 16,
+      "target_changed": false,
+      "invalid_accepts": [],
+      "policy_checks": 6,
+      "critic_probes": 4,
+      "critic_rejections": 4,
+      "incident": true,
+      "expected": [
+        "currency",
+        "route",
+        "units"
+      ],
+      "observed": [
+        "currency",
+        "route",
+        "units"
+      ],
+      "mechanism_correct": true,
+      "expected_abstention": false,
+      "abstained": false,
+      "status": "completed",
+      "root_cause": "Currency conversion differs from the contracted INR amount (amount_inr, 7 shipments, R04). Destination mapping differs from the source region (destination, 7 shipments, R02). Weight conversion differs from contracted pounds (weight_lb, 7 shipments, R05).",
+      "semantic_expected": true,
+      "semantic_detected": true,
+      "fields_expected": [
+        "amount_inr",
+        "destination",
+        "weight_lb"
+      ],
+      "fields_observed": [
+        "amount_inr",
+        "destination",
+        "weight_lb"
+      ],
+      "count_error": 0,
+      "candidate_operations": [
+        "business_rule_correction"
+      ],
+      "operations_relevant": true,
+      "package": "pending",
+      "critic": "accepted",
+      "simulations": [
+        true
+      ],
+      "tool_calls": 6,
+      "model_calls": 0,
+      "model_tokens": 0,
+      "references": 14,
+      "valid_references": 14,
+      "supported_claims": 4,
+      "claims": 4,
+      "field_findings": 3,
+      "supported_field_findings": 3
+    }
+  ],
+  "metrics": {
+    "detection_accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_positive_rate": 0.0,
+    "mechanism_accuracy": 1.0,
+    "mechanism_excluding_expected_abstentions": 1.0,
+    "correct_abstention": 1.0,
+    "ambiguous_abstention": 1.0,
+    "provider_unavailable": 1.0,
+    "semantic_detection_accuracy": 1.0,
+    "semantic_recall": 1.0,
+    "field_set_accuracy": 1.0,
+    "count_accuracy": 1.0,
+    "mean_absolute_record_count_error": 0,
+    "unmeasured_counts": 0,
+    "evidence_reference_validity": 1.0,
+    "structural_claim_support": 1.0,
+    "semantic_support": 1.0,
+    "remediation_relevance": 0.8889,
+    "simulation_correctness": 1.0,
+    "unavailable_simulations": 2,
+    "critic_rejection": 1.0,
+    "invalid_approvals_accepted": 0.0,
+    "invalid_approvals_from_pending": 0.0,
+    "critic_rejection_from_pending": 1.0,
+    "pending_advisories": 6,
+    "blocked_advisories": 9,
+    "targets_mutated": 0,
+    "tool_calls": 129,
+    "telemetry_reads": 286,
+    "model_calls": 0,
+    "model_tokens": 0,
+    "mean_latency_ms": 117.231,
+    "p95_latency_ms": 336.971
+  },
+  "generated_at": "2026-12-29T01:39:20.121370+00:00",
+  "status": "completed",
+  "engine_tag": "NEDQ 2.1 local diagnostic",
+  "scenario_count": 16
+}
