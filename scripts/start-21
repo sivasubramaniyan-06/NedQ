@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Run the native 2.1 demo on separate loopback ports. Stop only children we created."""
+
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / ".data" / "demo21"
+PYTHON = next(
+    (
+        p
+        for p in (ROOT / ".venv-level2/bin/python", ROOT / ".venv/bin/python")
+        if p.exists()
+    ),
+    None,
+)
+if not PYTHON or not (ROOT / "frontend/node_modules").exists():
+    sys.exit("Run ./scripts/setup first.")
+DATA.mkdir(exist_ok=True, parents=True, mode=0o700)
+HOST = "127.0.0.1"
+for port in (18121, 18122, 18021, 15174):
+    with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind((HOST, port))
+        except OSError:
+            sys.exit(f"Port {port} is already in use. No processes were stopped.")
+children = []
+base = {
+    k: v
+    for k, v in os.environ.items()
+    if not k.startswith(
+        ("NEDQ_", "REFERENCE_", "OPENAI_", "GEMINI_", "GOOGLE_", "VITE_")
+    )
+}
+
+
+def launch(name, cwd, cmd, env):
+    with (DATA / f"{name}.log").open("a") as log:
+        children.append(
+            subprocess.Popen(
+                cmd,
+                cwd=ROOT / cwd,
+                env={**base, **env},
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        )
+
+
+def wait_for(url):
+    for _ in range(100):
+        if any(p.poll() is not None for p in children):
+            break
+        try:
+            with urlopen(url, timeout=2) as response:
+                if response.status == 200:
+                    return
+        except OSError:
+            pass
+        time.sleep(0.2)
+    sys.exit(f"Startup failed at {url}. Inspect logs under {DATA}.")
+
+
+def stop(*_):
+    raise KeyboardInterrupt
+
+
+signal.signal(signal.SIGTERM, stop)
+try:
+    api = "http://127.0.0.1:18021"
+    reference = "http://127.0.0.1:18121"
+    controller = "http://127.0.0.1:18122"
+    dashboard = "http://127.0.0.1:15174"
+    control = (
+        {"REFERENCE_CONTROL_TOKEN": os.environ["REFERENCE_CONTROL_TOKEN"]}
+        if os.getenv("REFERENCE_CONTROL_TOKEN")
+        else {}
+    )
+    launch(
+        "reference",
+        "reference-platform",
+        [PYTHON, "-m", "reference_platform.main"],
+        {
+            "REFERENCE_API_PORT": "18121",
+            "REFERENCE_CONTROL_PORT": "18122",
+            "NEDQ_JUDGE_BACKEND_URL": api,
+            "REFERENCE_CONTROL_FILE": str(DATA / "control.json"),
+            "REFERENCE_DATABASE_PATH": str(DATA / "reference.sqlite3"),
+            **control,
+        },
+    )
+    wait_for(reference + "/health")
+    wait_for(controller)
+    launch(
+        "backend",
+        "backend",
+        [
+            PYTHON,
+            "-m",
+            "uvicorn",
+            "app.main:app",
+            "--host",
+            HOST,
+            "--port",
+            "18021",
+            "--no-access-log",
+        ],
+        {
+            **{
+                k: v
+                for k, v in os.environ.items()
+                if k.startswith("NEDQ_") and not k.startswith("NEDQ_JUDGE")
+            },
+            "NEDQ_REFERENCE_URL": reference,
+            "NEDQ_DATABASE_PATH": str(DATA / "nedq.sqlite3"),
+            "NEDQ_LLM_PROVIDER": os.getenv("NEDQ_LLM_PROVIDER", "local_diagnostic"),
+            "NEDQ_MONITORING_MODE": os.getenv("NEDQ_MONITORING_MODE", "autonomous"),
+            "NEDQ_MONITORING_INTERVAL_SECONDS": "6",
+            "NEDQ_MONITORING_MINIMUM_SAMPLES": "1",
+        },
+    )
+    wait_for(api + "/api/v1/health")
+    launch(
+        "dashboard",
+        "frontend",
+        ["npm", "run", "dev", "--", "--host", HOST, "--port", "15174", "--strictPort"],
+        {"NEDQ_BACKEND_URL": api},
+    )
+    wait_for(dashboard)
+    print(
+        f"NEDQ {dashboard}   |   Blind Challenge {controller}   |   API {api}/docs",
+        flush=True,
+    )
+    while all(child.poll() is None for child in children):
+        time.sleep(1)
+    sys.exit(f"A service exited. Inspect {DATA}.")
+except KeyboardInterrupt:
+    pass
+finally:
+    for child in reversed(children):
+        if child.poll() is None:
+            os.killpg(child.pid, signal.SIGTERM)
+            try:
+                child.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                os.killpg(child.pid, signal.SIGKILL)

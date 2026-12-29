@@ -126,6 +126,7 @@ export interface Diagnosis {
 }
 
 export interface Investigation {
+  intelligence?: { status?: string };
   id: string;
   status: string;
   mode: Mode;
@@ -179,4 +180,4 @@ export interface MonitorSnapshot {
   active_signals: { signal_id: string; investigation_id?: string; service?: string; domain?: string; started_at: string; status: string }[];
 }
 
-export type Page = 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Evaluation' | 'Demo mode' | 'Connected systems' | 'Usage' | 'Settings' | 'Agent Control Room' | 'Simulation Lab' | 'Impact Intelligence' | 'Approval Center';
+export type Page = 'Semantic Integrity' | 'Incident Memory' | 'Overview' | 'Live monitor' | 'Incidents' | 'Investigations' | 'Evidence explorer' | 'Dependency map' | 'Evaluation' | 'Demo mode' | 'Connected systems' | 'Usage' | 'Settings' | 'Agent Control Room' | 'Simulation Lab' | 'Impact Intelligence' | 'Approval Center';

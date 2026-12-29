@@ -3,6 +3,7 @@ services:
     build:
       context: ./reference-platform
     environment:
+      NEDQ_JUDGE_BACKEND_URL: http://backend:8000
       REFERENCE_API_HOST: 0.0.0.0
       REFERENCE_CONTROL_HOST: 0.0.0.0
       REFERENCE_CONTROL_TOKEN: ${REFERENCE_CONTROL_TOKEN:-local-demo-control-token}

@@ -14,14 +14,9 @@ import threading
 import uuid
 from collections import Counter
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
-
-def now_utc() -> datetime:
-    return datetime.now(UTC)
-
-
-def iso(value: datetime | None) -> str | None:
-    return value.isoformat().replace("+00:00", "Z") if value else None
+from .shipments import SNAPSHOT_FIELDS, iso, now_utc, shipment
 
 
 class ReferenceState:
@@ -63,6 +58,8 @@ class ReferenceState:
         self.api_requests = 0
         self.pipeline_count = 0
         self._last_controller_command: str | None = None
+        self.observations: dict[str, Any] | None = None
+        self._command_stamp: tuple[int, int] | None = None
         self._initialize()
 
     def sync_controller_command(self) -> None:
@@ -71,6 +68,10 @@ class ReferenceState:
             "REFERENCE_CONTROL_FILE", "/tmp/nedq-reference-control.json"
         )
         try:
+            info = os.stat(path)
+            stamp = (info.st_ino, info.st_mtime_ns)
+            if self._command_stamp == stamp:
+                return
             with open(path, "r", encoding="utf-8") as stream:
                 command = json.load(stream)
         except (FileNotFoundError, OSError, json.JSONDecodeError):
@@ -84,11 +85,61 @@ class ReferenceState:
         with self.lock:
             if command_id == self._last_controller_command:
                 return
-            self._last_controller_command = command_id
-            if command.get("reset") is True:
+            if command.get("observations"):
+                self._load_observations(command["observations"])
+            elif command.get("reset") is True:
                 self.reset()
             else:
+                if self.observations is not None:
+                    self.reset()
                 self.apply_fault(command.get("name"), command.get("options", {}))
+            self._last_controller_command = command_id
+            self._command_stamp = stamp
+
+    def _load_observations(self, data: dict[str, Any]) -> None:
+        """Materialize only observable records, metrics and events. Hold this window across reads."""
+        self.reset()
+        self.observations = data
+        self.source_records = data["source"]
+        self.analytics_records = data["processed"]
+        self.logs.clear()
+        self.pipeline_runs.clear()
+        self.pipeline_status = "failed" if data["error"] else "healthy"
+        self.last_success_at = now_utc() - timedelta(seconds=data["freshness_seconds"])
+        self.last_ingestion_at = now_utc() - timedelta(seconds=data["ingestion_lag"])
+        if data["error"]:
+            self._set_schema(2, data["columns"])
+            self._log("schema-registry", "WARN", "A new upstream schema version was observed.")
+            self._log("analytics-pipeline", "ERROR", data["error"])
+        else:
+            self._log("analytics-pipeline", "INFO", "Shipment analytics aggregate completed.",
+                      records_in=len(self.source_records), records_out=len(self.analytics_records))
+        for event in data["events"]:
+            self._log(**event)
+        self.pipeline_runs.append({
+            "id": "run_000001", "pipeline_id": "shipment-analytics", "status": self.pipeline_status,
+            "started_at": iso(self.last_success_at - timedelta(seconds=1)),
+            "finished_at": iso(now_utc() if data["error"] else self.last_success_at),
+            "duration_ms": 1000, "records_in": len(self.source_records),
+            "records_out": 0 if data["error"] else len(self.analytics_records), "error": data["error"],
+        })
+        with self.db:
+            self.db.execute("DELETE FROM source_shipments")
+            self.db.execute("DELETE FROM analytics_shipments")
+            self.db.executemany(
+                "INSERT INTO source_shipments VALUES (:shipment_id,:region,:status,:created_at,:updated_at)",
+                self.source_records,
+            )
+            self.db.executemany(
+                "INSERT INTO analytics_shipments VALUES (:shipment_id,:region,:status,:updated_at)",
+                self.analytics_records,
+            )
+
+    @property
+    def logs_available(self) -> bool:
+        if self.observations is not None:
+            return bool(self.observations["logs_available"])
+        return self.fault_name not in {"telemetry_unavailable", "incomplete_evidence"}
 
     def _initialize(self) -> None:
         with self.lock:
@@ -97,7 +148,7 @@ class ReferenceState:
             self.db.commit()
             self._add_deployment("v1.8.2", "Initial reference platform startup")
             self._set_schema(
-                1, ["shipment_id", "region", "status", "created_at", "updated_at"]
+                1, [*SNAPSHOT_FIELDS, "created_at"]
             )
             self._log(
                 "platform-api",
@@ -124,17 +175,8 @@ class ReferenceState:
         self.logs = self.logs[-500:]
 
     def _ingest_record(self, emit_log: bool = True) -> None:
-        statuses = ["booked", "in_transit", "at_warehouse", "delivered"]
-        weights = [0.1, 0.47, 0.2, 0.23]
-        observed = now_utc()
-        created = observed - timedelta(minutes=self.random.randint(0, 180))
-        record = {
-            "shipment_id": f"SHP-{self.random.randint(100000, 999999)}-{uuid.uuid4().hex[:4].upper()}",
-            "region": self.random.choice(["north", "south", "east", "west"]),
-            "status": self.random.choices(statuses, weights=weights, k=1)[0],
-            "created_at": iso(created),
-            "updated_at": iso(min(observed, created + timedelta(minutes=self.random.randint(0, 25)))),
-        }
+        identifier = f"SHP-{self.random.randint(100000, 999999)}-{uuid.uuid4().hex[:4].upper()}"
+        record = shipment(self.random, identifier, now_utc())
         self.source_records.append(record)
         self.db.execute(
             "INSERT INTO source_shipments (shipment_id, region, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
@@ -187,14 +229,7 @@ class ReferenceState:
                 ] == self.fault_options.get("excluded_region", "west"):
                     filtered_out += 1
                     continue
-                output.append(
-                    {
-                        "shipment_id": record["shipment_id"],
-                        "region": record["region"],
-                        "status": record["status"],
-                        "updated_at": record["updated_at"],
-                    }
-                )
+                output.append(dict(record))
             if self.fault_name == "duplicate_records" and output:
                 ratio = float(self.fault_options.get("ratio", 0.15))
                 extra = min(len(output), max(1, int(len(output) * ratio)))
@@ -255,6 +290,8 @@ class ReferenceState:
 
     def tick(self) -> None:
         with self.lock:
+            if self.observations is not None:
+                return
             count = max(1, min(100, int(self.fault_options.get("records_per_tick", 4))))
         if self.fault_name not in {
             "delayed_ingestion",
@@ -349,6 +386,7 @@ class ReferenceState:
     def reset(self) -> None:
         with self.lock:
             self.fault_name = None
+            self.observations = None
             self.fault_options = {}
             self.source_records.clear()
             self.analytics_records.clear()
@@ -372,7 +410,7 @@ class ReferenceState:
             )
 
     def service_items(self) -> list[dict[str, object]]:
-        return [
+        services = [
             {
                 "id": "shipment-api",
                 "name": "Shipment API",
@@ -425,7 +463,14 @@ class ReferenceState:
             },
         ]
 
+        if self.observations is not None:
+            for item in services:
+                item.update(self.observations["metrics"].get(item["id"], {}))
+        return services
+
     def freshness_seconds(self) -> int:
+        if self.observations is not None:
+            return int(self.observations["freshness_seconds"])
         reference = self.last_ingestion_at or self.started_at
         if self.fault_name == "delayed_ingestion":
             return 684
