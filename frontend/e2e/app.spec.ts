@@ -22,7 +22,7 @@ test('evaluation and demo pages render saved reports and simulation controls', a
 test('usage page shows provider inventory and fallback accounting', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Usage' }).click();
-  await expect(page.getByRole('heading', { name: 'Usage' })).toBeVisible();
-  await expect(page.getByText('AI provider availability')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI Provider & Usage Control Center' })).toBeVisible();
+  await expect(page.getByText('Read-only provider overview')).toBeVisible();
   await expect(page.getByText('Ollama', { exact: true })).toBeVisible();
 });

@@ -58,4 +58,5 @@
 - [x] Run the three local demonstration scenarios and the synthetic evaluation.
 - [x] Record test results, limitations and submission artifacts.
 - [x] Reach the 85% mechanism accuracy target; rerun reached 95.83% (23/24).
+- [x] Complete AI Provider & Usage Control Center, hardcoding audit, and integrated Docker/browser verification.
 - [ ] Verify live model criticism with an authorized provider and Compose startup with a running Docker daemon.

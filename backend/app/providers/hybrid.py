@@ -7,7 +7,6 @@ from app.config import settings
 from app.providers.base import (
     ProviderHealth,
     ProviderUnavailable,
-    ProviderUsage,
     allowed_evidence_ids,
 )
 from app.providers.gemini import GeminiProvider
@@ -23,7 +22,8 @@ class HybridProvider:
     def __init__(self) -> None:
         self.gemini = GeminiProvider()
         self.local = LocalDiagnosticProvider()
-        self.usage = ProviderUsage()
+        self.usage = self.gemini.usage
+        self.cloud_enabled = settings.cloud_inference_enabled
         self.fallback_active = False
         self.fallback_reason: str | None = None
         self.model = self.gemini.model
@@ -50,8 +50,18 @@ class HybridProvider:
     def _sync_usage(self) -> None:
         source = self.gemini.usage
         self.usage.requests = source.requests
+        self.usage.failed_requests = source.failed_requests
         self.usage.input_tokens = source.input_tokens
         self.usage.output_tokens = source.output_tokens
+        self.usage.latency_ms_total = source.latency_ms_total
+        self.usage.latency_samples = source.latency_samples
+        self.usage.last_latency_ms = source.last_latency_ms
+        self.usage.last_request_success = source.last_request_success
+
+    def will_call_model(self, method: str) -> bool:
+        if not self.gemini.configured or not self.cloud_enabled:
+            return False
+        return method != "select_next_action" or not self.fallback_active
 
     async def validate_connection(self) -> ProviderHealth:
         health = await self.gemini.validate_connection()

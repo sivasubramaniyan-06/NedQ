@@ -42,3 +42,12 @@ Added a static sample advisory approval package in JSON and Markdown, cited to r
 The Level 2 branch extends the read-only investigation engine with shared specialist state, deterministic evidence review, an isolated DuckDB digital twin, impact analysis, a critic and versioned human advisory decisions. The new workspace pages display recorded state and allow advisory export. The controller remains separate from the investigation registry.
 
 Baseline, 2.1 feature, synthetic evaluation and live native audits are complete. The integrated suite passed 158 tests plus Ruff, lint, typecheck and build; Playwright passed 18 browser tests. Five blind judge workflows, two abstention workflows, incident memory evaluation and the isolated DuckDB twin passed. Held-out detection and mechanism classification each reached 95.83%, with 100% citation validity and all 6 abstention cases correct. Gemini reached the provider but returned HTTP 403 on 3 live smoke attempts, so live model inference remains unverified. See [TEST_RESULTS.md](TEST_RESULTS.md), [EVALUATION_REPORT.md](EVALUATION_REPORT.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for details.
+
+## AI Provider & Usage Control Center completion (2026-12-29)
+
+Completed and verified the AI Provider & Usage Control Center, hardcoding audit, and test integration:
+- Fixed `test_model_budget_reserves_provider_retry_attempts` case-insensitive regex match in `backend/tests/test_intelligence.py`.
+- Added `"PUT"` to CORS `allow_methods` in `backend/app/main.py` for `/api/v1/provider-control/policies`, and forwarded `NEDQ_ADMIN_PASSWORD`, `NEDQ_MAX_PROVIDER_REQUESTS`, and `NEDQ_CLOUD_INFERENCE_ENABLED` in `docker-compose.yml`.
+- Updated Playwright usage-page assertions in `frontend/e2e/app.spec.ts` and `frontend/e2e/dashboard.spec.ts` for the new `UsageControlCenter` heading and read-only overview.
+- Rebuilt and started the Docker Compose stack (`nedq-frontend-1` on `5173`, `nedq-backend-1` on `8000`, `nedq-reference-platform-1` on `8100`/`8101`), preserving the existing Ollama configuration (`host.docker.internal:11434`).
+- Verified `./scripts/test` (168 passed, Ruff, ESLint, TypeScript, Vite build) and `npm --prefix frontend run test:e2e` (18/18 Playwright tests passed).

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from time import perf_counter
 from typing import Any
 
 import httpx
@@ -13,6 +14,8 @@ from app.providers.base import (
     ProviderUsage,
     allowed_evidence_ids,
     content_prompt,
+    record_request_failure,
+    record_usage,
     validate_model,
     validate_references,
 )
@@ -58,6 +61,7 @@ class OllamaProvider:
             async with httpx.AsyncClient(timeout=4) as client:
                 response = await client.get(f"{self.base_url}/api/tags")
                 response.raise_for_status()
+                models = response.json().get("models", [])
         except Exception as exc:  # noqa: BLE001 - normalize all local provider failures
             return ProviderHealth(
                 state="provider_unavailable",
@@ -66,6 +70,20 @@ class OllamaProvider:
                 configured=True,
                 reachable=False,
                 reason=f"Ollama unavailable: {type(exc).__name__}",
+            )
+        available = {
+            str(item.get("name", ""))
+            for item in models
+            if isinstance(item, dict) and isinstance(item.get("name"), str)
+        }
+        if self.model not in available:
+            return ProviderHealth(
+                state="provider_unavailable",
+                provider="ollama",
+                model=self.model,
+                configured=True,
+                reachable=True,
+                reason="The selected Ollama model is not installed.",
             )
         return ProviderHealth(
             state="live_ai",
@@ -78,28 +96,43 @@ class OllamaProvider:
     async def _structured(self, model: type[BaseModel], task: str, state: Any) -> Any:
         return validate_model(model, await self._generate(task, state, model))
 
-    async def _generate(self, prompt: str, state: Any, model: type[BaseModel]) -> dict[str, Any]:
+    async def _generate(
+        self,
+        prompt: str,
+        state: Any,
+        model: type[BaseModel],
+        output_tokens: int | None = None,
+    ) -> dict[str, Any]:
         if not self.configured:
             raise ProviderUnavailable(self.health().reason or "Ollama is unavailable")
-        async with httpx.AsyncClient(timeout=30) as client:
-            response = await client.post(
-                f"{self.base_url}/api/generate",
-                json={
-                    "model": self.model,
-                    "prompt": content_prompt(prompt, state),
-                    "stream": False,
-                    "format": model.model_json_schema(),
-                    "options": {"temperature": 0, "num_predict": settings.max_model_output_tokens},
-                },
-            )
-            response.raise_for_status()
-            payload = response.json()
-        self.usage.requests += 1
-        self.usage.input_tokens = (self.usage.input_tokens or 0) + (
-            payload.get("prompt_eval_count") or 0
-        )
-        self.usage.output_tokens = (self.usage.output_tokens or 0) + (
-            payload.get("eval_count") or 0
+        started = perf_counter()
+        try:
+            async with httpx.AsyncClient(timeout=settings.provider_timeout_seconds) as client:
+                response = await client.post(
+                    f"{self.base_url}/api/generate",
+                    json={
+                        "model": self.model,
+                        "prompt": content_prompt(prompt, state),
+                        "stream": False,
+                        "format": model.model_json_schema(),
+                        "options": {
+                            "temperature": 0,
+                            "num_predict": output_tokens or settings.max_model_output_tokens,
+                        },
+                    },
+                )
+                response.raise_for_status()
+                payload = response.json()
+        except Exception:
+            record_request_failure(self.usage, (perf_counter() - started) * 1000)
+            raise
+        record_usage(
+            self.usage,
+            {
+                "prompt_tokens": payload.get("prompt_eval_count"),
+                "completion_tokens": payload.get("eval_count"),
+            },
+            (perf_counter() - started) * 1000,
         )
         import json
 
@@ -131,6 +164,10 @@ class OllamaProvider:
     ) -> dict[str, Any] | None:
         del state_dict, tool_specs
         return None
+
+    @staticmethod
+    def will_call_model(method: str) -> bool:
+        return method != "select_next_action"
 
     async def evaluate_evidence(
         self, state_dict: dict[str, Any], new_evidence: list[dict[str, Any]]

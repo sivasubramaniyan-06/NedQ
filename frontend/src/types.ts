@@ -80,6 +80,11 @@ export interface ProviderInventoryItem {
   reachable?: boolean | null;
   reason?: string | null;
   active: boolean;
+  verification_status?: string | null;
+  last_verified_at?: string | null;
+  last_inference_at?: string | null;
+  last_latency_ms?: number | null;
+  last_error?: string | null;
 }
 
 export interface Hypothesis {
@@ -130,6 +135,8 @@ export interface Investigation {
   id: string;
   status: string;
   mode: Mode;
+  provider?: string | null;
+  model?: string | null;
   created_at: string;
   signal?: Signal;
   hypotheses: Hypothesis[];
@@ -167,6 +174,11 @@ export interface ProviderHealth {
   configured: boolean;
   reachable?: boolean | null;
   reason?: string | null;
+  verification_status?: 'unconfigured' | 'configured' | 'connected' | 'inference_verified' | 'degraded' | 'unavailable' | 'verification_expired' | null;
+  last_verified_at?: string | null;
+  last_inference_at?: string | null;
+  last_latency_ms?: number | null;
+  last_error?: string | null;
 }
 
 export interface MonitorSnapshot {
