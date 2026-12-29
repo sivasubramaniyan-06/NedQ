@@ -663,7 +663,10 @@ def simulation_request(option: Any, snapshot: Snapshot) -> SimulationRequest | N
 
 
 async def independent_critic(
-    inv: dict[str, Any], review: dict[str, Any], simulations: list[dict[str, Any]]
+    inv: dict[str, Any],
+    review: dict[str, Any],
+    simulations: list[dict[str, Any]],
+    provider_override: Any | None = None,
 ) -> CriticReview:
     diagnosis = inv.get("diagnosis") or {}
     known = {e["id"] for e in inv.get("evidence", []) if e.get("id")}
@@ -714,7 +717,7 @@ async def independent_critic(
         add("critical", "Resolve the listed evidence contradictions before approval.")
     status = "needs_evidence" if any(f.severity == "critical" for f in findings) else "accepted"
     mode, model = "deterministic", None
-    provider = get_provider()
+    provider = provider_override or get_provider()
     structured = getattr(provider, "_structured", None)
     if getattr(provider, "mode", "") == "hybrid":
         provider = getattr(provider, "gemini", provider)
@@ -723,6 +726,11 @@ async def independent_critic(
         mode, model = "live_ai", getattr(provider, "model", None)
         attempted = False
         started = time.perf_counter()
+        usage = getattr(provider, "usage", None)
+        before = {
+            key: getattr(usage, key, None)
+            for key in ("requests", "failed_requests", "input_tokens", "output_tokens")
+        }
         try:
             if inv.get("llm_calls", 0) >= (inv.get("budget") or {}).get("max_llm_calls", 10):
                 raise ValueError("Independent review model budget exhausted")
@@ -770,24 +778,52 @@ async def independent_critic(
         finally:
             if attempted:
                 usage = getattr(provider, "usage", None)
-                calls = max(1, getattr(usage, "requests", 0))
+                calls = 1
                 inv["llm_calls"] = inv.get("llm_calls", 0) + calls
                 if isinstance(inv.get("budget"), dict):
                     inv["budget"]["llm_calls"] = inv["llm_calls"]
                 tokens = inv.setdefault("token_usage", {})
                 for key, attr in (("input", "input_tokens"), ("output", "output_tokens")):
                     amount = getattr(usage, attr, None)
-                    if amount is not None:
+                    baseline = before.get(attr)
+                    if amount is not None and baseline is not None:
+                        tokens[key] = (tokens.get(key) or 0) + max(0, amount - baseline)
+                    elif amount is not None and baseline is None:
                         tokens[key] = (tokens.get(key) or 0) + amount
-                tokens["requests"] = tokens.get("requests", 0) + calls
+                requests = getattr(usage, "requests", None)
+                failed = getattr(usage, "failed_requests", None)
+                request_delta = (
+                    max(0, requests - before["requests"])
+                    if isinstance(requests, int) and isinstance(before["requests"], int)
+                    else 0
+                )
+                failed_delta = (
+                    max(0, failed - before["failed_requests"])
+                    if isinstance(failed, int) and isinstance(before["failed_requests"], int)
+                    else failed or 0
+                    if isinstance(failed, int)
+                    else 0
+                )
+                tokens["requests"] = tokens.get("requests", 0) + request_delta
+                tokens["failed_requests"] = tokens.get("failed_requests", 0) + failed_delta
                 agent = next(
                     a for a in inv["intelligence"]["agents"] if a["role"] == "independent_critic"
                 )
                 agent["llm_calls"] += calls
                 agent["model"] = model
                 agent["token_usage"] = {
-                    "input": getattr(usage, "input_tokens", None),
-                    "output": getattr(usage, "output_tokens", None),
+                    "input": (
+                        max(0, usage.input_tokens - before["input_tokens"])
+                        if getattr(usage, "input_tokens", None) is not None
+                        and before["input_tokens"] is not None
+                        else getattr(usage, "input_tokens", None)
+                    ),
+                    "output": (
+                        max(0, usage.output_tokens - before["output_tokens"])
+                        if getattr(usage, "output_tokens", None) is not None
+                        and before["output_tokens"] is not None
+                        else getattr(usage, "output_tokens", None)
+                    ),
                 }
                 agent["model_latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
     elif getattr(provider, "mode", "") == "provider_unavailable":
@@ -807,7 +843,9 @@ async def independent_critic(
     )
 
 
-async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
+async def prepare_intelligence(
+    inv: dict[str, Any], provider_override: Any | None = None
+) -> dict[str, Any]:
     """Prepare a bounded advisory analysis; no action is ever executed on a target."""
     state = inv.setdefault("intelligence", initial_state(inv["id"]))
     if not state.get("agents"):
@@ -919,7 +957,7 @@ async def prepare_intelligence(inv: dict[str, Any]) -> dict[str, Any]:
         "Checking evidence scope, recommendations and simulation results independently.",
     )
     save_investigation(inv)
-    critic = await independent_critic(inv, review, results)
+    critic = await independent_critic(inv, review, results, provider_override)
     state["critic"] = critic.model_dump(mode="json")
     transition(
         state,

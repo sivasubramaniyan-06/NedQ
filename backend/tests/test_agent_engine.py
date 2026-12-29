@@ -167,6 +167,36 @@ async def test_adaptive_path_selects_only_one_relevant_tool_after_initial_contex
 
 
 @pytest.mark.asyncio
+async def test_noop_action_selector_does_not_consume_llm_calls_or_provider_requests() -> None:
+    class NoopActionProvider(AdaptiveProvider):
+        def __init__(self):
+            super().__init__()
+            self.usage = SimpleNamespace(requests=0)
+
+        @staticmethod
+        def will_call_model(method: str) -> bool:
+            return method != "select_next_action"
+
+        async def generate_hypotheses(self, context):
+            self.usage.requests += 1
+            return await super().generate_hypotheses(context)
+
+        async def generate_diagnosis(self, state_dict):
+            self.usage.requests += 1
+            return await super().generate_diagnosis(state_dict)
+
+        async def select_next_action(self, state_dict, tool_specs):
+            self.actions += 1
+
+    provider = NoopActionProvider()
+    state = await InvestigationEngine(Registry(), provider).run(signal())
+
+    assert state.status == "completed"
+    assert state.budget.llm_calls == 2
+    assert provider.usage.requests == 2
+
+
+@pytest.mark.asyncio
 async def test_provider_failure_is_explicit_and_never_silently_uses_local_rules() -> None:
     class BrokenProvider(AdaptiveProvider):
         async def generate_hypotheses(self, context: dict[str, Any]) -> list[dict[str, Any]]:

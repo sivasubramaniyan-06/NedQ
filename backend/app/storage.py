@@ -44,9 +44,14 @@ def get_investigation(identifier: str) -> dict[str, Any] | None:
     return json.loads(row["payload"]) if row else None
 
 
-def list_investigations(limit: int = 30) -> list[dict[str, Any]]:
+def list_investigations(limit: int | None = 30) -> list[dict[str, Any]]:
     with session() as db:
-        rows = db.execute(
-            "SELECT payload FROM investigations ORDER BY created_at DESC LIMIT ?", (limit,)
-        ).fetchall()
+        if limit is None:
+            rows = db.execute(
+                "SELECT payload FROM investigations ORDER BY created_at DESC"
+            ).fetchall()
+        else:
+            rows = db.execute(
+                "SELECT payload FROM investigations ORDER BY created_at DESC LIMIT ?", (limit,)
+            ).fetchall()
     return [json.loads(row["payload"]) for row in rows]

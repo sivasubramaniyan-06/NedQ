@@ -119,6 +119,9 @@ async def test_independent_model_rejection_and_invalid_citations(monkeypatch):
 
     async def structured(model, task, state):
         calls.append((model, task, state))
+        provider.usage.requests += 1
+        provider.usage.input_tokens += 10
+        provider.usage.output_tokens += 2
         return model(
             status="rejected", findings=[], critical_contradictions=[], evidence_ids=["ev-count"]
         )
@@ -127,7 +130,12 @@ async def test_independent_model_rejection_and_invalid_citations(monkeypatch):
         mode="live_ai",
         model="test-model",
         _structured=structured,
-        usage=SimpleNamespace(requests=1, input_tokens=10, output_tokens=2),
+        usage=SimpleNamespace(
+            requests=0,
+            failed_requests=0,
+            input_tokens=0,
+            output_tokens=0,
+        ),
     )
     monkeypatch.setattr("app.intelligence.workflow.get_provider", lambda: provider)
     review = await independent_critic(inv, {"blocks_approval": False}, [])
@@ -188,3 +196,15 @@ def test_model_budget_reserves_tokens_and_enforces_configured_prices():
         reserve_model_request({"max_model_cost_usd": 1}, {})
     with pytest.raises(ValueError, match="cost reservation"):
         reserve_model_request({**budget, "max_model_cost_usd": 0.000001}, {})
+
+
+def test_model_budget_reserves_provider_retry_attempts():
+    budget = {
+        "max_provider_requests": 3,
+        "provider_retry_count": 1,
+    }
+    reserve_model_request(budget, {"signal": "example"})
+    assert budget["reserved_provider_requests"] == 2
+    with pytest.raises(ValueError, match="(?i)provider request reservation"):
+        reserve_model_request(budget, {"signal": "second"})
+    assert budget["reserved_provider_requests"] == 2

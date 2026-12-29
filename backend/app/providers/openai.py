@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from time import perf_counter
 from typing import Any
 
 from pydantic import BaseModel
@@ -14,6 +15,7 @@ from app.providers.base import (
     ProviderUsage,
     allowed_evidence_ids,
     content_prompt,
+    record_request_failure,
     record_usage,
     tool_schema,
     translate_provider_error,
@@ -93,10 +95,18 @@ class OpenAIProvider:
         if not self.configured:
             return self.health()
         try:
-            client = self._get_client()
-            await client.models.list()
+            models = await self.list_models()
         except Exception as exc:  # noqa: BLE001 - provider SDK has several transport-specific errors
             failure = translate_provider_error(exc)
+            if self.model not in {item["id"] for item in models}:
+                return ProviderHealth(
+                    state="provider_unavailable",
+                    provider=self.provider_name,
+                    model=self.model,
+                    configured=True,
+                    reachable=True,
+                    reason="The selected OpenAI model is not available to this API key.",
+                )
             return ProviderHealth(
                 state="provider_unavailable",
                 provider=self.provider_name,
@@ -125,17 +135,34 @@ class OpenAIProvider:
         self.client = AsyncOpenAI(
             api_key=self.api_key,
             timeout=self.timeout_seconds,
-            max_retries=2,
+            max_retries=settings.provider_retry_count,
         )
         return self.client
 
-    async def _structured(self, model: type[BaseModel], task: str, state: Any) -> Any:
+    async def list_models(self) -> list[dict[str, Any]]:
+        if not self.configured:
+            return []
+        response = await self._get_client().models.list()
+        return [
+            {"id": str(item.id), "display_name": str(item.id), "structured_output": None}
+            for item in getattr(response, "data", [])
+            if isinstance(getattr(item, "id", None), str)
+        ]
+
+    async def _structured(
+        self,
+        model: type[BaseModel],
+        task: str,
+        state: Any,
+        output_tokens: int | None = None,
+    ) -> Any:
         client = self._get_client()
+        started = perf_counter()
         try:
             response = await client.chat.completions.create(
                 model=self.model,
                 temperature=0,
-                max_completion_tokens=settings.max_model_output_tokens,
+                max_completion_tokens=output_tokens or settings.max_model_output_tokens,
                 messages=[
                     {
                         "role": "system",
@@ -156,13 +183,16 @@ class OpenAIProvider:
                 },
             )
         except Exception as exc:
+            record_request_failure(self.usage, (perf_counter() - started) * 1000)
             raise translate_provider_error(exc) from exc
+        record_usage(
+            self.usage, response.usage, (perf_counter() - started) * 1000
+        )
         if not response.choices:
             raise ProviderResponseError("Provider returned no choices")
         message = response.choices[0].message
         if not message.content:
             raise ProviderResponseError("Provider returned no structured content")
-        record_usage(self.usage, response.usage)
         return validate_model(model, message.content)
 
     async def generate_hypotheses(self, context: dict[str, Any]) -> list[dict[str, Any]]:
@@ -234,6 +264,7 @@ class OpenAIProvider:
             }
         )
         client = self._get_client()
+        started = perf_counter()
         try:
             response = await client.chat.completions.create(
                 model=self.model,
@@ -258,8 +289,11 @@ class OpenAIProvider:
                 tool_choice="auto",
             )
         except Exception as exc:
+            record_request_failure(self.usage, (perf_counter() - started) * 1000)
             raise translate_provider_error(exc) from exc
-        record_usage(self.usage, response.usage)
+        record_usage(
+            self.usage, response.usage, (perf_counter() - started) * 1000
+        )
         if not response.choices:
             raise ProviderResponseError("Provider returned no action choice")
         tool_calls = response.choices[0].message.tool_calls or []

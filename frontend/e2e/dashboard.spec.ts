@@ -4,7 +4,7 @@ const pages = [
   ['Overview', 'Platform overview'], ['Live monitor'], ['Semantic Integrity'], ['Incidents'],
   ['Investigations', 'Investigation'], ['Evidence explorer'], ['Dependency map'], ['Agent Control Room'],
   ['Incident Memory'], ['Simulation Lab'], ['Impact Intelligence'], ['Approval Center'],
-  ['Evaluation'], ['Demo mode', 'Hackathon demo'], ['Connected systems'], ['Usage'], ['Settings'],
+  ['Evaluation'], ['Demo mode', 'Hackathon demo'], ['Connected systems'], ['Usage', 'AI Provider & Usage Control Center'], ['Settings'],
 ];
 
 async function navigate(page: Page, name: string, heading = name) {

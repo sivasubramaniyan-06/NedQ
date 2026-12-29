@@ -19,6 +19,7 @@ from app.intelligence.workflow import (
     observe_event,
     prepare_intelligence,
 )
+from app.providers.control import record_inference_result
 from app.providers.factory import get_provider
 from app.storage import get_investigation, list_investigations, save_investigation
 from app.tools import registry as tool_registry
@@ -68,8 +69,9 @@ def _initial(identifier: str, signal: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event) -> None:
-    provider = get_provider()
+async def _run(
+    identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event, provider: Any
+) -> None:
     capabilities: set[str] = set()
     try:
         health = await ReferenceConnector().get("/api/v1/health")
@@ -90,9 +92,12 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
 
     budget = AgentBudget(
         max_tool_calls=settings.max_tool_calls,
+        max_provider_requests=settings.max_provider_requests,
         max_llm_calls=settings.max_llm_calls,
         max_model_tokens=settings.max_model_tokens,
+        max_model_input_tokens=settings.max_model_input_tokens,
         max_model_output_tokens=settings.max_model_output_tokens,
+        provider_retry_count=settings.provider_retry_count,
         max_model_cost_usd=settings.max_model_cost_usd,
         model_input_usd_per_million=settings.model_input_usd_per_million,
         model_output_usd_per_million=settings.model_output_usd_per_million,
@@ -111,7 +116,7 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
         _complete_record(identifier, inv, state, provider)
         await analyze_investigation(inv)
         if inv.get("status") in {"completed", "insufficient_evidence"}:
-            await prepare_intelligence(inv)
+            await prepare_intelligence(inv, provider)
             inv["completed_at"] = now()
             inv["duration_seconds"] = (
                 datetime.fromisoformat(inv["completed_at"])
@@ -119,6 +124,14 @@ async def _run(identifier: str, inv: dict[str, Any], cancel_event: asyncio.Event
             ).total_seconds()
             save_new(build_package(inv))
             save_investigation(inv)
+        usage = getattr(provider, "usage", None)
+        if usage is not None and (usage.requests or usage.failed_requests):
+            record_inference_result(
+                provider,
+                usage.last_request_success
+                and inv.get("status") not in {"provider_unavailable", "failed"},
+                usage.last_latency_ms,
+            )
     except asyncio.CancelledError:
         inv["status"] = "cancelled"
         inv["completed_at"] = now()
@@ -227,6 +240,10 @@ def _complete_record(
                 "input": usage_data.get("input_tokens"),
                 "output": usage_data.get("output_tokens"),
                 "requests": usage_data.get("requests", 0),
+                "failed_requests": usage_data.get("failed_requests", 0),
+                "latency_ms_total": usage_data.get("latency_ms_total", 0),
+                "latency_samples": usage_data.get("latency_samples", 0),
+                "last_latency_ms": usage_data.get("last_latency_ms"),
             },
             "budget": state.budget.model_dump(mode="json"),
             "current_stage": state.stage.value,
@@ -263,7 +280,10 @@ async def start(signal: dict[str, Any]) -> dict[str, Any]:
     inv["events"].append(event)
     cancel_event = asyncio.Event()
     CANCEL_EVENTS[identifier] = cancel_event
-    task = asyncio.create_task(_run(identifier, inv, cancel_event), name=f"nedq-{identifier}")
+    provider = get_provider()
+    task = asyncio.create_task(
+        _run(identifier, inv, cancel_event, provider), name=f"nedq-{identifier}"
+    )
     TASKS[identifier] = task
     save_investigation(inv)
     return inv

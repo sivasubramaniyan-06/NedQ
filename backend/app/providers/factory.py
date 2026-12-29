@@ -53,6 +53,12 @@ def get_provider(provider_name: str | None = None):
     name = (provider_name or settings.llm_provider).strip().lower()
     if name in {"local", "local_diagnostic", "deterministic"}:
         return LocalDiagnosticProvider()
+    if (
+        provider_name is None
+        and name in {"gemini", "google", "google_gemini", "openai", "hybrid", "hybrid_gemini"}
+        and not settings.cloud_inference_enabled
+    ):
+        return UnavailableProvider(name, "Cloud inference is disabled by administrator policy.")
     if name == "openai":
         provider = OpenAIProvider()
         return (

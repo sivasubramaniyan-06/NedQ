@@ -234,7 +234,7 @@ A separate fresh randomized challenge (`inv-b4282fae`) also froze, revealed, com
 
 ### Held-out mechanism evaluation
 
-The checked-in evaluation used **24 synthetic held-out cases**. The deterministic evaluation made **zero model calls**. It detected 23/24 mechanisms (95.83%); detection was also 23/24 (95.83%); citation membership was 51/51; and correct abstentions were 6/6. These are results on this small synthetic fixture, not a production accuracy estimate or proof of causal understanding.
+The current 2.1 held-out report contains **68 synthetic cases** and made **zero model calls**. Detection was 68/68; exact mechanism-set accuracy was 66/68 (97.06%) when correct abstentions are included, and 46/48 (95.83%) after excluding 20 expected abstentions. The two mechanism misses were simultaneous service failures for which the deterministic engine reported only one. These are results on a finite synthetic fixture, not a production accuracy estimate or proof of causal understanding. The older 24-case score is retained as the separate Level 2 archive.
 
 The 75-test focused run selects tests from the same backend/reference test files used by the 158-test full suite; it overlaps that suite and must not be added to 158 as a separate test population. The verified frontend browser run was 18 Playwright tests. See [test results](TEST_RESULTS.md) and the [evaluation report](EVALUATION_REPORT.md) for scope and method.
 
@@ -327,7 +327,7 @@ The browser tests expect the application to be running at the configured local U
 
 ## API and configuration
 
-The interactive FastAPI reference is available at `/docs` on the local backend URL. The checked-in integration contract is [`contracts/openapi.yaml`](contracts/openapi.yaml); provider options and local configuration are documented in [`docs/model-configuration.md`](docs/model-configuration.md) and [`.env.example`](.env.example).
+The interactive FastAPI reference is available at `/docs` on the local backend URL. The checked-in integration contract is [`contracts/openapi.yaml`](contracts/openapi.yaml); provider options and local configuration are documented in [`docs/model-configuration.md`](docs/model-configuration.md), [AI provider management](docs/AI_PROVIDER_MANAGEMENT.md), [provider verification](docs/PROVIDER_VERIFICATION.md), and [`.env.example`](.env.example). See the [hardcoding and result-integrity audit](docs/audit/HARDCODING_AUDIT.md) for the distinction between evidence-based deterministic rules and evaluation labels.
 
 | Variable | Purpose |
 | --- | --- |

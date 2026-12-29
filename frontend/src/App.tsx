@@ -13,6 +13,7 @@ import type { DataQuality, Dependencies, Diagnosis, EvaluationSummary, Evidence,
 import { SemanticIntegrity } from './SemanticIntegrity';
 import { IncidentMemory } from './IncidentMemory';
 import { Level2Workspace } from './Level2Workspace';
+import { UsageControlCenter } from './UsageControlCenter';
 
 const navigation: { label: Page; icon: typeof LayoutDashboard; group: 'observe' | 'investigate' | 'manage' }[] = [
   { label: 'Overview', icon: LayoutDashboard, group: 'observe' },
@@ -251,7 +252,10 @@ function App() {
   const mode = providerHealth?.state || overview.mode || usage?.mode || 'provider_unavailable';
   const degraded = mode === 'hybrid' && (providerHealth?.configured === false || providerHealth?.reachable === false || usage?.fallback_status === 'degraded');
   const modeLabel = apiError ? 'CONNECTION ERROR' : loading ? 'CONNECTING' : degraded ? 'DEGRADED'
-    : mode === 'live_ai' ? (providerHealth?.reachable === true ? 'LIVE AI' : providerHealth?.reachable === false ? 'PROVIDER UNAVAILABLE' : 'LIVE AI · UNVERIFIED')
+    : mode === 'live_ai'
+      ? providerHealth?.verification_status === 'inference_verified' ? 'LIVE AI'
+        : providerHealth?.verification_status === 'degraded' || providerHealth?.verification_status === 'unavailable' ? 'PROVIDER UNAVAILABLE'
+          : 'LIVE AI · UNVERIFIED'
     : mode === 'hybrid'
       ? 'HYBRID'
       : mode === 'local_diagnostic'
@@ -306,7 +310,7 @@ function App() {
         {page === 'Evaluation' && <EvaluationPage reports={evaluations} loading={loading} />}
         {page === 'Demo mode' && <DemoPage monitor={apiError ? null : monitor} overview={overview} onRefresh={() => void refresh()} onSetMode={changeMonitorMode} modeChanging={modeChanging} />}
         {page === 'Connected systems' && <SystemsPage overview={overview} services={services} loading={loading} />}
-        {page === 'Usage' && <UsagePage usage={usage} investigation={investigation} providerHealth={providerHealth} providerInventory={providerInventory} />}
+        {page === 'Usage' && <UsageControlCenter investigation={investigation} providerHealth={providerHealth} providerInventory={providerInventory} />}
         {page === 'Settings' && <SettingsPage mode={mode} />}
       </div>
       <footer className="app-footer"><span><ShieldCheck size={14} /> All investigations are read-only</span><span>Evidence-backed incident intelligence <span className="footer-separator">·</span> NEDQ</span></footer>
@@ -431,7 +435,7 @@ function InvestigationPage({ summaries, investigation, selectedId, detailError, 
     {selectedId && detailError && <div className="panel detail-error"><AlertCircle size={20} /><div><strong>Could not retrieve investigation</strong><span>{detailError}</span></div></div>}
     {selectedId && !investigation && !detailError && <div className="panel investigation-loading"><span className="spinner" /><span>Loading investigation evidence…</span></div>}
     {investigation && <>
-      <div className="investigation-banner"><div className="inv-banner-icon"><Sparkles size={18} /></div><div className="inv-banner-main"><div className="inv-banner-heading"><span className="inv-id">{investigation.id}</span><StatusPill value={investigation.status} /><span className="mode-subtle">{investigation.mode === 'live_ai' ? 'Live AI' : investigation.mode === 'hybrid' ? 'Hybrid evidence engine' : investigation.mode === 'provider_unavailable' ? 'Provider unavailable' : 'Local diagnostic'}</span>{investigation.fallback_status === 'degraded' && <span className="mode-subtle">Degraded · local evidence retained</span>}</div><strong>{investigation.signal?.summary ?? 'Investigation in progress'}</strong><span>{investigation.signal?.service ?? 'Service not specified'} <span className="meta-dot">·</span> Started {formatTime(investigation.created_at, 'full')}</span></div><div className="inv-banner-stats"><div><span>TOOL CALLS</span><strong>{investigation.tool_calls}</strong></div><div><span>LLM CALLS</span><strong>{investigation.llm_calls ?? investigation.token_usage.requests ?? 0}</strong></div><div><span>EVIDENCE</span><strong>{investigation.evidence.length}</strong></div><div><span>LATENCY</span><strong>{investigation.duration_seconds == null ? 'Unavailable' : `${investigation.duration_seconds.toFixed(2)}s`}</strong></div><button className="secondary-button compact-button" onClick={onEvidence}><FileSearch size={14} />Evidence</button></div></div>
+      <div className="investigation-banner"><div className="inv-banner-icon"><Sparkles size={18} /></div><div className="inv-banner-main"><div className="inv-banner-heading"><span className="inv-id">{investigation.id}</span><StatusPill value={investigation.status} /><span className="mode-subtle">{investigation.mode === 'live_ai' ? 'Live AI' : investigation.mode === 'hybrid' ? 'Hybrid evidence engine' : investigation.mode === 'provider_unavailable' ? 'Provider unavailable' : 'Local diagnostic'}</span>{investigation.fallback_status === 'degraded' && <span className="mode-subtle">Degraded · local evidence retained</span>}</div><strong>{investigation.signal?.summary ?? 'Investigation in progress'}</strong><span>{investigation.signal?.service ?? 'Service not specified'} <span className="meta-dot">·</span> Started {formatTime(investigation.created_at, 'full')}</span></div><div className="inv-banner-stats"><div><span>TOOL CALLS</span><strong>{investigation.tool_calls}</strong></div>      <div><span>MODEL STEPS</span><strong>{investigation.llm_calls ?? 'Unavailable'}</strong></div><div><span>EVIDENCE</span><strong>{investigation.evidence.length}</strong></div><div><span>LATENCY</span><strong>{investigation.duration_seconds == null ? 'Unavailable' : `${investigation.duration_seconds.toFixed(2)}s`}</strong></div><button className="secondary-button compact-button" onClick={onEvidence}><FileSearch size={14} />Evidence</button></div></div>
       <div className="investigation-layout">
         <div className="investigation-main-column">
           <section className={'panel diagnosis-panel' + (inconclusive ? ' inconclusive' : '')}>
@@ -610,28 +614,6 @@ function DemoPage({ monitor, overview, onRefresh, onSetMode, modeChanging }: { m
       <section className="panel demo-faults"><PanelHeader title="Additional controlled faults" subtitle="Run only through the separate local controller" /><div className="demo-command-list"><button onClick={() => void copy(commands.wrongFilter, 'filter')}><span>Silent incorrect filter</span><small>{copied === 'filter' ? 'Copied to clipboard' : 'Copy controller command'}</small><ArrowRight size={14} /></button></div></section>
     </div>
   </>;
-}
-
-function UsagePage({ usage, investigation, providerHealth, providerInventory }: { usage: Usage | null; investigation: Investigation | null; providerHealth: ProviderHealth | null; providerInventory: ProviderInventoryItem[] }) {
-  const current = usage;
-  const runtimeLabel = !current ? 'Unavailable' : current.mode === 'hybrid'
-    ? 'Hybrid'
-    : current?.mode === 'live_ai'
-      ? 'Live AI'
-      : current?.mode === 'provider_unavailable'
-        ? 'Provider unavailable'
-        : 'Local diagnostic';
-  return <>
-    <PageHeading eyebrow="TRANSPARENCY · ACCOUNTING" title="Usage" description="Provider and tool usage reported by NEDQ. Unavailable values remain clearly marked." action={<span className="read-only-tag"><Activity size={15} />Usage reporting</span>} />
-    <div className="usage-summary-grid"><UsageCard label="Provider" value={providerHealth?.provider ? titleCase(providerHealth.provider) : current?.provider ? titleCase(current.provider) : 'Unavailable'} note={providerLabel(providerHealth)} icon={Sparkles} /><UsageCard label="Model" value={providerHealth?.model ?? current?.model ?? 'Unavailable'} note={providerHealth?.reachable === true ? 'Provider reports reachable' : providerHealth?.reachable === false ? 'Provider reports unavailable' : 'Reachability not checked'} icon={Layers3} /><UsageCard label="Tool calls" value={current?.tool_calls ?? investigation?.tool_calls ?? 'Unavailable'} note="Registered read-only tools" icon={Database} /></div>
-    <section className="panel provider-inventory"><PanelHeader title="AI provider availability" subtitle="Configured modes are reported by the backend" /><div className="provider-grid">{providerInventory.map((item) => <div className="provider-card" key={item.mode}><div className="provider-card-head"><strong>{item.label}</strong><StatusPill value={item.active ? 'Selected' : item.configured ? 'Configured' : 'Unavailable'} /></div><div className="provider-card-meta"><span>{item.model ?? 'No model configured'}</span><span>{item.reachable === true ? 'Reachability verified' : item.reachable === false ? 'Unavailable' : 'Not live-checked'}</span></div>{item.reason && <small>{item.reason}</small>}</div>)}</div></section>
-    <section className="panel usage-detail"><PanelHeader title="Token accounting" subtitle="Only provider-reported counts are shown" /><div className="token-accounting"><div><span>Input tokens</span><strong>{current?.input_tokens ?? investigation?.token_usage.input ?? 'Unavailable'}</strong></div><div><span>Output tokens</span><strong>{current?.output_tokens ?? investigation?.token_usage.output ?? 'Unavailable'}</strong></div><div><span>Runtime mode</span><strong>{runtimeLabel}</strong></div><div><span>Provider status</span><strong>{providerLabel(providerHealth)}</strong></div><div><span>Fallback status</span><strong>{titleCase(current?.fallback_status ?? investigation?.fallback_status ?? 'unavailable')}</strong></div><div><span>Mean latency</span><strong>{current?.mean_latency_seconds == null ? 'Unavailable' : `${current.mean_latency_seconds}s`}</strong></div><div><span>Evidence confidence</span><strong>{investigation?.diagnosis?.confidence == null ? 'Unavailable' : `${Math.round(investigation.diagnosis.confidence * 100)}%`}</strong></div><div><span>Investigation tool calls</span><strong>{investigation?.tool_calls ?? 'Select an investigation'}</strong></div><div><span>Investigation LLM calls</span><strong>{investigation?.llm_calls ?? investigation?.token_usage.requests ?? 'Unavailable'}</strong></div></div></section>
-    <div className="usage-note"><CircleHelp size={16} /><span>Local diagnostic mode does not call a language model. Hybrid mode keeps the local evidence assessment and reports Gemini fallback explicitly.</span></div>
-  </>;
-}
-
-function UsageCard({ label, value, note, icon: Icon }: { label: string; value: string | number; note: string; icon: typeof Activity }) {
-  return <div className="panel usage-card"><span className="usage-card-icon"><Icon size={16} /></span><span className="usage-card-label">{label}</span><strong>{value}</strong><small>{note}</small></div>;
 }
 
 function SettingsPage({ mode }: { mode: string }) {

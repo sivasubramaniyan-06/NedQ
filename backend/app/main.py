@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -17,7 +17,9 @@ from app.connectors.reference import ReferenceConnector, redact
 from app.intelligence.workflow import obtain_snapshot, run_simulation
 from app.memory import router as memory_router
 from app.monitoring import AutonomousMonitor, RollingCountBaseline
-from app.providers.factory import provider_health, validate_provider_connection
+from app.providers.api import router as provider_control_router
+from app.providers.control import record_connection_result, require_admin, verification_for
+from app.providers.factory import get_provider, provider_health, validate_provider_connection
 from app.runtime import cancel, fetch, recent, start
 from app.semantic import REGISTRY, Rule, SemanticReport
 from app.semantic import report as semantic_report
@@ -42,12 +44,18 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:15174",
+        "http://127.0.0.1:15174",
+    ],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
 app.include_router(approval_router)
 app.include_router(memory_router)
+app.include_router(provider_control_router)
 
 
 @app.get("/api/v1/semantic-integrity")
@@ -308,7 +316,10 @@ async def health() -> dict[str, Any]:
 
 @app.get("/api/v1/provider")
 async def provider_status() -> dict[str, Any]:
-    return provider_health().model_dump(mode="json")
+    health = provider_health()
+    result = health.model_dump(mode="json")
+    result.update(verification_for(get_provider()))
+    return result
 
 
 @app.get("/api/v1/providers")
@@ -343,12 +354,30 @@ async def providers() -> list[dict[str, Any]]:
                 },
             }
         )
+        result[-1].update(verification_for(get_provider(mode)))
     return result
 
 
 @app.post("/api/v1/provider/validate")
-async def provider_validate() -> dict[str, Any]:
-    return (await validate_provider_connection()).model_dump(mode="json")
+async def provider_validate(
+    request: Request,
+    response: Response,
+    _: None = Depends(require_admin),
+) -> dict[str, Any]:
+    provider = get_provider()
+    started = datetime.now(UTC)
+    health = await validate_provider_connection()
+    latency = (datetime.now(UTC) - started).total_seconds() * 1000
+    record_connection_result(
+        provider,
+        health.reachable is True,
+        latency,
+        health.reason if health.reachable is not True else None,
+    )
+    result = health.model_dump(mode="json")
+    result.update(verification_for(provider))
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @app.get("/api/v1/monitor")
@@ -596,13 +625,16 @@ async def investigation_stream(identifier: str) -> StreamingResponse:
 
 @app.get("/api/v1/usage")
 async def usage() -> dict[str, Any]:
-    runs = recent()
+    health = provider_health()
+    runs = [
+        run for run in recent()
+        if run.get("provider") == health.provider and run.get("model") == health.model
+    ]
     latencies=[r["duration_seconds"] for r in runs if isinstance(r.get("duration_seconds"),(int,float))]
     def total(key: str) -> int | None:
         values=[(r.get("token_usage") or {}).get(key) for r in runs]
         measured=[n for n in values if isinstance(n,int)]
         return sum(measured) if measured else None
-    health = provider_health()
     return {
         "mode": health.state,
         "provider": health.provider,

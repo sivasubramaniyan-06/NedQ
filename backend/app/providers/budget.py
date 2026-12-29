@@ -25,7 +25,19 @@ def reserve_model_request(budget: dict[str, Any], context: Any) -> None:
         size = len(encode_context(context).encode("utf-8"))
     input_tokens = size + 8192
     output_tokens = int(budget.get("max_model_output_tokens", 4096))
-    attempts = 3
+    attempts = int(budget.get("provider_retry_count", 2)) + 1
+    request_reservation = attempts
+    if (
+        budget.get("reserved_provider_requests", 0) + request_reservation
+        > budget.get("max_provider_requests", 20)
+    ):
+        raise ValueError("Provider request reservation exceeds the configured budget")
+    input_reservation = attempts * input_tokens
+    if (
+        budget.get("reserved_model_input_tokens", 0) + input_reservation
+        > budget.get("max_model_input_tokens", 500_000)
+    ):
+        raise ValueError("Model input-token reservation exceeds the configured budget")
     tokens = attempts * (input_tokens + output_tokens)
     if budget.get("reserved_model_tokens", 0) + tokens > budget.get("max_model_tokens", 1_000_000):
         raise ValueError("Model token reservation exceeds the configured budget")
@@ -40,5 +52,11 @@ def reserve_model_request(budget: dict[str, Any], context: Any) -> None:
         if (budget.get("reserved_model_cost_usd") or 0) + cost > ceiling:
             raise ValueError("Model cost reservation exceeds the configured budget")
     budget["reserved_model_tokens"] = budget.get("reserved_model_tokens", 0) + tokens
+    budget["reserved_provider_requests"] = (
+        budget.get("reserved_provider_requests", 0) + request_reservation
+    )
+    budget["reserved_model_input_tokens"] = (
+        budget.get("reserved_model_input_tokens", 0) + input_reservation
+    )
     if ceiling is not None:
         budget["reserved_model_cost_usd"] = (budget.get("reserved_model_cost_usd") or 0) + cost

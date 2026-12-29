@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Mapping, Sequence
+from time import perf_counter
 from typing import Any
 
 from pydantic import BaseModel
@@ -9,6 +10,7 @@ from pydantic import BaseModel
 from app.config import settings
 from app.providers.base import (
     ProviderCircuitBreaker,
+    ProviderError,
     ProviderHealth,
     ProviderRateLimited,
     ProviderResponseError,
@@ -16,6 +18,7 @@ from app.providers.base import (
     ProviderUsage,
     allowed_evidence_ids,
     content_prompt,
+    record_request_failure,
     record_usage,
     tool_schema,
     translate_provider_error,
@@ -157,45 +160,67 @@ class GeminiProvider:
         cleaned = resolve(schema)
         return cleaned if isinstance(cleaned, dict) else {"type": "object"}
 
-    async def _structured(self, model: type[BaseModel], task: str, state: Any) -> Any:
+    async def _structured(
+        self,
+        model: type[BaseModel],
+        task: str,
+        state: Any,
+        output_tokens: int | None = None,
+    ) -> Any:
         client = self._get_client()
         types = self._types()
         last_error: BaseException | None = None
-        for attempt in range(3):
+        for attempt in range(settings.provider_retry_count + 1):
             if self.circuit.is_open:
                 self.last_error = "Provider circuit breaker is open"
                 raise ProviderUnavailable(self.last_error)
+            started = perf_counter()
+            response = None
             try:
                 response = await client.aio.models.generate_content(
                     model=self.model,
                     contents=content_prompt(task, state),
                     config=types.GenerateContentConfig(
                         temperature=0,
-                        max_output_tokens=settings.max_model_output_tokens,
+                        max_output_tokens=output_tokens or settings.max_model_output_tokens,
                         response_mime_type="application/json",
                         response_schema=self._gemini_schema(model),
                     ),
                 )
-                record_usage(self.usage, getattr(response, "usage_metadata", None))
-                parsed = getattr(response, "parsed", None) or getattr(response, "text", None)
-                if parsed is None:
-                    raise ProviderResponseError("Gemini returned no structured content")
-                result = validate_model(model, parsed)
-                self.circuit.success()
-                self.last_error = None
-                return result
+                record_usage(
+                    self.usage,
+                    getattr(response, "usage_metadata", None),
+                    (perf_counter() - started) * 1000,
+                )
             except (ProviderResponseError, ProviderRateLimited, ProviderUnavailable) as exc:
                 last_error = exc
+                if response is None:
+                    record_request_failure(self.usage, (perf_counter() - started) * 1000)
                 self.circuit.failure()
                 self.last_error = str(exc)
-            except Exception as exc:
+            except ProviderError as exc:
                 last_error = exc
                 failure = translate_provider_error(exc)
+                if response is None:
+                    record_request_failure(self.usage, (perf_counter() - started) * 1000)
                 self.circuit.failure()
                 self.last_error = str(failure)
                 if isinstance(failure, ProviderUnavailable) and getattr(exc, "code", None) not in {429, 503}:
                     raise failure from exc
-            if attempt < 2:
+            else:
+                try:
+                    parsed = getattr(response, "parsed", None) or getattr(response, "text", None)
+                    if parsed is None:
+                        raise ProviderResponseError("Gemini returned no structured content")
+                    result = validate_model(model, parsed)
+                    self.circuit.success()
+                    self.last_error = None
+                    return result
+                except ProviderResponseError as exc:
+                    last_error = exc
+                    self.circuit.failure()
+                    self.last_error = str(exc)
+            if attempt < settings.provider_retry_count:
                 await asyncio.sleep(0.5 * (2 ** attempt))
         if isinstance(last_error, (ProviderRateLimited, ProviderUnavailable)):
             raise last_error
@@ -259,10 +284,12 @@ class GeminiProvider:
         client = self._get_client()
         response = None
         last_error: BaseException | None = None
-        for attempt in range(3):
+        for attempt in range(settings.provider_retry_count + 1):
             if self.circuit.is_open:
                 self.last_error = "Provider circuit breaker is open"
                 raise ProviderUnavailable(self.last_error)
+            started = perf_counter()
+            response = None
             try:
                 response = await client.aio.models.generate_content(
                     model=self.model,
@@ -281,21 +308,27 @@ class GeminiProvider:
                         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                     ),
                 )
-                self.circuit.success()
-                self.last_error = None
-                break
             except Exception as exc:
                 last_error = exc
                 failure = translate_provider_error(exc)
+                record_request_failure(self.usage, (perf_counter() - started) * 1000)
                 self.circuit.failure()
                 self.last_error = str(failure)
-                if attempt < 2:
+                if attempt < settings.provider_retry_count:
                     await asyncio.sleep(0.5 * (2 ** attempt))
                 else:
                     raise failure from exc
+            else:
+                record_usage(
+                    self.usage,
+                    getattr(response, "usage_metadata", None),
+                    (perf_counter() - started) * 1000,
+                )
+                self.circuit.success()
+                self.last_error = None
+                break
         if response is None:
             raise ProviderUnavailable(str(last_error or "Gemini action response failed"))
-        record_usage(self.usage, getattr(response, "usage_metadata", None))
         calls = getattr(response, "function_calls", None) or []
         if len(calls) > 1:
             raise ProviderResponseError("Gemini returned multiple actions; expected one")
@@ -367,56 +400,54 @@ class GeminiProvider:
             raise ProviderResponseError("A diagnosis without support must be insufficient_evidence")
         return diagnosis
 
+    async def list_models(self) -> list[dict[str, Any]]:
+        if not self.configured:
+            return []
+        client = self._get_client()
+        try:
+            entries = await asyncio.to_thread(lambda: list(client.models.list()))
+        except Exception as exc:
+            failure = translate_provider_error(exc)
+            self.last_error = str(failure)
+            raise failure from exc
+        models = []
+        for entry in entries:
+            name = str(getattr(entry, "name", "")).removeprefix("models/")
+            actions = getattr(entry, "supported_actions", None) or []
+            if name and (not actions or "generateContent" in actions):
+                models.append(
+                    {
+                        "id": name,
+                        "display_name": str(getattr(entry, "display_name", name))[:120],
+                        "structured_output": None,
+                    }
+                )
+        return models
+
     async def validate_connection(self) -> ProviderHealth:
         if not self.configured:
             return self.health()
-        types = self._types()
-        client = self._get_client()
-        response = None
-        for attempt in range(3):
-            if self.circuit.is_open:
-                return ProviderHealth(
-                    state="provider_unavailable",
-                    provider=self.provider_name,
-                    model=self.model,
-                    configured=True,
-                    reachable=False,
-                    reason="Provider circuit breaker is open",
-                )
-            try:
-                response = await client.aio.models.generate_content(
-                    model=self.model,
-                    contents="Reply with the single word HEALTHY.",
-                    config=types.GenerateContentConfig(temperature=0, max_output_tokens=4),
-                )
-                self.circuit.success()
-                self.last_error = None
-                break
-            except Exception as exc:  # noqa: BLE001 - normalized provider boundary
-                failure = translate_provider_error(exc)
-                self.circuit.failure()
-                self.last_error = str(failure)
-                if attempt < 2:
-                    await asyncio.sleep(0.5 * (2 ** attempt))
-                else:
-                    return ProviderHealth(
-                        state="provider_unavailable",
-                        provider=self.provider_name,
-                        model=self.model,
-                        configured=True,
-                        reachable=False,
-                        reason=str(failure),
-                    )
-        if response is None:
+        try:
+            models = await self.list_models()
+        except ProviderError as exc:
             return ProviderHealth(
                 state="provider_unavailable",
                 provider=self.provider_name,
                 model=self.model,
                 configured=True,
                 reachable=False,
-                reason=self.last_error or "Provider validation failed",
+                reason=str(exc),
             )
-        record_usage(self.usage, getattr(response, "usage_metadata", None))
+        selected = (self.model or "").removeprefix("models/")
+        if selected not in {item["id"] for item in models}:
+            return ProviderHealth(
+                state="provider_unavailable",
+                provider=self.provider_name,
+                model=self.model,
+                configured=True,
+                reachable=True,
+                reason="The selected Gemini model is unavailable or does not support generation.",
+            )
         return ProviderHealth(
             state="live_ai",
             provider=self.provider_name,

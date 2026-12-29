@@ -20,19 +20,26 @@
 
 ## Evaluation
 
-- **Held-out dataset:** 24 synthetic cases from the held-out split; 20 were true incident cases and 4 were expected negative or abstention cases.
-- **Confusion:** 20 true positives, 3 true negatives, 0 false positives, 1 false negative.
-- **Metrics:** 95.83% detection accuracy, 95.83% mechanism accuracy (23/24), 100% precision, 95.24% recall, 0% false-positive rate, 51/51 citation membership valid, 80/80 structurally supported claims, 6/6 abstentions correct, 11/11 relevant options and 23/23 simulation identity checks.
-- **Scoring:** Fixed deterministic text rules classify mechanisms and remedial option IDs; evidence checks verify returned evidence membership and scope; simulation checks independently compute record identities. It does not establish semantic causality or production generalization.
-- **Held-out independence:** The 24 held-out cases and labels are separate fixture definitions from the 4-case development split. The evaluator patches the connector with synthetic telemetry, does not pass expected labels or ground truth to the investigator, and invokes no external model in this run.
-- **Prior reuse:** No held-out fixture was used to train or tune the engine. Development and held-out specifications have distinct names and variation sets; the same engine implementation and fixed synthetic generator were used.
-- **Model calls:** Held-out model calls: 0. Total model tokens: 0. Provider failure rate was not measured.
+- **Held-out dataset:** 68 synthetic cases across 34 scenario families, with two parameter draws per family; 56 incident windows and 12 controls. The dataset contains 20 expected abstentions: 12 controls, 6 ambiguous windows, and 2 simulated provider-unavailable cases.
+- **Detection:** 68/68 correct, with 56 true positives, 12 true negatives, 0 false positives and 0 false negatives.
+- **Mechanism:** Exact mechanism-set match in 66/68 (97.06%) including correct abstentions. Among 48 non-abstention cases, 46 were exact matches (95.83%). Both misses were simultaneous service problems; the engine reported the highest-priority supported issue and missed the concurrent HTTP 429 issue. Correct abstentions: 20/20.
+- **Other recorded checks:** 760/760 evidence-reference memberships, 228/228 supported claims with current evidence IDs, 82/82 completed independent simulation checks and 0/408 invalid advisory approvals accepted. The focused 75-test run overlaps the 158-test full suite; it is not an additional independent population.
+- **Scoring:** The evaluator compares exact sets of categories extracted by fixed text patterns, confirmed semantic fields and diagnosis status. Evidence checks validate membership and scope; simulation checks independently compare records. These checks do not establish human-adjudicated causality or production generalization.
+- **Held-out independence:** Evaluation expected labels remain in the harness and are applied after the investigation. Unique per-case seeds are checked across splits, and held-out cases use new parameter draws. Scenario families, synthetic generation assumptions and the same application implementation are shared across splits; this is not an external or independently administered evaluation.
+- **Model calls:** Held-out model calls and tokens: 0. Provider failure rate was not measured.
 
 ## Test overlap
 
 - Full suite: 158 tests. It collects `backend/tests`, `reference-platform/tests`, and `evaluation/runner`.
 - Focused suite: 75 tests covering semantic integrity, simulation, approval, intelligence, memory and challenge-console behavior.
 - Overlap: The focused suite is a focused rerun of selected test files. It is not a second independent 75-test population; its tests are included in the broader test directories used by the 158-test suite. The 158-test suite provides the complete regression count, while the 75-test suite provides feature-specific diagnosis and isolation.
+
+## AI Provider & Usage Control Center
+
+- New server-side controls expose provider/model status, separate connection checks from real inference tests, show filtered provider usage, and permit authenticated in-process routing and budget changes.
+- Cloud credentials remain backend environment configuration. The browser receives neither provider keys nor a credential-entry field; administrator sessions are loopback/origin-bound, short-lived, and held in memory.
+- The added routes and interface were not verified against the currently running backend process; restart the backend to load them. No live provider request was made during the control-center implementation.
+- Request budgets reserve the configured retry ceiling before each model step, so unused retry capacity is conservatively reserved. Internal model steps and actual provider HTTP requests are distinct counts.
 
 ## Docker and live applications
 

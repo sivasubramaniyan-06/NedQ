@@ -90,6 +90,11 @@ class ProviderUsage(StrictModel):
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
     requests: int = Field(default=0, ge=0)
+    failed_requests: int = Field(default=0, ge=0)
+    latency_ms_total: float = Field(default=0, ge=0)
+    latency_samples: int = Field(default=0, ge=0)
+    last_latency_ms: float | None = Field(default=None, ge=0)
+    last_request_success: bool | None = None
 
 
 class ProviderHealth(StrictModel):
@@ -99,6 +104,19 @@ class ProviderHealth(StrictModel):
     configured: bool
     reachable: bool | None = None
     reason: str | None = None
+    verification_status: Literal[
+        "unconfigured",
+        "configured",
+        "connected",
+        "inference_verified",
+        "degraded",
+        "unavailable",
+        "verification_expired",
+    ] | None = None
+    last_verified_at: str | None = None
+    last_inference_at: str | None = None
+    last_latency_ms: float | None = None
+    last_error: str | None = None
 
 
 T = TypeVar("T")

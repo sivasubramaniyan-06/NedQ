@@ -885,13 +885,23 @@ class InvestigationEngine:
             raise ProviderUnavailable(f"Provider does not implement {method}.")
         if self._time_remaining(state) <= 0:
             raise TimeoutError
-        if is_live:
+        will_call_model = getattr(self.provider, "will_call_model", None)
+        model_request = is_live and (
+            will_call_model(method) if callable(will_call_model) else True
+        )
+        if model_request:
             reservation = state.budget.model_dump()
             try:
                 reserve_model_request(reservation, args)
             except ValueError as exc:
                 raise BudgetExhausted(str(exc)) from exc
             state.budget.reserved_model_tokens = reservation["reserved_model_tokens"]
+            state.budget.reserved_provider_requests = reservation[
+                "reserved_provider_requests"
+            ]
+            state.budget.reserved_model_input_tokens = reservation[
+                "reserved_model_input_tokens"
+            ]
             state.budget.reserved_model_cost_usd = reservation.get("reserved_model_cost_usd")
             state.budget.llm_calls += 1
         try:

@@ -158,20 +158,38 @@ def validate_references(ids: Sequence[str], known: set[str], field: str) -> None
         raise ProviderResponseError(f"Provider returned unknown {field}: {', '.join(invalid[:5])}")
 
 
-def record_usage(target: ProviderUsage, usage: Any) -> None:
+def record_usage(target: ProviderUsage, usage: Any, latency_ms: float | None = None) -> None:
     target.requests += 1
+    target.last_request_success = True
+    _record_latency(target, latency_ms)
     if usage is None:
         return
-    input_tokens = getattr(usage, "prompt_tokens", None)
-    output_tokens = getattr(usage, "completion_tokens", None)
+    get = usage.get if isinstance(usage, Mapping) else lambda key, default=None: getattr(usage, key, default)
+    input_tokens = get("prompt_tokens")
+    output_tokens = get("completion_tokens")
     if input_tokens is None:
-        input_tokens = getattr(usage, "prompt_token_count", None)
+        input_tokens = get("prompt_token_count")
     if output_tokens is None:
-        output_tokens = getattr(usage, "candidates_token_count", None)
+        output_tokens = get("candidates_token_count")
     if input_tokens is not None:
         target.input_tokens = (target.input_tokens or 0) + int(input_tokens)
     if output_tokens is not None:
         target.output_tokens = (target.output_tokens or 0) + int(output_tokens)
+
+
+def record_request_failure(target: ProviderUsage, latency_ms: float | None = None) -> None:
+    target.failed_requests += 1
+    target.last_request_success = False
+    _record_latency(target, latency_ms)
+
+
+def _record_latency(target: ProviderUsage, latency_ms: float | None) -> None:
+    if latency_ms is None:
+        return
+    value = max(0.0, float(latency_ms))
+    target.latency_ms_total += value
+    target.latency_samples += 1
+    target.last_latency_ms = value
 
 
 def translate_provider_error(exc: BaseException) -> ProviderError:
